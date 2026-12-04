@@ -47,7 +47,7 @@ class SessionDebugLogFixes(unittest.TestCase):
         delivery = self.controller.split("} else if (requestedDetail) {", 1)[1].split(
             "} else if (extendedScan) {", 1
         )[0]
-        self.assertIn("speakInlineDetail(spokenMessage);", delivery)
+        self.assertIn("openDetailViewer(spokenMessage);", delivery)
         self.assertNotIn("documentReader.open(", delivery)
         inline = self.controller.split("private void speakInlineDetail(", 1)[1].split(
             "private void speakDocument(", 1

@@ -374,7 +374,7 @@ class ExploreAutodriveSyncContracts(unittest.TestCase):
                       CONTROLLER)
         self.assertIn("if (walkingTravelPanelActive()) {", CONTROLLER)
         self.assertIn("feedback(travelSpoken(travelState()));", CONTROLLER)
-        self.assertIn("feedback(travelDetailSpeech(travelState()));", CONTROLLER)
+        self.assertIn("openDetailViewer(travelDetailSpeech(travelState()));", CONTROLLER)
         self.assertIn("public void openActionMenu()", CONTROLLER)
         self.assertIn("showComprehensiveMenu();", CONTROLLER)
         self.assertIn("&& rawNativeTravelState() != 0", CONTROLLER)

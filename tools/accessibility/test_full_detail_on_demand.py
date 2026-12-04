@@ -128,7 +128,7 @@ class FullDetailOnDemandTests(unittest.TestCase):
         self.assertIn("static_cast<unsigned char>( full[end] )", self.item_text)
         self.assertIn("pendingItemDetailParts.append(part)", self.java)
         self.assertIn('announceGameMessage("A11Y_DETAIL:" + assembled, priority, true)', self.java)
-        self.assertIn("speakInlineDetail(spokenMessage);", self.java)
+        self.assertIn("openDetailViewer(spokenMessage);", self.java)
         self.assertIn('speech.say("inline-detail:" + ANNOUNCEMENT_SEQUENCE.incrementAndGet()', self.java)
         self.assertIn("ReaderSpeechQueue.LONG_TEXT, 600000L", self.java)
         self.assertIn('pendingItemDetailNode.equals(focus)', self.java)
@@ -137,18 +137,18 @@ class FullDetailOnDemandTests(unittest.TestCase):
         item_delivery = self.java.split("} else if (requestedDetail) {", 1)[1].split(
             "} else if (extendedScan) {", 1
         )[0]
-        self.assertIn("speakInlineDetail(spokenMessage);", item_delivery)
+        self.assertIn("openDetailViewer(spokenMessage);", item_delivery)
         self.assertNotIn("documentReader.open(", item_delivery)
         linked = self.java.split("private boolean readLinkedDetails(", 1)[1].split(
             "@Override\n    public void detail()", 1
         )[0]
-        self.assertIn("speakInlineDetail(full.toString());", linked)
+        self.assertIn("openDetailViewer(full.toString());", linked)
         self.assertNotIn("documentReader.open(", linked)
         detail = self.java.split("public void detail() {", 1)[1].split(
             "private void announceAccessibility(", 1
         )[0]
-        self.assertIn("speakInlineDetail(node.detail);", detail)
-        self.assertIn("speakInlineDetail(information);", detail)
+        self.assertIn("openDetailViewer(node.detail);", detail)
+        self.assertIn("openDetailViewer(information);", detail)
         self.assertNotIn("documentReader.open(", detail)
 
     def test_hub_two_finger_detail_does_not_open_the_secondary_action_menu(self):
@@ -157,7 +157,7 @@ class FullDetailOnDemandTests(unittest.TestCase):
         )[0]
         self.assertIn("if (comprehensiveMenu) {", detail)
         self.assertIn("GameActionHub.Entry entry = entries.get(hubIndex);", detail)
-        self.assertIn("speakInlineDetail(details.toString());", detail)
+        self.assertIn("openDetailViewer(details.toString());", detail)
         self.assertNotIn("showHubActionChoices();", detail)
         # The explicit hold gesture still owns gesture assignment/favorites.
         context_menu = self.java.split("public void openContextActions() {", 1)[1].split(

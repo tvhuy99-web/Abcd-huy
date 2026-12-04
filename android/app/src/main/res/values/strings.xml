@@ -106,6 +106,8 @@
     <string name="a11yHubVehicles">Vehicles and travel</string>
     <string name="a11ySurveyTitle">Detailed place survey</string>
     <string name="a11ySurveyContinue">Continue</string>
+    <string name="a11yDetailViewerTitle">Details</string>
+    <string name="a11yDetailViewerClose">Close details</string>
     <string name="a11yRadarTitle">Automatic radar</string>
     <string name="a11yRadarManage">Manage radar</string>
     <string name="a11yRadarOn">On</string>

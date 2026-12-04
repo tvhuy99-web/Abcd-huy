@@ -47,7 +47,7 @@ class ConciseFocusTest(unittest.TestCase):
         self.assertIn('String introduction = yesNo ? next.summary.trim() : next.title;',
                       self.reader)
         self.assertIn("String information = nodeText(node, true);", self.reader)
-        self.assertIn("feedback(information);", self.reader)
+        self.assertIn("openDetailViewer(information);", self.reader)
 
     def test_editor_and_hub_restore_position_counters(self):
         body = self.editor.split("public void readCurrent() {", 1)[1].split(

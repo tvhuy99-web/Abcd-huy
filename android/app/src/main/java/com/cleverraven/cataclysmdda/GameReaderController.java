@@ -180,6 +180,11 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
     private final List<String> placeSurveyRows = new ArrayList<>();
     private boolean placeSurveyOpen;
     private int placeSurveyIndex;
+    // Universal two-finger detail viewer: splits long details into individual
+    // focusable items across the whole game; two-finger swipe down closes it.
+    private final List<String> detailViewerRows = new ArrayList<>();
+    private boolean detailViewerOpen;
+    private int detailViewerIndex;
     private final ReaderDocumentReader documentReader;
     private ReaderTextEditor editor;
     private String editorContext = "";
@@ -526,6 +531,9 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
         lastRecentMessages = "";
         placeSurveyOpen = false;
         placeSurveyRows.clear();
+        detailViewerOpen = false;
+        detailViewerRows.clear();
+        detailViewerIndex = 0;
         readerLayerParent = "";
         pendingReaderLayer = "";
         pendingLinkedDetail = "";
@@ -685,6 +693,9 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
                     comprehensiveMenu = false;
                     placeSurveyOpen = false;
                     placeSurveyRows.clear();
+                    detailViewerOpen = false;
+                    detailViewerRows.clear();
+                    detailViewerIndex = 0;
                     choosingGesture = false;
                     bindingItem = null;
                     choosingHubAction = false;
@@ -1180,6 +1191,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
                         : previousSnapshot.find("world:here");
                 boolean worldView = nextTile != null;
                 sonar.setWorldActive(worldView && !comprehensiveMenu && !placeSurveyOpen
+                        && !detailViewerOpen
                         && foreground && windowFocused && preferences.isEnabled()
                         && debugReport == null);
                 if (comprehensiveMenu) {
@@ -1264,7 +1276,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
                         && !commandPaletteOpen && !documentReader.isOpen()
                         ? inventoryMarkFeedback(previousSnapshot, next, focus) : "";
                 if (worldView) {
-                    if (newlyNoteworthy && !placeSurveyOpen) { feedback(nextTile.value); }
+                    if (newlyNoteworthy && !placeSurveyOpen && !detailViewerOpen) { feedback(nextTile.value); }
                 } else if (enteredCraftRecipeDetail
                         && next.find("craft:detail:name") != null) {
                     // Speak name + actual description exactly once on entry.
@@ -1398,6 +1410,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
             handler.post(() -> {
                 if (closed || !foreground || !windowFocused || !preferences.isEnabled()
                         || !preferences.isRadarEnabled() || comprehensiveMenu || placeSurveyOpen
+                        || detailViewerOpen
                         || snapshot == null || snapshot.find("world:here") == null
                         || vehicleMode || autonomousDriveTrip || spoken.isEmpty()) { return; }
                 speech.say("radar-entry:" + ANNOUNCEMENT_SEQUENCE.incrementAndGet(),
@@ -1558,11 +1571,10 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
                 speech.say("driving-named-area", spokenMessage,
                         ReaderSpeechQueue.INFORMATION, 6000L);
             } else if (requestedDetail) {
-                // Two fingers request speech, not a new navigation mode.
-                // ReaderSpeechQueue chunks this ONE request internally,
-                // so the whole item description can be heard without
-                // changing the focused row or requiring an extra Back.
-                speakInlineDetail(spokenMessage);
+                // Two-finger detail opens a focusable multi-item overlay so
+                // the user can browse one fact at a time and swipe two fingers
+                // down to return to the exact prior focus.
+                openDetailViewer(spokenMessage);
             } else if (extendedScan) {
                 // Reading sixteen unrestricted map cells may outlive the
                 // eight-second event TTL; use the document-length channel.
@@ -1599,7 +1611,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
             }
             boolean active = foreground && windowFocused && preferences.isEnabled()
                     && snapshot != null && snapshot.find("world:here") != null
-                    && !comprehensiveMenu && !placeSurveyOpen && debugReport == null;
+                    && !comprehensiveMenu && !placeSurveyOpen && !detailViewerOpen && debugReport == null;
             sonar.setWorldActive(active);
             if (active) {
                 sonar.updateTargets(creatures, items);
@@ -2639,7 +2651,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
      *  pockets. Double-tap continues to select or open the quantity editor. */
     @Override
     public boolean handleInventoryAxisSwipe(int horizontal, int vertical) {
-        if (!flattenedInventoryBrowse() || comprehensiveMenu || editor != null
+        if (!flattenedInventoryBrowse() || comprehensiveMenu || detailViewerOpen || editor != null
                 || debugReport != null || documentReader.isOpen()
                 || !foreground || !windowFocused || lastSuspended
                 || (horizontal == 0 && vertical == 0)) {
@@ -2743,6 +2755,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
     public void openContextActions() {
         if (closed) { return; }
         if (gestureGuideOpen) { closeGestureGuide(); return; }
+        if (detailViewerOpen) { openGestureGuide(); return; }
         if (debugReport != null || editor != null || snapshot == null) {
             // Safe fallback for debug prompts, text fields and loading
             // screens that do not own a native contextual action list.
@@ -3282,7 +3295,96 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
             focus = "world:here";
         }
         sonar.setWorldActive(backToWorld && foreground && windowFocused
-                && preferences.isEnabled() && !comprehensiveMenu && debugReport == null);
+                && preferences.isEnabled() && !comprehensiveMenu && !detailViewerOpen
+                && debugReport == null);
+        render();
+        readCurrent();
+    }
+
+    private void renderDetailViewer() {
+        TextView title = new TextView(activity);
+        title.setText(R.string.a11yDetailViewerTitle);
+        title.setTextColor(0xffeeeeee);
+        title.setTextSize(20);
+        title.setPadding(12, 16, 12, 12);
+        title.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        rows.addView(title);
+
+        final int total = detailViewerRows.size() + 1; // Last item: Close details.
+        final int start = (detailViewerIndex / HUB_PAGE_SIZE) * HUB_PAGE_SIZE;
+        final int end = Math.min(total, start + HUB_PAGE_SIZE);
+        if (start > 0) {
+            Button previous = new Button(activity);
+            previous.setText(R.string.a11yPreviousPage);
+            previous.setOnClickListener(view -> {
+                detailViewerIndex = start - 1;
+                render();
+                readCurrent();
+            });
+            rows.addView(previous);
+        }
+        for (int i = start; i < end; ++i) {
+            final int index = i;
+            final boolean closeButton = index == detailViewerRows.size();
+            final String label = closeButton
+                    ? activity.getString(R.string.a11yDetailViewerClose)
+                    : detailViewerRows.get(index);
+            Button row = new Button(activity);
+            row.setText(label + (label.endsWith(".") || label.endsWith(":") ? " " : ". ")
+                    + activity.getString(R.string.a11yPosition, index + 1, total));
+            row.setSelected(index == detailViewerIndex);
+            row.setOnClickListener(view -> {
+                detailViewerIndex = index;
+                if (closeButton) { closeDetailViewer(); }
+                else { readCurrent(); }
+            });
+            row.setOnFocusChangeListener((view, focused) -> {
+                if (focused && detailViewerOpen && !usesTouchExploration()) {
+                    detailViewerIndex = index;
+                    readCurrent();
+                }
+            });
+            rows.addView(row);
+        }
+        if (end < total) {
+            Button next = new Button(activity);
+            next.setText(R.string.a11yNextPage);
+            next.setOnClickListener(view -> {
+                detailViewerIndex = end;
+                render();
+                readCurrent();
+            });
+            rows.addView(next);
+        }
+        renderGuideButton();
+    }
+
+    private void openDetailViewer(String rawText) {
+        if (closed || !foreground) { return; }
+        List<String> segments = ReaderDetailSegments.split(rawText);
+        if (segments.isEmpty()) { return; }
+        detailViewerRows.clear();
+        detailViewerRows.addAll(segments);
+        detailViewerIndex = 0;
+        detailViewerOpen = true;
+        speech.stop();
+        sonar.setWorldActive(false);
+        root.cancelGesture();
+        render();
+        readCurrent();
+    }
+
+    private void closeDetailViewer() {
+        if (!detailViewerOpen) { return; }
+        detailViewerOpen = false;
+        detailViewerRows.clear();
+        detailViewerIndex = 0;
+        speech.stop();
+        root.cancelGesture();
+        boolean backToWorld = snapshot != null && snapshot.find("world:here") != null;
+        sonar.setWorldActive(backToWorld && foreground && windowFocused
+                && preferences.isEnabled() && !comprehensiveMenu && !placeSurveyOpen
+                && !commandPaletteOpen && !gestureGuideOpen && debugReport == null);
         render();
         readCurrent();
     }
@@ -3293,6 +3395,11 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
         if (gestureGuideOpen) {
             root.setBackgroundColor(0xff161616);
             renderGestureGuide();
+            return;
+        }
+        if (detailViewerOpen) {
+            root.setBackgroundColor(0xff161616);
+            renderDetailViewer();
             return;
         }
         if (debugReport != null) {
@@ -3412,7 +3519,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
         return autonomousDriveTrip && rawNativeTravelState() != 0
                 && !autonomousDriveCancelRequested
                 && !gestureGuideOpen && !commandPaletteOpen && !comprehensiveMenu
-                && !placeSurveyOpen && editor == null && !closed && foreground && windowFocused
+                && !placeSurveyOpen && !detailViewerOpen && editor == null && !closed && foreground && windowFocused
                 && snapshot != null
                 && ( snapshot.find("activity:autodrive") != null ||
                      "DEFAULTMODE".equals(snapshot.category) );
@@ -3453,6 +3560,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
                     + (snapshot == null ? "" : snapshot.contextKey());
         }
         if (debugReport != null) { return presentationEpoch + ":debug"; }
+        if (detailViewerOpen) { return presentationEpoch + ":detail-viewer"; }
         if (placeSurveyOpen) { return presentationEpoch + ":place-survey"; }
         if (walkingTravelPanelActive()) {
             return presentationEpoch + ":travel:" + travelState();
@@ -3518,6 +3626,13 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
         }
         if (debugReport != null) {
             debugFocus = Math.floorMod(debugFocus + delta, 4);
+            readCurrent();
+            return;
+        }
+        if (detailViewerOpen) {
+            detailViewerIndex = Math.max(0, Math.min(detailViewerRows.size(),
+                    detailViewerIndex + delta));
+            render();
             readCurrent();
             return;
         }
@@ -3669,7 +3784,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
 
     @Override
     public boolean adjustFocusedSetting(int delta) {
-        if (debugReport != null || comprehensiveMenu || pocketStage != 0) { return false; }
+        if (debugReport != null || comprehensiveMenu || detailViewerOpen || pocketStage != 0) { return false; }
         if (editor != null || snapshot == null || delta == 0
                 || !foreground || !windowFocused || lastSuspended) { return false; }
         ReaderSnapshot.Node node = snapshot.find(focus);
@@ -3762,7 +3877,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
     @Override
     public boolean handleCreatorCalendarSwipe(int horizontal, int vertical) {
         if (snapshot == null || !"character-creator-calendar".equals(snapshot.category)
-                || commandPaletteOpen || editor != null || comprehensiveMenu
+                || commandPaletteOpen || detailViewerOpen || editor != null || comprehensiveMenu
                 || !foreground || !windowFocused || lastSuspended) {
             return false;
         }
@@ -3797,7 +3912,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
     @Override
     public boolean handleCraftingMainCategorySwipe(int horizontal) {
         if (horizontal == 0 || snapshot == null || !"crafting".equals(snapshot.category)
-                || commandPaletteOpen || comprehensiveMenu || editor != null
+                || commandPaletteOpen || comprehensiveMenu || detailViewerOpen || editor != null
                 || debugReport != null || !foreground || !windowFocused
                 || lastSuspended || documentReader.isOpen()) { return false; }
         return craftingCommand(horizontal < 0 ? "PREV_TAB" : "NEXT_TAB");
@@ -3806,7 +3921,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
     @Override
     public boolean handleCraftingRecipeSwipe(int horizontal) {
         if (horizontal == 0 || snapshot == null || !"crafting".equals(snapshot.category)
-                || commandPaletteOpen || comprehensiveMenu || editor != null
+                || commandPaletteOpen || comprehensiveMenu || detailViewerOpen || editor != null
                 || debugReport != null || !foreground || !windowFocused
                 || lastSuspended || documentReader.isOpen()) { return false; }
         navigate(horizontal > 0 ? 1 : -1);
@@ -3816,7 +3931,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
     @Override
     public boolean handleCraftingSubcategorySwipe(int vertical) {
         if (vertical == 0 || snapshot == null || !"crafting".equals(snapshot.category)
-                || commandPaletteOpen || comprehensiveMenu || editor != null
+                || commandPaletteOpen || comprehensiveMenu || detailViewerOpen || editor != null
                 || debugReport != null || !foreground || !windowFocused
                 || lastSuspended || documentReader.isOpen()) { return false; }
         ReaderSnapshot.Node selected = snapshot.find(focus);
@@ -3850,7 +3965,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
     @Override
     public boolean handleSurroundingsSwipe(int horizontal, int vertical) {
         if (snapshot == null || !"surroundings".equals(snapshot.category)
-                || commandPaletteOpen || comprehensiveMenu || editor != null
+                || commandPaletteOpen || comprehensiveMenu || detailViewerOpen || editor != null
                 || debugReport != null || !foreground || !windowFocused
                 || lastSuspended || documentReader.isOpen()) {
             return false;
@@ -3899,6 +4014,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
     @Override
     public void confirm() {
         if (closed) { return; }
+        if (detailViewerOpen) { activate(); return; }
         if (placeSurveyOpen) { activate(); return; }
         if (gestureGuideOpen) { readCurrent(); return; }
         if (debugReport != null) { return; }
@@ -4063,7 +4179,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
 
     @Override
     public boolean directWorldGesturesEnabled() {
-        return debugReport == null && !comprehensiveMenu && !placeSurveyOpen
+        return debugReport == null && !comprehensiveMenu && !placeSurveyOpen && !detailViewerOpen
                 && !commandPaletteOpen && !gestureGuideOpen && !closed && foreground
                 && windowFocused && !lastSuspended && editor == null
                 && snapshot != null && snapshot.find("world:here") != null
@@ -4430,6 +4546,10 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
             readCurrent();
             return;
         }
+        if (detailViewerOpen && count == 1) {
+            readCurrent();
+            return;
+        }
         if (count == 1 && combatMode && directWorldGesturesEnabled()) {
             ReaderSnapshot.Node node = snapshot.find("reader:combat:enemies");
             String report = node == null ? activity.getString(R.string.a11yCombatNoEnemies)
@@ -4437,7 +4557,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
             if (report == null || report.isEmpty()) {
                 report = activity.getString(R.string.a11yCombatNoEnemies);
             }
-            feedback(report);
+            openDetailViewer(report);
             return;
         }
         if (count == 1) { detail(); return; }
@@ -4715,6 +4835,11 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
     public void activate() {
         SessionDebugLog.event("ACTION", "activate focus=" + focus
                 + " hub=" + comprehensiveMenu);
+        if (detailViewerOpen) {
+            if (detailViewerIndex == detailViewerRows.size()) { closeDetailViewer(); }
+            else { readCurrent(); }
+            return;
+        }
         if (placeSurveyOpen) {
             if (placeSurveyIndex == placeSurveyRows.size()) { closePlaceSurvey(); }
             else { readCurrent(); }
@@ -5621,6 +5746,15 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
 
     @Override
     public void readCurrent() {
+        if (detailViewerOpen) {
+            final int total = detailViewerRows.size() + 1;
+            final String spoken = detailViewerIndex == detailViewerRows.size()
+                    ? activity.getString(R.string.a11yDetailViewerClose)
+                    : detailViewerRows.get(detailViewerIndex);
+            feedback(spoken + (spoken.endsWith(".") || spoken.endsWith(":") ? " " : ". ")
+                    + activity.getString(R.string.a11yPosition, detailViewerIndex + 1, total));
+            return;
+        }
         if (placeSurveyOpen) {
             final int total = placeSurveyRows.size() + 1;
             final String spoken = placeSurveyIndex == placeSurveyRows.size()
@@ -5801,15 +5935,16 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
         // Begin with the focused row identity and its concise state, then
         // speak all accompanying native detail documents in order.
         full.insert(0, nodeText(selected, true) + "\n\n");
-        // Keep the selected row active. These facts belong to the current
-        // row, not to a nested document screen that hijacks left/right swipes.
-        speakInlineDetail(full.toString());
+        // Open the focusable detail viewer so each section/fact can be browsed
+        // independently; two-finger swipe down returns to the selected row.
+        openDetailViewer(full.toString());
         return true;
     }
 
     @Override
     public void detail() {
         if (gestureGuideOpen) { readCurrent(); return; }
+        if (detailViewerOpen) { readCurrent(); return; }
         if (commandPaletteOpen && (GESTURE_GUIDE_NODE.equals(focus)
                 || TARGET_TOGGLE_NODE.equals(focus)
                 || TRAVEL_STATUS_NODE.equals(focus)
@@ -5825,8 +5960,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
             nearbyFirstItemPending = false;
         }
         if (debugReport != null) {
-            if (usesTouchExploration()) { announceAccessibility(debugReport); }
-            else { speech.say("debug-detail", debugReport, ReaderSpeechQueue.LONG_TEXT); }
+            openDetailViewer(debugReport);
             return;
         }
         if (editor != null) { feedback(editor.valueDescription()); return; }
@@ -5849,7 +5983,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
                     if (original != null && !original.detail.isEmpty()) {
                         details.append(". ").append(original.detail);
                     }
-                    speakInlineDetail(details.toString());
+                    openDetailViewer(details.toString());
                 }
             }
             return;
@@ -5859,7 +5993,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
             return;
         }
         if (walkingTravelPanelActive()) {
-            feedback(travelDetailSpeech(travelState()));
+            openDetailViewer(travelDetailSpeech(travelState()));
             return;
         }
         // The pocket chooser has synthetic controls that are not native
@@ -5868,7 +6002,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
         // use their full native detail request.
         if (pocketStage == 1 || (pocketStage == 3 &&
                 (POCKET_CONFIRM_NODE.equals(focus) || POCKET_CANCEL_NODE.equals(focus)))) {
-            feedback(pocketChoiceSpeech());
+            openDetailViewer(pocketChoiceSpeech());
             return;
         }
         ReaderSnapshot.Node node = snapshot == null ? null : snapshot.find(focus);
@@ -5886,11 +6020,8 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
                 return;
             }
             if (readLinkedDetails(node)) { return; }
-            // Detail on a document node speaks its original content without
-            // entering document-navigation mode. Explicit document-reader
-            // commands elsewhere still provide paragraph navigation.
             if ("document".equals(node.role) && !node.detail.isEmpty()) {
-                speakInlineDetail(node.detail);
+                openDetailViewer(node.detail);
                 return;
             }
             String information = nodeText(node, true);
@@ -5900,17 +6031,11 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
             if (node.id.startsWith("item:") && node.hasChildren) {
                 for (ReaderSnapshot.Node child : snapshot.nodes) {
                     if (node.id.equals(child.parentId) && child.id.startsWith("pocket:")) {
-                        information += ". " + nodeText(child, true);
+                        information += "\n" + nodeText(child, true);
                     }
                 }
             }
-            // Yes/No choices carry the original question in node.detail,
-            // so do not prepend snapshot.summary a second time.
-            if (!node.detail.isEmpty() || information.length() > 320) {
-                speakInlineDetail(information);
-            } else {
-                feedback(information);
-            }
+            openDetailViewer(information);
         }
     }
 
@@ -5982,8 +6107,9 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
         SessionDebugLog.event("ACTION", "back focus=" + focus
                 + " hub=" + comprehensiveMenu);
         if (closed) { return; }
-        if (placeSurveyOpen) { closePlaceSurvey(); return; }
         if (gestureGuideOpen) { closeGestureGuide(); return; }
+        if (detailViewerOpen) { closeDetailViewer(); return; }
+        if (placeSurveyOpen) { closePlaceSurvey(); return; }
         if (debugReport != null) { submitDebugResponse(1); return; }
         if (editor != null) { editor.cancelInput(); return; }
         if (pocketStage != 0) {
