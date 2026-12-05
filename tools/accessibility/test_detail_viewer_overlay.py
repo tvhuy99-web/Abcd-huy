@@ -51,7 +51,7 @@ class DetailViewerOverlayTests(unittest.TestCase):
     def test_detail_viewer_renders_focusable_rows_and_isolates_swipes(self):
         self.assertIn("private void renderDetailViewer()", CONTROLLER)
         self.assertIn("if (detailViewerOpen) {\n            root.setBackgroundColor(0xff161616);\n            renderDetailViewer();", CONTROLLER)
-        self.assertIn("detailViewerIndex = Math.max(0, Math.min(detailViewerRows.size(),", CONTROLLER)
+        self.assertIn("detailViewerIndex = Math.floorMod(detailViewerIndex + delta,", CONTROLLER)
         self.assertIn("if (detailViewerIndex == detailViewerRows.size()) { closeDetailViewer(); }", CONTROLLER)
         self.assertIn("R.string.a11yDetailViewerTitle", CONTROLLER)
         self.assertIn("R.string.a11yDetailViewerClose", CONTROLLER)

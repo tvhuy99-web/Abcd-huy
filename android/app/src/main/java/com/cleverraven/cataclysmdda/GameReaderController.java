@@ -3630,8 +3630,8 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
             return;
         }
         if (detailViewerOpen) {
-            detailViewerIndex = Math.max(0, Math.min(detailViewerRows.size(),
-                    detailViewerIndex + delta));
+            detailViewerIndex = Math.floorMod(detailViewerIndex + delta,
+                    detailViewerRows.size() + 1);
             render();
             readCurrent();
             return;
