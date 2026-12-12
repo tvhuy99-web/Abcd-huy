@@ -1,6 +1,7 @@
 #include <string>
 
 #include "cata_catch.h"
+#include "mapgen.h"
 #include "type_id.h"
 
 static const oter_str_id oter_sewer_es( "sewer_es" );
@@ -139,4 +140,16 @@ TEST_CASE( "connects_to", "[mapgen][connects]" )
         CHECK( connects_to( oter_id( "sewer_nesw" ), south ) );
         CHECK( connects_to( oter_id( "sewer_nesw" ), west ) );
     }
+}
+
+TEST_CASE( "mapgen_omt_alias_registration", "[mapgen]" )
+{
+    // These OMTs are loaded from TEST_DATA via the normal JSON loader.
+    CHECK( has_mapgen_for( "test_pp_riot_building" ) );
+    CHECK( has_mapgen_for( "test_pp_field_building" ) );
+    CHECK( has_mapgen_for( "test_pp_field_and_flag_building" ) );
+    CHECK( has_mapgen_for( "test_pp_field_inherit_child" ) );
+    CHECK( has_mapgen_for( "test_pp_field_building_upper" ) );
+    CHECK( has_mapgen_for( "test_mapgen_legacy_primary" ) );
+    CHECK( has_mapgen_for( "test_mapgen_legacy_alias" ) );
 }
