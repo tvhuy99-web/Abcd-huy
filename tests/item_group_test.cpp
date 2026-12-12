@@ -10,19 +10,58 @@
 #include "enums.h"
 #include "flag.h"
 #include "item.h"
+#include "item_factory.h"
 #include "item_group.h"
 #include "options.h"
 #include "options_helpers.h"
+#include "pocket_type.h"
 #include "type_id.h"
 
+static const item_group_id item_group_tac_fullhelmet_group( "tac_fullhelmet_group" );
+
 static const itype_id itype_40x46mm_m1006( "40x46mm_m1006" );
+static const itype_id itype_ballistic_mandible_guard( "ballistic_mandible_guard" );
+static const itype_id itype_face_shield_tactical( "face_shield_tactical" );
 static const itype_id itype_glock_19( "glock_19" );
+static const itype_id itype_kevlar_nape_protector( "kevlar_nape_protector" );
 static const itype_id itype_longbow( "longbow" );
 static const itype_id itype_match( "match" );
 static const itype_id itype_matches( "matches" );
 static const itype_id itype_rock( "rock" );
+static const itype_id itype_tac_fullhelmet( "tac_fullhelmet" );
+static const itype_id itype_tac_helmet( "tac_helmet" );
 static const itype_id itype_test_balloon( "test_balloon" );
 static const itype_id itype_test_rock( "test_rock" );
+
+TEST_CASE( "tactical_full_helmet_spawn_and_migration_keep_attachments", "[item_group]" )
+{
+    const auto check_attachments = []( const item &helmet ) {
+        REQUIRE( helmet.typeId() == itype_tac_helmet );
+        std::multiset<itype_id> actual;
+        for( const item *part : helmet.all_items_top( pocket_type::CONTAINER ) ) {
+            actual.insert( part->typeId() );
+        }
+        const std::multiset<itype_id> expected = {
+            itype_ballistic_mandible_guard, itype_face_shield_tactical, itype_kevlar_nape_protector
+        };
+        CHECK( actual == expected );
+        CHECK( helmet.all_items_top( pocket_type::MIGRATION ).empty() );
+    };
+
+    SECTION( "newly spawned helmet has all three attachments" ) {
+        const item_group::ItemList items = item_group::items_from( item_group_tac_fullhelmet_group );
+        REQUIRE( items.size() == 1 );
+        check_attachments( items.front() );
+    }
+
+    SECTION( "legacy helmet migrates to the same attachment layout" ) {
+        const itype_id replacement = item_controller->migrate_id( itype_tac_fullhelmet );
+        REQUIRE( replacement == itype_tac_helmet );
+        item migrated( replacement );
+        item_controller->migrate_item( itype_tac_fullhelmet, migrated );
+        check_attachments( migrated );
+    }
+}
 
 TEST_CASE( "legacy_item_group_extensions_inherit_existing_subtype", "[item_group]" )
 {

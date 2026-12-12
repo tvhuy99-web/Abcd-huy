@@ -1,0 +1,20 @@
+[
+  {
+    "id": "xltac_helmet",
+    "type": "ITEM",
+    "subtypes": [ "ARMOR" ],
+    "copy-from": "tac_helmet",
+    "proportional": { "weight": 1.25, "volume": 1.3, "price": 1.25, "price_postapoc": 1.25 },
+    "extend": { "flags": [ "OVERSIZE", "PREFIX_XL" ] }
+  },
+  {
+    "type": "MIGRATION",
+    "id": "xltac_fullhelmet",
+    "replace": "xltac_helmet",
+    "contents": [
+      { "id": "kevlar_nape_protector", "count": 1 },
+      { "id": "ballistic_mandible_guard", "count": 1 },
+      { "id": "face_shield_tactical", "count": 1 }
+    ]
+  }
+]
