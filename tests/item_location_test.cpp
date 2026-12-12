@@ -41,6 +41,32 @@ static const itype_id itype_tshirt( "tshirt" );
 static const vproto_id vehicle_prototype_bicycle( "bicycle" );
 static const vproto_id vehicle_prototype_car( "car" );
 
+TEST_CASE( "item_location_form_loc_without_carrier", "[item][item_location]" )
+{
+    const tripoint_bub_ms pos( 60, 60, 0 );
+    item loose( itype_jeans );
+
+    SECTION( "unlocated item without a carrier returns nowhere" ) {
+        item_location loc;
+        const std::string dmsg = capture_debugmsg_during( [&]() {
+            loc = item_location::form_loc( nullptr, nullptr, pos, loose );
+        } );
+        CHECK_FALSE( loc );
+        CHECK_FALSE( dmsg.empty() );
+    }
+
+    SECTION( "a real map item still resolves without a carrier" ) {
+        clear_map_without_vision();
+        map &here = get_map();
+        here.i_clear( pos );
+        here.add_item( pos, loose );
+        item &placed = here.i_at( pos ).only_item();
+        const item_location loc = item_location::form_loc( nullptr, &here, pos, placed );
+        REQUIRE( loc );
+        CHECK( &*loc == &placed );
+    }
+}
+
 TEST_CASE( "item_location_can_maintain_reference_despite_item_removal", "[item][item_location]" )
 {
     clear_map_without_vision();
