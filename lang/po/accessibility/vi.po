@@ -8434,3 +8434,10 @@ msgstr "Kho lưu trữ của Gary"
 
 msgid "UNLOCK ENTRANCE"
 msgstr "MỞ KHÓA LỐI VÀO"
+
+msgid "makeshift polehammer"
+msgid_plural "makeshift polehammers"
+msgstr[0] "Búa cán dài tự chế"
+
+msgid "A standard hammerhead mounted somewhat solidly at the end of a proper spear shaft.  The long pole provides questionable balance when a hammer is attached to it, but decent impact force.  Simple but flimsy as the shaft is prone to snapping."
+msgstr "Đầu búa thông thường được gắn tương đối chắc vào cán giáo phù hợp.  Cán dài khiến búa khó giữ thăng bằng, nhưng lực đập khá tốt.  Kết cấu đơn giản nhưng ọp ẹp, cán dễ gãy."
