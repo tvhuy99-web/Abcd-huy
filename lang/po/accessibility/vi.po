@@ -8425,3 +8425,12 @@ msgstr "Bạn dùng băng cấp cứu. Chi bị đâm có thể ngừng chảy m
 
 msgid "You apply the emergency bandage to your impaled limb and hope it'll be enough."
 msgstr "Bạn dùng băng cấp cứu cho chi bị thương xuyên thấu và hy vọng như vậy là đủ."
+
+msgid "Specimen Processing"
+msgstr "Xử lý mẫu vật"
+
+msgid "Storage for Gary"
+msgstr "Kho lưu trữ của Gary"
+
+msgid "UNLOCK ENTRANCE"
+msgstr "MỞ KHÓA LỐI VÀO"
