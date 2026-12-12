@@ -201,7 +201,7 @@ static std::map<std::string, int> ask_everything( const temp_crafting_inventory 
                 const std::string key = string_format( "%s in_tools %d limit %d", type.str(),
                                                        in_tools ? 1 : 0, limit );
                 out["limited charges_of " + key] = inv.charges_of( type, limit, return_true<item>,
-                                                    nullptr, in_tools );
+                                                   nullptr, in_tools );
                 out["filtered charges_of " + key] = inv.charges_of( type, limit, clean,
                                                     nullptr, in_tools );
             }

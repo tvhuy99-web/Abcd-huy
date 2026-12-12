@@ -82,9 +82,10 @@ TEST_CASE( "legacy_item_group_extensions_inherit_existing_subtype", "[item_group
 
     for( int i = 0; i < 20; ++i ) {
         const item_group::ItemList picked = item_group::items_from(
-                Item_spawn_data_test_legacy_extend_distribution );
+                                                Item_spawn_data_test_legacy_extend_distribution );
         REQUIRE( picked.size() == 1 );
-        CHECK( ( picked.front().typeId() == itype_test_rock || picked.front().typeId() == itype_test_pipe ) );
+        CHECK( ( picked.front().typeId() == itype_test_rock ||
+                 picked.front().typeId() == itype_test_pipe ) );
     }
 }
 

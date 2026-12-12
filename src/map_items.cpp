@@ -1806,11 +1806,11 @@ void map::reconcile_loaded_items( const reconcile_scope scope )
         }
     }
 
-    auto walk_character = [&reconcile_recursive]( Character &c ) {
+    auto walk_character = [&reconcile_recursive]( Character & c ) {
         // Collect recursive inventory locations before reconciling them so that
         // changes to reservation state cannot affect the item traversal.
         std::vector<item_location> carried;
-        c.visit_items( [&carried]( const item_location &loc ) {
+        c.visit_items( [&carried]( const item_location & loc ) {
             carried.push_back( loc );
             return VisitResponse::NEXT;
         } );
