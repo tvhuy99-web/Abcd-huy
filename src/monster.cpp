@@ -2194,22 +2194,37 @@ float monster::block_roll( const Creature * )
                      static_cast<int>( type -> block.effectiveness ) ) ) ;
 }
 
-bool monster::block_hit( Creature *, bodypart_id &, damage_instance & )
+bool monster::block_hit( Creature *, bodypart_id &, damage_instance &dam )
 {
     if( blocks_left < 1 ) {
         return false;
     }
 
-    const float without_block = melee_damage_mult( static_cast<int>( last_hit_spread + last_block ) );
-    const float with_block = melee_damage_mult( last_hit_spread );
-    if( last_block <= 0.0f || without_block - with_block < 0.05f ) {
+    const float block = last_block;
+    last_block = 0.0f;
+
+    const float without_block = melee_damage_mult( last_hit_spread );
+    const float with_block = melee_damage_mult( static_cast<int>( last_hit_spread - block ) );
+    if( without_block <= 0.0f || without_block - with_block < 0.05f ) {
         return false;
     }
 
+    const float block_mult = with_block / without_block;
+    bool blocked_any = false;
+    for( damage_unit &elem : dam.damage_units ) {
+        if( elem.type->physical && elem.type->melee_only && elem.amount > 0.0f ) {
+            elem.amount *= block_mult;
+            blocked_any = true;
+        }
+    }
+
+    if( !blocked_any ) {
+        return false;
+    }
     blocks_left--;
 
     // did they block, parry, or dodge?
-    const float block_share = last_block / ( last_block + last_dodge );
+    const float block_share = block / ( block + std::max( 0.0f, last_dodge ) );
     const bool blocked = block_share > 0.5f;
 
     if( blocked ) {
@@ -2407,8 +2422,8 @@ bool monster::melee_attack( Creature &target, float accuracy )
             add_msg( m_bad, _( "Something hits your %s." ),
                      body_part_name_accusative( dealt_dam.bp_hit ) );
         }
-    } else {
-        // No damage dealt
+    } else if( !dealt_dam.fully_blocked ) {
+        // No damage dealt.  Keep armor messages separate from complete blocks.
         if( u_see_my_spot ) {
             if( target.is_avatar() ) {
                 //~ 1$s is attacker name, 2$s is bodypart name in accusative, 3$s is armor name

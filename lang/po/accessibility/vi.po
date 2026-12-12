@@ -8256,3 +8256,15 @@ msgstr "Thân thiện"
 
 msgid "Neutral"
 msgstr "Trung lập"
+
+#, c-format
+msgid "You steer %1$s of the attack away with your %2$s!"
+msgstr "Bạn dùng %2$s để chuyển hướng đòn đánh. Mức chuyển hướng: %1$s!"
+
+#, c-format
+msgid "<npcname> steers %1$s of the attack away with their %2$s!"
+msgstr "<npcname> dùng %2$s để chuyển hướng đòn đánh. Mức chuyển hướng: %1$s!"
+
+#, c-format
+msgid "Your melee attack against %s was fully blocked."
+msgstr "Đòn cận chiến của bạn nhắm vào %s đã bị đỡ hoàn toàn."

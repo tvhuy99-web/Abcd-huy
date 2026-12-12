@@ -28,13 +28,14 @@ class UpstreamCombinedBlockMergeTest(unittest.TestCase):
         self.assertIn("float monster::block_roll( const Creature * )",
                       self.monster)
 
-    def test_dodge_and_block_both_reduce_melee_hit_spread(self):
+    def test_dodge_precedes_block_and_preserves_unblocked_spread(self):
         for phrase in ("int Creature::deal_melee_attack( Creature *source, int hitroll, bool allow_block )",
                        "block = block_roll( source );",
-                       "hitroll - dodge - block - size_melee_penalty()",
+                       "hitroll - dodge - size_melee_penalty()",
+                       "if( allow_block && source != nullptr && melee_attack_hit( post_dodge_hit_spread ) )",
                        "last_dodge = dodge;",
                        "last_block = block;",
-                       "last_hit_spread = hit_spread;"):
+                       "last_hit_spread = post_dodge_hit_spread;"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, self.creature)
 
@@ -50,9 +51,32 @@ class UpstreamCombinedBlockMergeTest(unittest.TestCase):
 
     def test_blocking_and_dodging_feed_combat_reporting(self):
         self.assertIn("t.last_dodge + t.last_block", self.melee)
-        self.assertIn("const float block_share = last_block / ( last_block + last_dodge );",
+        self.assertIn("const float block_share = block / ( block + std::max( 0.0f, last_dodge ) );",
                       self.monster)
         self.assertIn("target.last_block > target.last_dodge", self.monster)
+
+    def test_block_damage_is_applied_once_and_negligible_blocks_are_free(self):
+        for source in (self.melee, self.monster):
+            self.assertIn("const float block = last_block;", source)
+            self.assertIn("last_block = 0.0f;", source)
+            self.assertIn("melee_damage_mult( last_hit_spread )", source)
+            self.assertIn("elem.amount *= block_mult;", source)
+        self.assertIn("damage_blocked / total_damage < 0.05f", self.melee)
+        self.assertIn("dam = blocked_dam;", self.melee)
+
+    def test_complete_blocks_do_not_report_armor_or_miss(self):
+        self.assertIn("dealt_dam.fully_blocked = true;", self.creature)
+        self.assertIn("} else if( !dealt_dam.fully_blocked ) {", self.monster)
+        self.assertIn("} else if( dealt_dam.fully_blocked ) {", self.melee)
+        self.assertIn("dealt_damage.fully_blocked = blockable && pre_block_damage", self.special)
+        self.assertIn("} else if( !dealt_damage.fully_blocked ) {", self.special)
+
+    def test_unseen_armor_feedback_remains_reachable(self):
+        branch = self.monster.split("} else if( !dealt_dam.fully_blocked ) {", 1)[1]
+        branch = branch.split("target.check_dead_state( &here );", 1)[0]
+        self.assertIn("if( u_see_my_spot ) {", branch)
+        self.assertIn("        } else if( target.is_avatar() ) {", branch)
+        self.assertIn("Something hits your %1$s, but your %2$s protects you.", branch)
 
     def test_upstream_map_damage_header_contract(self):
         self.assertIn("// TODO: this function should not be using dozens of individual terrain IDs",

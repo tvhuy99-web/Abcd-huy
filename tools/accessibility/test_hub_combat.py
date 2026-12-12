@@ -68,11 +68,11 @@ class CombatHubTest(unittest.TestCase):
         monster_attacks = (SRC / "mattack_actors.cpp").read_text("utf-8")
 
         self.assertIn("float Character::block_roll(", melee)
-        self.assertIn("const float block_share = last_block / ( last_block + last_dodge );", melee)
+        self.assertIn("const float block_share = block / ( block + std::max( 0.0f, last_dodge ) );", melee)
         self.assertIn("t.last_dodge + t.last_block", melee)
         self.assertIn("last_dodge = dodge;", creature)
         self.assertIn("last_block = block;", creature)
-        self.assertIn("last_hit_spread = hit_spread;", creature)
+        self.assertIn("last_hit_spread = post_dodge_hit_spread;", creature)
         self.assertIn("melee_hit_range( acc ), blockable", monster_attacks)
         self.assertIn("float monster::block_roll(", monster)
         # Keep existing native narration and distinguish blocked/dodged hits.
@@ -93,6 +93,9 @@ class CombatHubTest(unittest.TestCase):
             "<npcname> blocks %1$s of the attack with their %2$s!",
             "You parry %1$s of the attack with your %2$s!",
             "<npcname> parries %1$s of the attack with their %2$s!",
+            "You steer %1$s of the attack away with your %2$s!",
+            "<npcname> steers %1$s of the attack away with their %2$s!",
+            "Your melee attack against %s was fully blocked.",
             "The %s blocks the attack!",
             "The %s parries the attack!",
             "You block %s.",
