@@ -8461,3 +8461,10 @@ msgstr "Chất giống trái cây"
 
 msgid "Plant-like Matter"
 msgstr "Chất giống thực vật"
+
+msgid "bleed control kit"
+msgid_plural "bleed control kits"
+msgstr[0] "Bộ dụng cụ cầm máu"
+
+msgid "This plastic pouch contains a bleed control kit, a first aid kit specialized to deal with bleeding."
+msgstr "Túi nhựa này chứa bộ dụng cụ cầm máu, một bộ sơ cứu chuyên dùng để xử lý chảy máu."
