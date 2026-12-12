@@ -189,7 +189,8 @@ std::string medical_ui::get_limb_wounds( const Character &you_ref, const bodypar
 
                 std::string limb_score_output = "limb scores applied:\n";
                 for( const wound_limb_score &s : wd.type->get_limb_scores() ) {
-                    limb_score_output += string_format( "%s: %.3f\n", s.score.str(), s.value );
+                    limb_score_output += string_format( "%s: flat penalty %.3f, proportional penalty %.3f\n",
+                                                        s.score.str(), s.value, s.mod );
                 }
 
                 detail_str += string_format( "%s (%s) - %s\n",
