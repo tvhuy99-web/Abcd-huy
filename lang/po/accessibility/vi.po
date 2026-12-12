@@ -4095,6 +4095,18 @@ msgstr "Nhiễm trùng"
 msgid "Bleeding"
 msgstr "Chảy máu"
 
+msgid "Minor bleeding wound"
+msgstr "Vết thương chảy máu nhẹ"
+
+msgid "Major bleeding wound"
+msgstr "Vết thương chảy máu nặng"
+
+msgid "Critical bleeding wound"
+msgstr "Vết thương chảy máu nghiêm trọng"
+
+msgid "Wound has a treatment option"
+msgstr "Vết thương có phương pháp điều trị"
+
 msgid "Broken"
 msgstr "Gãy xương"
 

@@ -456,6 +456,21 @@ std::string a11y::limb_health_description( const Character &who, const bodypart_
     return result;
 }
 
+static nc_color colorize_bleeding_wound( const wound_severity severity )
+{
+    switch( severity ) {
+        case wound_severity::MINOR:
+            return c_white;
+        case wound_severity::MAJOR:
+            return c_light_red;
+        case wound_severity::CRITICAL:
+            return c_red;
+        case wound_severity::LAST:
+            return c_unset;
+    }
+    return c_unset;
+}
+
 std::string medical_ui::get_modified_limb_name( const Character &you,
         const bodypart_id &part )
 {
@@ -465,6 +480,7 @@ std::string medical_ui::get_modified_limb_name( const Character &you,
 
     const int bleed_intensity = you.get_effect_int( effect_bleed, part );
     const bool bleeding = bleed_intensity > 0;
+    const bool bleeding_wound = you.has_bleeding_wound( part.id() );
     const bool bitten = you.has_effect( effect_bite, part.id() );
     const bool infected = you.has_effect( effect_infected, part.id() );
     const bool wounded = you.has_wounds( part.id() );
@@ -518,7 +534,13 @@ std::string medical_ui::get_modified_limb_name( const Character &you,
     }
 
     if( wounded ) {
-        detail += string_format( _( "[ %s ]" ), colorize( _( "WOUNDED" ), c_cyan ) );
+        detail += string_format( _( "[ %s ]" ), colorize( _( "WOUNDED" ),
+                                 you.has_fixable_wounds( part.id() ) ? c_light_blue : c_cyan ) );
+    }
+
+    if( bleeding_wound ) {
+        detail += string_format( _( "[ %s ]" ), colorize( _( "BLEEDING" ),
+                                 colorize_bleeding_wound( you.get_bleeding_wound_severity( part.id() ).value() ) ) );
     }
 
     return string_format( "%s %s", header, detail );
@@ -974,6 +996,34 @@ void accessible_medical_ui::draw_controls()
     }
 }
 
+// Match the visual wound indicators in spoken text, without implying that
+// the character currently has the supplies or skills needed for treatment.
+static std::string reader_bleeding_status( const Character &who, const bodypart_id &part )
+{
+    const std::optional<wound_severity> severity = who.get_bleeding_wound_severity( part.id() );
+    if( severity ) {
+        switch( *severity ) {
+            case wound_severity::MINOR:
+                return _( "Minor bleeding wound" );
+            case wound_severity::MAJOR:
+                return _( "Major bleeding wound" );
+            case wound_severity::CRITICAL:
+                return _( "Critical bleeding wound" );
+            case wound_severity::LAST:
+                break;
+        }
+    }
+    return severity || who.has_effect( effect_bleed, part ) ? _( "BLEEDING" ) : "";
+}
+
+static std::string reader_wound_status( const Character &who, const bodypart_id &part )
+{
+    if( who.has_fixable_wounds( part.id() ) ) {
+        return _( "Wound has a treatment option" );
+    }
+    return who.has_wounds( part.id() ) ? _( "WOUNDED" ) : "";
+}
+
 a11y::semantic_snapshot accessible_medical_ui::reader_snapshot() const
 {
     a11y::semantic_snapshot snapshot = a11y::command_snapshot( ctxt, _( "Medical" ) );
@@ -984,7 +1034,7 @@ a11y::semantic_snapshot accessible_medical_ui::reader_snapshot() const
         if( you->has_effect( effect_infected, part ) ) {
             return 5;
         }
-        if( you->has_effect( effect_bleed, part ) ) {
+        if( you->has_effect( effect_bleed, part ) || you->has_bleeding_wound( part.id() ) ) {
             return 4;
         }
         if( you->is_limb_broken( part ) ) {
@@ -1008,6 +1058,14 @@ a11y::semantic_snapshot accessible_medical_ui::reader_snapshot() const
         ++attention_count;
         snapshot.summary += "\n" + string_format( _( "Needs attention: %1$s. %2$s" ),
                             body_part_name( part ), a11y::limb_health_description( *you, part ) );
+        const std::string bleeding_status = reader_bleeding_status( *you, part );
+        const std::string wound_status = reader_wound_status( *you, part );
+        if( !bleeding_status.empty() ) {
+            snapshot.summary += " " + bleeding_status + ".";
+        }
+        if( !wound_status.empty() ) {
+            snapshot.summary += " " + wound_status + ".";
+        }
     }
     if( attention_count == 0 ) {
         snapshot.summary += "\n" + std::string( _( "No reported wounds need attention." ) );
@@ -1055,9 +1113,10 @@ a11y::semantic_snapshot accessible_medical_ui::reader_snapshot() const
             }
             flags += flag;
         };
-        if( you->has_effect( effect_bleed, part ) ) {
-            node.value += " " + std::string( _( "BLEEDING" ) );
-            append_flag( _( "BLEEDING" ) );
+        const std::string bleeding_status = reader_bleeding_status( *you, part );
+        if( !bleeding_status.empty() ) {
+            node.value += " " + bleeding_status;
+            append_flag( bleeding_status );
         }
         if( you->has_effect( effect_bite, part ) ) {
             node.value += " " + std::string( _( "BITTEN" ) );
@@ -1067,9 +1126,10 @@ a11y::semantic_snapshot accessible_medical_ui::reader_snapshot() const
             node.value += " " + std::string( _( "SEPTIC" ) );
             append_flag( _( "SEPTIC" ) );
         }
-        if( you->has_wounds( part.id() ) ) {
-            node.value += " " + std::string( _( "WOUNDED" ) );
-            append_flag( _( "WOUNDED" ) );
+        const std::string wound_status = reader_wound_status( *you, part );
+        if( !wound_status.empty() ) {
+            node.value += " " + wound_status;
+            append_flag( wound_status );
         }
         node.table_id = "medical:limbs";
         node.row_index = static_cast<int>( i );
