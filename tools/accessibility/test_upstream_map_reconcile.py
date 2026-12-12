@@ -11,7 +11,10 @@ class MapLoadedItemReconciliationTest(unittest.TestCase):
     def setUpClass(cls):
         text = (SRC / "map.cpp").read_text(encoding="utf-8")
         begin = text.index("void map::reconcile_loaded_items(")
-        end = text.index("void map::shift_traps(", begin)
+        # The following map member may move to another translation unit.
+        # A top-level closing brace terminates this function independently of
+        # the names/order of surrounding methods.
+        end = text.index("\n}\n", begin) + len("\n}")
         cls.method = text[begin:end]
 
     def test_visit_nested_map_items_without_recursing_into_tinymaps(self):

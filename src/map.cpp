@@ -145,6 +145,8 @@ static const itype_id itype_mws_weather_data_incomplete( "mws_weather_data_incom
 
 static const ter_str_id ter_t_dirt( "t_dirt" );
 static const ter_str_id ter_t_dirtmound( "t_dirtmound" );
+static const ter_str_id ter_t_open_air( "t_open_air" );
+static const ter_str_id ter_t_rock_floor( "t_rock_floor" );
 static const ter_str_id ter_t_rootcellar( "t_rootcellar" );
 
 static const trap_str_id tr_portal( "tr_portal" );

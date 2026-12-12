@@ -43,8 +43,19 @@ class UpstreamGozuHellMapTest(unittest.TestCase):
     def test_new_overmap_terrain_matches_mapgen(self):
         terrain = json.loads((ROOT / "data/json/overmap/overmap_terrain/overmap_terrain_gozu_hell.json").read_text(encoding="utf-8"))
         generated = json.loads((ROOT / "data/json/mapgen/gozu_hell.json").read_text(encoding="utf-8"))
-        available = {row["id"] for row in terrain if row.get("type") == "overmap_terrain"}
-        referenced = {terrain_id for row in generated for terrain_id in row.get("om_terrain", [])}
+        def terrain_ids(value):
+            if isinstance(value, str):
+                yield value
+            elif isinstance(value, list):
+                for entry in value:
+                    yield from terrain_ids(entry)
+            else:
+                raise TypeError(f"Unexpected terrain ID: {value!r}")
+
+        available = {terrain_id for row in terrain if row.get("type") == "overmap_terrain"
+                     for terrain_id in terrain_ids(row["id"])}
+        referenced = {terrain_id for row in generated
+                      for terrain_id in terrain_ids(row.get("om_terrain", []))}
         self.assertTrue(referenced)
         self.assertTrue(referenced.issubset(available))
 
