@@ -177,7 +177,7 @@ static std::map<std::string, int> ask_everything( const temp_crafting_inventory 
     const std::array<bool, 2> pseudo_modes{ true, false };
     const std::array<int, 4> limits{ 0, 1, 2, INT_MAX };
     const std::array<int, 5> charge_limits{ 1, 2, 49, 149, INT_MAX };
-    const auto clean = []( const item &it ) {
+    const auto clean = []( const item & it ) {
         return !it.has_flag( json_flag_HIDDEN_POISON );
     };
     std::map<std::string, int> out;
@@ -199,11 +199,11 @@ static std::map<std::string, int> ask_everything( const temp_crafting_inventory 
         for( const bool in_tools : pseudo_modes ) {
             for( const int limit : charge_limits ) {
                 const std::string key = string_format( "%s in_tools %d limit %d", type.str(),
-                                        in_tools ? 1 : 0, limit );
+                                                       in_tools ? 1 : 0, limit );
                 out["limited charges_of " + key] = inv.charges_of( type, limit, return_true<item>,
-                                                  nullptr, in_tools );
+                                                    nullptr, in_tools );
                 out["filtered charges_of " + key] = inv.charges_of( type, limit, clean,
-                                                   nullptr, in_tools );
+                                                    nullptr, in_tools );
             }
         }
     }
