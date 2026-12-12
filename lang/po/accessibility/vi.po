@@ -8441,3 +8441,23 @@ msgstr[0] "Búa cán dài tự chế"
 
 msgid "A standard hammerhead mounted somewhat solidly at the end of a proper spear shaft.  The long pole provides questionable balance when a hammer is attached to it, but decent impact force.  Simple but flimsy as the shaft is prone to snapping."
 msgstr "Đầu búa thông thường được gắn tương đối chắc vào cán giáo phù hợp.  Cán dài khiến búa khó giữ thăng bằng, nhưng lực đập khá tốt.  Kết cấu đơn giản nhưng ọp ẹp, cán dễ gãy."
+
+msgid "strange food bar"
+msgid_plural "strange food bars"
+msgstr[0] "Thanh thức ăn kỳ lạ"
+
+msgid "A dense, <meta_colors> bar of food-like ingredients.  It's a bit sticky, but you can't identify the ingredients.  It vaguely smells like <nl_food_smells>."
+msgstr "Một thanh nguyên liệu giống thức ăn, đặc và có màu <meta_colors>.  Hơi dính, nhưng bạn không nhận ra các thành phần.  Thoang thoảng mùi <nl_food_smells>."
+
+msgid "nutrient drink"
+msgid_plural "nutrient drink"
+msgstr[0] "Đồ uống dinh dưỡng"
+
+msgid "A thick beverage of unknown origins.  It smells a bit boring, but seems edible."
+msgstr "Một thức uống sánh đặc không rõ nguồn gốc.  Mùi không có gì đặc biệt, nhưng có vẻ uống được."
+
+msgid "Fruit-like Matter"
+msgstr "Chất giống trái cây"
+
+msgid "Plant-like Matter"
+msgstr "Chất giống thực vật"
