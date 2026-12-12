@@ -32,6 +32,7 @@ DATA_FILES = (
     "data/mods/TEST_DATA/overmap_terrain_coverage_test/overmap_terrain_coverage_whitelist.json",
 )
 
+
 class UpstreamGozuHellMapTest(unittest.TestCase):
     def test_all_synced_json_catalogs_parse(self):
         for path in DATA_FILES:
@@ -41,8 +42,10 @@ class UpstreamGozuHellMapTest(unittest.TestCase):
                 self.assertTrue(rows)
 
     def test_new_overmap_terrain_matches_mapgen(self):
-        terrain = json.loads((ROOT / "data/json/overmap/overmap_terrain/overmap_terrain_gozu_hell.json").read_text(encoding="utf-8"))
+        terrain_path = ROOT / "data/json/overmap/overmap_terrain/overmap_terrain_gozu_hell.json"
+        terrain = json.loads(terrain_path.read_text(encoding="utf-8"))
         generated = json.loads((ROOT / "data/json/mapgen/gozu_hell.json").read_text(encoding="utf-8"))
+
         def terrain_ids(value):
             if isinstance(value, str):
                 yield value
@@ -60,8 +63,10 @@ class UpstreamGozuHellMapTest(unittest.TestCase):
         self.assertTrue(referenced.issubset(available))
 
     def test_dimension_region_and_specials_are_present(self):
-        region = json.loads((ROOT / "data/json/region_settings/region_settings/dimensions/gozu_hell.json").read_text(encoding="utf-8"))
-        specials = json.loads((ROOT / "data/json/overmap/overmap_special/dimensions_misc.json").read_text(encoding="utf-8"))
+        region_path = ROOT / "data/json/region_settings/region_settings/dimensions/gozu_hell.json"
+        region = json.loads(region_path.read_text(encoding="utf-8"))
+        specials_path = ROOT / "data/json/overmap/overmap_special/dimensions_misc.json"
+        specials = json.loads(specials_path.read_text(encoding="utf-8"))
         self.assertTrue(any(row.get("id") == "gozu_hell" and row.get("type") == "region_settings"
                             for row in region))
         self.assertTrue(any(row.get("id") == "gozu_hell_lava_pool" for row in specials))

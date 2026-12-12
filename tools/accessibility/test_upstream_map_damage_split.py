@@ -42,6 +42,7 @@ class UpstreamMapDamageSplitTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.core = (SRC / "map.cpp").read_text(encoding="utf-8")
+        cls.terrain = (SRC / "map_ter_furn.cpp").read_text(encoding="utf-8")
         cls.damage = (SRC / "map_damage.cpp").read_text(encoding="utf-8")
         cls.cache = (SRC / "map_cache.cpp").read_text(encoding="utf-8")
 
@@ -54,7 +55,9 @@ class UpstreamMapDamageSplitTest(unittest.TestCase):
 
     def test_original_terrain_and_reader_cache_still_work(self):
         self.assertIn("clear_original_terrain_at( p );", self.damage)
-        self.assertIn("map::clear_original_terrain_at(", self.core)
+        self.assertNotIn("map::clear_original_terrain_at(", self.core)
+        self.assertEqual(self.terrain.count("map::clear_original_terrain_at("), 1)
+        self.assertIn("clear_original_terrain_at( p );", self.terrain)
         self.assertIn("a11y::android::", self.core)
         self.assertIn("a11y::android::performance_profiling_enabled()", self.cache)
         self.assertIn('diagnostic_event( "WORLD_CACHE_PHASE"', self.cache)
