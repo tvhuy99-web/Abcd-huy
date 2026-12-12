@@ -227,7 +227,7 @@
     "on_overflow": "discard",
     "entries": [
       { "prob": 99, "item": "sugar", "container-item": "null", "count": [ 10, 250 ] },
-      { "prob": 5, "item": "tea_spoon", "container-item": "null", "count": [ 10, 250 ] }
+      { "prob": 5, "item": "tea_spoon", "container-item": "null", "count": 1 }
     ]
   },
   {
