@@ -888,6 +888,10 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
                         && !snapshot.nodes.isEmpty() && !next.nodes.isEmpty()
                         && (snapshot.nodes.get(0).id.startsWith("tab:")
                                 != next.nodes.get(0).id.startsWith("tab:"));
+                // The return focus belongs to the native screen beneath the
+                // command palette. Keep the actual reader focus separately so
+                // a background snapshot cannot look like a user focus change.
+                final String previousReaderFocus = focus;
                 String previous = commandPaletteOpen && !commandPaletteReturnFocus.isEmpty()
                         ? commandPaletteReturnFocus : focus;
                 ReaderSnapshot previousSnapshot = snapshot;
@@ -1351,7 +1355,10 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
                         feedback(menuEntrySpeech(introduction,
                                 nodeText(next.find(focus), false)));
                     }
-                } else if (selectionChanged) {
+                } else if (selectionChanged
+                        && (!commandPaletteOpen || focus.equals(selectedItemFocus))) {
+                    // A native selection update (e.g. the overmap cursor or
+                    // route) must not re-read an unrelated palette command.
                     if (!shortInventoryMark.isEmpty()) {
                         feedback(shortInventoryMark);
                     } else {
@@ -1364,7 +1371,8 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
                     // level wins keep their own C++ announces, which say
                     // something different and arrive first.
                     feedback(next.summary.trim());
-                } else if (!usesTouchExploration() && (changedContext || !previous.equals(focus))) {
+                } else if (!usesTouchExploration()
+                        && (changedContext || !previousReaderFocus.equals(focus))) {
                     readCurrent();
                 }
                 // A requested linked document must match the selection on
