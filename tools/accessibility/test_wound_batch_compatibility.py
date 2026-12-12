@@ -1,5 +1,6 @@
 """Keep upstream treatment counts and old Android save compatibility."""
 
+import json
 from pathlib import Path
 import unittest
 
@@ -69,6 +70,52 @@ class WoundBatchCompatibility(unittest.TestCase):
         self.assertIn('detail_str += "armor penalty applied:\\n";', details)
         self.assertIn("wd.get_armor_penalty( res.first )", details)
         self.assertIn("medical_ui::get_limb_wounds( *you, part )", ui)
+
+    def test_emergency_bandage_links_and_progression(self):
+        wounds = ROOT / "data/json/wounds"
+        definitions = {}
+        for filename in ("cut_wounds.json", "stab_wounds.json", "cut_wounds_fix.json",
+                         "stab_wounds_fix.json", "generic_wounds_fix.json"):
+            for obj in json.loads((wounds / filename).read_text("utf-8")):
+                definitions[obj.get("id", obj.get("abstract"))] = obj
+        suffixes = ("scratch_bad", "cut_medium", "cut_bad", "cut_terrible",
+                    "stab_small", "stab_medium", "stab_bad", "stab_terrible")
+        for suffix in suffixes:
+            with self.subTest(wound=suffix):
+                original = "bleeding_" + suffix
+                emergency = "emergency_" + suffix
+                wound = definitions[emergency]
+                fix = definitions["bleed_" + suffix + "_emergency_fix"]
+                pressure = definitions["bleed_" + suffix + "_pressure_fix"]
+                self.assertEqual(wound["copy-from"], original)
+                self.assertEqual(wound["weight"], 0)
+                self.assertEqual(wound["progress_timer"]["id"], suffix)
+                self.assertIn(suffix, definitions)
+                self.assertEqual(fix["wounds_removed"], [original])
+                self.assertEqual(fix["wounds_added"], [emergency])
+                self.assertEqual(pressure["wounds_removed"], [original])
+                self.assertEqual(pressure["wounds_added"], [suffix])
+                template = definitions[pressure["copy-from"]]
+                self.assertFalse(template.get("requirements", []))
+                self.assertTrue(all(not skill.get("is_mandatory", True) for skill in template["skills"]))
+
+    def test_emergency_bandage_requires_one_item(self):
+        data = ROOT / "data/json"
+        requirements = json.loads((data / "requirements/wounds.json").read_text("utf-8"))
+        requirement = next(obj for obj in requirements if obj.get("id") == "wound_emergency")
+        self.assertEqual(requirement["components"], [[["emergency_bandage", 1]]])
+        items = json.loads((data / "items/tool/med.json").read_text("utf-8"))
+        item = next(obj for obj in items if obj.get("id") == "emergency_bandage")
+        self.assertIn("SINGLE_USE", item["flags"])
+
+    def test_reader_distinguishes_optional_treatment_skills(self):
+        ui = (ROOT / "src/medical_ui.cpp").read_text("utf-8")
+        self.assertIn("for( const wound_skill &sk : fix.skills )", ui)
+        self.assertIn("string_format( sk.is_mandatory ?", ui)
+        self.assertIn("Required skill: %1$s, level %2$d; you have %3$d.", ui)
+        self.assertIn("Optional skill: %1$s, level %2$d; you have %3$d.", ui)
+        translations = (ROOT / "lang/po/accessibility/vi.po").read_text("utf-8")
+        self.assertIn('msgid "Optional skill: %1$s, level %2$d; you have %3$d."', translations)
 
 
 if __name__ == "__main__":

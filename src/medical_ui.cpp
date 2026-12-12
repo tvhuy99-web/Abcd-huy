@@ -1396,6 +1396,13 @@ bool Character::pick_wound_fix( const bodypart_id &bp_id )
             for( const a11y::semantic_node &node : requirements.nodes ) {
                 descr += "\n" + node.label + "\n" + node.detail;
             }
+            for( const wound_skill &sk : fix.skills ) {
+                const int current = static_cast<int>( get_greater_skill_or_knowledge_level( sk.skill ) );
+                descr += "\n" + string_format( sk.is_mandatory ?
+                                              _( "Required skill: %1$s, level %2$d; you have %3$d." ) :
+                                              _( "Optional skill: %1$s, level %2$d; you have %3$d." ),
+                                              sk.skill->name(), sk.level, current );
+            }
             for( const wound_proficiency &prof : fix.proficiencies ) {
                 if( !has_proficiency( prof.prof ) ) {
                     descr += "\n" + string_format( prof.is_mandatory ?

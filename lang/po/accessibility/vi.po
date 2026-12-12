@@ -8274,3 +8274,154 @@ msgstr "Chiều không gian nào?"
 
 msgid "Travel to a dimension (from a list)"
 msgstr "Di chuyển đến một chiều không gian (chọn từ danh sách)"
+
+#, c-format
+msgid "Optional skill: %1$s, level %2$d; you have %3$d."
+msgstr "Kỹ năng bổ trợ, không bắt buộc: %1$s, cấp %2$d; bạn có %3$d."
+
+msgid "emergency bandage"
+msgid_plural "emergency bandages"
+msgstr[0] "Băng cấp cứu"
+
+msgid "An emergency bandage, most often used by soldiers."
+msgstr "Một loại băng cấp cứu thường được binh sĩ sử dụng."
+
+msgid "Apply pressure with your hands"
+msgstr "Dùng tay ép cầm máu"
+
+msgid "Apply emergency bandage"
+msgstr "Dùng băng cấp cứu"
+
+msgid "The emergency bandage is applying pressure, the bleeding should stop soon.  The site of the injury is still dirty."
+msgstr "Băng cấp cứu đang tạo áp lực, máu sẽ sớm ngừng chảy. Vết thương vẫn còn bẩn."
+
+msgid "The emergency bandage is applying pressure, it should stop bleeding before it becomes too much of a problem.  The site of the injury is still dirty."
+msgstr "Băng cấp cứu đang tạo áp lực, máu có thể ngừng chảy trước khi tình trạng trở nên quá nghiêm trọng. Vết thương vẫn còn bẩn."
+
+msgid "The emergency bandage is applying pressure, you'll still lose a significant amount of blood.  If it isn't properly cleaned out after it stops bleeding, sepsis is likely to kill you instead."
+msgstr "Băng cấp cứu đang tạo áp lực, nhưng bạn vẫn sẽ mất một lượng máu đáng kể. Nếu không làm sạch vết thương đúng cách sau khi cầm máu, bạn có thể chết vì nhiễm trùng huyết."
+
+msgid "The emergency bandage is applying pressure, you're in danger of bleeding out without a saline infusion.  You'll need to thoroughly clean it after it stops bleeding."
+msgstr "Băng cấp cứu đang tạo áp lực, nhưng bạn có nguy cơ mất máu đến chết nếu không được truyền dung dịch muối. Bạn cần làm sạch kỹ vết thương sau khi cầm máu."
+
+msgid "The emergency bandage is applying pressure, you're in fatal danger of bleeding out without a saline infusion.  You'll need to thoroughly clean it after it stops bleeding."
+msgstr "Băng cấp cứu đang tạo áp lực, nhưng bạn có nguy cơ tử vong rất cao do mất máu nếu không được truyền dung dịch muối. Bạn cần làm sạch kỹ vết thương sau khi cầm máu."
+
+#, c-format
+msgid "Your gouge on your %s stops bleeding."
+msgstr "Vết rách ở %s của bạn đã ngừng chảy máu."
+
+#, c-format
+msgid "Your cut on your %s stops bleeding."
+msgstr "Vết cắt ở %s của bạn đã ngừng chảy máu."
+
+#, c-format
+msgid "Your gash on your %s stops bleeding."
+msgstr "Vết rách sâu ở %s của bạn đã ngừng chảy máu."
+
+#, c-format
+msgid "Your life-threatening gash on your %s stops bleeding."
+msgstr "Vết rách nguy hiểm đến tính mạng ở %s của bạn đã ngừng chảy máu."
+
+#, c-format
+msgid "Your puncture on your %s stops bleeding."
+msgstr "Vết đâm nhỏ ở %s của bạn đã ngừng chảy máu."
+
+#, c-format
+msgid "Your deep puncture on your %s stops bleeding."
+msgstr "Vết đâm sâu ở %s của bạn đã ngừng chảy máu."
+
+#, c-format
+msgid "Your stab on your %s stops bleeding."
+msgstr "Vết đâm ở %s của bạn đã ngừng chảy máu."
+
+#, c-format
+msgid "Your impaled %s stops bleeding."
+msgstr "Vết thương xuyên thấu ở %s của bạn đã ngừng chảy máu."
+
+msgid "You can see the bandage over your wound growing a deeper red slowly."
+msgstr "Bạn thấy băng trên vết thương đang dần thấm đỏ hơn."
+
+msgid "You can see the bandage over your wound growing a deeper red quickly."
+msgstr "Bạn thấy băng trên vết thương nhanh chóng thấm đỏ hơn."
+
+msgid "Blood pours from the gash even under the emergency bandage"
+msgstr "Máu vẫn tuôn ra từ vết rách dù đã dùng băng cấp cứu"
+
+msgid "Blood pours from the gash even under the emergency bandage."
+msgstr "Máu vẫn tuôn ra từ vết rách dù đã dùng băng cấp cứu."
+
+msgid "Blood flows like a river from your impaled limb even under the emergency bandage"
+msgstr "Máu vẫn tuôn xối xả từ chi bị thương xuyên thấu dù đã dùng băng cấp cứu"
+
+msgid "Apply pressure to the gouge and stop the bleeding."
+msgstr "Ép lên vết rách để cầm máu."
+
+msgid "Apply pressure to the cut and stop the bleeding."
+msgstr "Ép lên vết cắt để cầm máu."
+
+msgid "Apply pressure to the gash and stop the bleeding."
+msgstr "Ép lên vết rách sâu để cầm máu."
+
+msgid "Apply pressure to the life-threatening gash and stop the bleeding, you should really be doing this with a bandage."
+msgstr "Ép lên vết rách nguy hiểm đến tính mạng để cầm máu; tốt hơn hết nên dùng băng."
+
+msgid "Apply pressure to the puncture and stop the bleeding."
+msgstr "Ép lên vết đâm nhỏ để cầm máu."
+
+msgid "Apply pressure to the deep puncture and stop the bleeding, you should really be doing this with a bandage."
+msgstr "Ép lên vết đâm sâu để cầm máu; tốt hơn hết nên dùng băng."
+
+msgid "Apply pressure to the stab wound and stop the bleeding, you should really be doing this with a bandage."
+msgstr "Ép lên vết đâm để cầm máu; tốt hơn hết nên dùng băng."
+
+msgid "Apply pressure to your impaled limb and hope it stops the torrent of blood leaving your body, you should really be doing this with a bandage."
+msgstr "Ép lên chi bị thương xuyên thấu với hy vọng ngăn dòng máu đang tuôn ra; tốt hơn hết nên dùng băng."
+
+msgid "Apply an emergency bandage to the gouge to stop the bleeding, useful if you have multiple severe wounds, but this won't stop the bleeding immediately."
+msgstr "Dùng băng cấp cứu cho vết rách để cầm máu. Hữu ích khi có nhiều vết thương nặng, nhưng máu sẽ không ngừng chảy ngay."
+
+msgid "Apply an emergency bandage to the cut to stop the bleeding, useful if you have multiple severe wounds, but this won't stop the bleeding immediately."
+msgstr "Dùng băng cấp cứu cho vết cắt để cầm máu. Hữu ích khi có nhiều vết thương nặng, nhưng máu sẽ không ngừng chảy ngay."
+
+msgid "Apply an emergency bandage to the gash to stop the bleeding, useful if you have multiple severe wounds, but this won't stop the bleeding immediately."
+msgstr "Dùng băng cấp cứu cho vết rách sâu để cầm máu. Hữu ích khi có nhiều vết thương nặng, nhưng máu sẽ không ngừng chảy ngay."
+
+msgid "Apply an emergency bandage to the life-threatening gash to stop the bleeding, useful if you have multiple severe wounds, but this won't stop the bleeding immediately."
+msgstr "Dùng băng cấp cứu cho vết rách nguy hiểm đến tính mạng để cầm máu. Hữu ích khi có nhiều vết thương nặng, nhưng máu sẽ không ngừng chảy ngay."
+
+msgid "Use an emergency bandage to apply pressure to the puncture and stop the bleeding, useful if you have multiple severe wounds, but this won't stop the bleeding immediately."
+msgstr "Dùng băng cấp cứu ép lên vết đâm nhỏ để cầm máu. Hữu ích khi có nhiều vết thương nặng, nhưng máu sẽ không ngừng chảy ngay."
+
+msgid "Use an emergency bandage to apply pressure the deep puncture and stop the bleeding, useful if you have multiple severe wounds, but this won't stop the bleeding immediately."
+msgstr "Dùng băng cấp cứu ép lên vết đâm sâu để cầm máu. Hữu ích khi có nhiều vết thương nặng, nhưng máu sẽ không ngừng chảy ngay."
+
+msgid "Use an emergency bandage to pack apply pressure to stab wound and stop the bleeding, useful if you have multiple severe wounds, but this won't stop the bleeding immediately."
+msgstr "Dùng băng cấp cứu ép và chèn vết đâm để cầm máu. Hữu ích khi có nhiều vết thương nặng, nhưng máu sẽ không ngừng chảy ngay."
+
+msgid "Use an emergency bandage to apply pressure to your impaled limb, and hope it stops the torrent of blood leaving your body, useful if you have multiple severe wounds, but this won't stop the bleeding immediately."
+msgstr "Dùng băng cấp cứu ép lên chi bị thương xuyên thấu với hy vọng ngăn dòng máu đang tuôn ra. Hữu ích khi có nhiều vết thương nặng, nhưng máu sẽ không ngừng chảy ngay."
+
+msgid "You apply the emergency bandage.  The gouge should stop bleeding soon."
+msgstr "Bạn dùng băng cấp cứu. Vết rách có thể sớm ngừng chảy máu."
+
+msgid "You apply the emergency bandage to your cut.  It should stop the bleeding before long."
+msgstr "Bạn dùng băng cấp cứu cho vết cắt. Máu có thể sớm ngừng chảy."
+
+msgid "You apply the emergency bandage to your gash.  It might stop the bleeding before you bleed out."
+msgstr "Bạn dùng băng cấp cứu cho vết rách sâu. Máu có thể ngừng chảy trước khi bạn mất máu đến chết."
+
+msgid "You apply the emergency bandage to your life threatening gash and hope it'll be enough."
+msgstr "Bạn dùng băng cấp cứu cho vết rách nguy hiểm đến tính mạng và hy vọng như vậy là đủ."
+
+msgid "You apply the emergency bandage.  The puncture should stop bleeding soon."
+msgstr "Bạn dùng băng cấp cứu. Vết đâm nhỏ có thể sớm ngừng chảy máu."
+
+msgid "You apply the emergency bandage.  The deep puncture should stop bleeding before long."
+msgstr "Bạn dùng băng cấp cứu. Vết đâm sâu có thể sớm ngừng chảy máu."
+
+msgid "You apply the emergency bandage.  Your stabbed limb might stop the bleeding before you bleed out."
+msgstr "Bạn dùng băng cấp cứu. Chi bị đâm có thể ngừng chảy máu trước khi bạn mất máu đến chết."
+
+msgid "You apply the emergency bandage to your impaled limb and hope it'll be enough."
+msgstr "Bạn dùng băng cấp cứu cho chi bị thương xuyên thấu và hy vọng như vậy là đủ."
