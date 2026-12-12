@@ -32,7 +32,13 @@
   {
     "type": "effect_on_condition",
     "id": "EOC_GOZU_HELL_EXIT",
-    "condition": { "and": [ { "test_eoc": "EOC_PORTAL_STORM_CONDITION_FLAG_DIMENSIONAL_ANCHOR" }, { "not": "u_driving" } ] },
+    "condition": {
+      "and": [
+        { "current_dimension": "gozu_hell" },
+        { "test_eoc": "EOC_PORTAL_STORM_CONDITION_FLAG_DIMENSIONAL_ANCHOR" },
+        { "not": "u_driving" }
+      ]
+    },
     "effect": [
       {
         "u_travel_to_dimension": "default",
@@ -41,7 +47,15 @@
         "fail_message": "Nothing seems to change.",
         "success_message": "Your surroundings warp and fold into the recesses of the world you know."
       },
-      { "give_achievement": "achievement_return_from_gozu_hell" }
+      {
+        "if": { "current_dimension": "default" },
+        "then": [
+          { "alter_timed_events": "gozu_hell_stay" },
+          "next_weather",
+          { "give_achievement": "achievement_return_from_gozu_hell" },
+          { "clear_dimension": "gozu_hell" }
+        ]
+      }
     ]
   }
 ]

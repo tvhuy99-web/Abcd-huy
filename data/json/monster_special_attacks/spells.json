@@ -1554,15 +1554,22 @@
             "success_message": "Your surroundings warp and fold before reforming into a hellish landscape."
           },
           {
-            "if": { "u_is_on_terrain": "t_open_air" },
+            "if": { "current_dimension": "gozu_hell" },
             "then": [
+              "next_weather",
+              { "custom_light_level": 35, "length": "9999 hours", "key": "gozu_hell_stay" },
               {
-                "u_location_variable": { "context_val": "gozu_hell_teleportation" },
-                "target_params": { "om_terrain": "gozu_hell_terrain", "min_distance": 1, "search_range": 10, "random": true },
-                "target_max_radius": 24,
-                "terrain": "t_sand"
-              },
-              { "u_teleport": { "context_val": "gozu_hell_teleportation" } }
+                "if": { "u_is_on_terrain": "t_open_air" },
+                "then": [
+                  {
+                    "u_location_variable": { "context_val": "gozu_hell_teleportation" },
+                    "target_params": { "om_terrain": "gozu_hell_terrain", "min_distance": 1, "search_range": 10, "random": true },
+                    "target_max_radius": 24,
+                    "terrain": "t_sand"
+                  },
+                  { "u_teleport": { "context_val": "gozu_hell_teleportation" } }
+                ]
+              }
             ]
           }
         ],
