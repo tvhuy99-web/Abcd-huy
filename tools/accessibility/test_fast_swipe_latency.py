@@ -105,9 +105,10 @@ class FastSwipeLatencyContracts(unittest.TestCase):
         self.assertNotIn("const std::map<action_id, std::string> actions_disabled_mounted =", movement)
 
     def test_map_shift_skips_empty_uniform_submap_item_scans(self):
-        code = (SRC / "map.cpp").read_text(encoding="utf-8")
-        reconcile = code.split("void map::reconcile_loaded_items(", 1)[1].split(
-            "void map::shift_traps(", 1)[0]
+        code = (SRC / "map_items.cpp").read_text(encoding="utf-8")
+        begin = code.index("void map::reconcile_loaded_items(")
+        end = code.index("\n}\n", begin) + len("\n}")
+        reconcile = code[begin:end]
         self.assertIn("sm == nullptr || sm->is_uniform()", reconcile)
         self.assertIn("for( int sx = 0; sx < SEEX; ++sx )", reconcile)
         # Vehicles, the character inventory and NPC inventories remain in
