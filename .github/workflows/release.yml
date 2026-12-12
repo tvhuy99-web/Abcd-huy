@@ -519,7 +519,7 @@ jobs:
         if: runner.os == 'Linux' && matrix.android != 'none'
         run: |
           sudo apt-get update
-          sudo apt-get install gettext          
+          sudo apt-get install gettext python3 glslang-tools
       - name: Build CDDA (android)
         if: runner.os == 'Linux' && matrix.android != 'none'
         working-directory: ./android

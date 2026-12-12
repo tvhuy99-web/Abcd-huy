@@ -107,6 +107,8 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
           log-accepted-android-sdk-licenses: false
+      - name: Install shader build dependencies
+        run: bash tools/accessibility/install_ci_packages.sh python3 glslang-tools
       - name: Download Gradle distribution (retry transient network failures)
         run: |
           for attempt in 1 2 3; do
