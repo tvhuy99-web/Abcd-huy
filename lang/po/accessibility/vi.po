@@ -8235,3 +8235,24 @@ msgstr "%1$s của %2$s"
 
 msgid "Remove all wounds"
 msgstr "Xóa tất cả vết thương"
+
+msgid "Vengeful"
+msgstr "Muốn trả thù"
+
+msgid "Hostile"
+msgstr "Thù địch"
+
+msgid "Suspicious"
+msgstr "Nghi ngờ"
+
+msgid "Cooperative"
+msgstr "Hợp tác"
+
+msgid "Trusting"
+msgstr "Tin tưởng"
+
+msgid "Friendly"
+msgstr "Thân thiện"
+
+msgid "Neutral"
+msgstr "Trung lập"
