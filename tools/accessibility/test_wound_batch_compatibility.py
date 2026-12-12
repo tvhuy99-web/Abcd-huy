@@ -37,6 +37,39 @@ class WoundBatchCompatibility(unittest.TestCase):
         self.assertIn('a11y::append_requirements( requirements, "treatment"', ui)
         self.assertIn('string_format( "%s (x%d)", fix.get_name(), opt.amount )', ui)
 
+    def test_wound_armor_penalty_handles_missing_damage_type(self):
+        wound = (ROOT / "src/wound.cpp").read_text("utf-8")
+        begin = wound.index("float wound::get_armor_penalty(")
+        end = wound.index("\n}\n", begin)
+        getter = wound[begin:end]
+        lookup = "type->armor_penalty.find( dt )"
+        guard = "penalty == type->armor_penalty.end()"
+        value = "penalty->second * ( 1.f - healing_percentage() )"
+        self.assertIn('optional( jo, was_loaded, "armor_penalty", armor_penalty );', wound)
+        self.assertLess(getter.index(lookup), getter.index(guard))
+        self.assertLess(getter.index(guard), getter.index("return 0.f;"))
+        self.assertLess(getter.index("return 0.f;"), getter.index(value))
+        self.assertNotIn("find( dt )->second", getter)
+
+    def test_damage_and_armor_estimates_use_wound_adjusted_resistance(self):
+        part = (ROOT / "src/bodypart.cpp").read_text("utf-8")
+        character = (ROOT / "src/character.cpp").read_text("utf-8")
+        armor = (ROOT / "src/character_armor.cpp").read_text("utf-8")
+        self.assertIn("ret -= wd.get_armor_penalty( du.type );", part)
+        self.assertIn("ret -= wd.get_armor_penalty( dt );", part)
+        self.assertIn("du.amount -= get_part( bp )->get_damage_resistance( du );", character)
+        self.assertIn("get_part( bp )->get_damage_resistance( dt )", armor)
+
+    def test_debug_wound_armor_details_are_also_readable(self):
+        ui = (ROOT / "src/medical_ui.cpp").read_text("utf-8")
+        begin = ui.index("std::string medical_ui::get_limb_wounds(")
+        end = ui.index("\n}\n", begin)
+        details = ui[begin:end]
+        self.assertIn("if( !debug_mode ) {", details)
+        self.assertIn('detail_str += "armor penalty applied:\\n";', details)
+        self.assertIn("wd.get_armor_penalty( res.first )", details)
+        self.assertIn("medical_ui::get_limb_wounds( *you, part )", ui)
+
 
 if __name__ == "__main__":
     unittest.main()
