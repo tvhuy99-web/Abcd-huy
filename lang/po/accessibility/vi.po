@@ -8268,3 +8268,9 @@ msgstr "<npcname> dùng %2$s để chuyển hướng đòn đánh. Mức chuyể
 #, c-format
 msgid "Your melee attack against %s was fully blocked."
 msgstr "Đòn cận chiến của bạn nhắm vào %s đã bị đỡ hoàn toàn."
+
+msgid "Which dimension?"
+msgstr "Chiều không gian nào?"
+
+msgid "Travel to a dimension (from a list)"
+msgstr "Di chuyển đến một chiều không gian (chọn từ danh sách)"
