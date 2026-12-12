@@ -8232,3 +8232,6 @@ msgstr "Vũ khí đang cầm"
 msgctxt "corpse ownership qualifier"
 msgid "%1$s of a %2$s"
 msgstr "%1$s của %2$s"
+
+msgid "Remove all wounds"
+msgstr "Xóa tất cả vết thương"
