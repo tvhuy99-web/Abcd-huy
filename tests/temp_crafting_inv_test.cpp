@@ -176,12 +176,18 @@ static std::map<std::string, int> ask_everything( const temp_crafting_inventory 
 {
     const std::array<bool, 2> pseudo_modes{ true, false };
     const std::array<int, 4> limits{ 0, 1, 2, INT_MAX };
+    const std::array<int, 5> charge_limits{ 1, 2, 49, 149, INT_MAX };
+    const auto clean = []( const item &it ) {
+        return !it.has_flag( json_flag_HIDDEN_POISON );
+    };
     std::map<std::string, int> out;
     for( const itype_id &type : types ) {
         for( const bool pseudo : pseudo_modes ) {
             for( const int limit : limits ) {
                 out[string_format( "amount_of %s pseudo %d limit %d", type.str(), pseudo ? 1 : 0,
                                    limit )] = inv.amount_of( type, pseudo, limit );
+                out[string_format( "filtered amount_of %s pseudo %d limit %d", type.str(),
+                                   pseudo ? 1 : 0, limit )] = inv.amount_of( type, pseudo, limit, clean );
             }
         }
         for( const int to_use : limits ) {
@@ -190,6 +196,16 @@ static std::map<std::string, int> ask_everything( const temp_crafting_inventory 
         }
         out["charges_of " + type.str()] = inv.charges_of( type );
         out["count_item " + type.str()] = inv.count_item( type );
+        for( const bool in_tools : pseudo_modes ) {
+            for( const int limit : charge_limits ) {
+                const std::string key = string_format( "%s in_tools %d limit %d", type.str(),
+                                        in_tools ? 1 : 0, limit );
+                out["limited charges_of " + key] = inv.charges_of( type, limit, return_true<item>,
+                                                  nullptr, in_tools );
+                out["filtered charges_of " + key] = inv.charges_of( type, limit, clean,
+                                                   nullptr, in_tools );
+            }
+        }
     }
     out["charges_of UPS"] = inv.charges_of( itype_UPS );
     int drawn = 0;
@@ -198,6 +214,15 @@ static std::map<std::string, int> ask_everything( const temp_crafting_inventory 
         drawn += used;
     } );
     out["UPS drawn by soldering_iron"] = drawn;
+    for( const int limit : charge_limits ) {
+        int used_ups = 0;
+        const std::string suffix = string_format( " limit %d", limit );
+        out["soldering iron charges" + suffix] = inv.charges_of( itype_soldering_iron, limit,
+        return_true<item>, [&used_ups]( int used ) {
+            used_ups += used;
+        } );
+        out["soldering iron UPS drawn" + suffix] = used_ups;
+    }
     out["charges_of butane in tools"] = inv.charges_of( itype_butane, INT_MAX, return_true<item>,
                                         nullptr, true );
     out["amount_of any"] = inv.amount_of( itype_any );
@@ -212,7 +237,7 @@ TEST_CASE( "temp_crafting_inventory_index_answers_like_a_live_walk", "[crafting]
     temp_crafting_inventory inv;
     build_pile( inv, loose );
 
-    std::set<itype_id> types{ itype_cudgel, itype_rock };
+    std::set<itype_id> types{ itype_cudgel, itype_rock, itype_butane, itype_UPS };
     inv.visit_items( [&types]( const item_location & node ) {
         types.insert( node->typeId() );
         return VisitResponse::NEXT;
@@ -225,6 +250,9 @@ TEST_CASE( "temp_crafting_inventory_index_answers_like_a_live_walk", "[crafting]
     CHECK( live.at( "UPS drawn by soldering_iron" ) == live.at( "charges_of UPS" ) );
     CHECK( live.at( "must_use_hallu_poison test_gum to_use 1" ) == 0 );
     CHECK( live.at( "must_use_hallu_poison test_gum to_use 2" ) == 1 );
+    CHECK( live.at( "limited charges_of UPS in_tools 0 limit 49" ) == 49 );
+    CHECK( live.at( "filtered charges_of test_gum in_tools 0 limit 149" ) == 1 );
+    CHECK( live.at( "soldering iron UPS drawn limit 49" ) == 49 );
 
     temp_crafting_inventory::query_cache_scope scope;
     for( int pass = 0; pass < 2; ++pass ) {
@@ -233,6 +261,26 @@ TEST_CASE( "temp_crafting_inventory_index_answers_like_a_live_walk", "[crafting]
             CAPTURE( pass, query );
             CHECK( cached.at( query ) == answer );
         }
+    }
+}
+
+TEST_CASE( "temp_crafting_inventory_poison_counts_refresh_between_scopes", "[crafting][inventory]" )
+{
+    temp_crafting_inventory inv;
+    item &gum = inv.add_item_copy( item( itype_test_gum, calendar::turn, 10 ) );
+    {
+        temp_crafting_inventory::query_cache_scope scope;
+        CHECK_FALSE( inv.must_use_hallu_poison( itype_test_gum, 10 ) );
+        CHECK( inv.count_item( itype_test_gum ) == 10 );
+    }
+
+    // A new query scope must not retain the previous item's poison count.
+    gum.set_flag( json_flag_HIDDEN_POISON );
+    CHECK( inv.must_use_hallu_poison( itype_test_gum, 1 ) );
+    {
+        temp_crafting_inventory::query_cache_scope scope;
+        CHECK( inv.must_use_hallu_poison( itype_test_gum, 1 ) );
+        CHECK( inv.count_item( itype_test_gum ) == 10 );
     }
 }
 
