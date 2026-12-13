@@ -2558,7 +2558,7 @@ talk_effect_fun_t::func f_mod_wounds( const JsonObject &jo, std::string_view mem
             return;
         }
         const int targets = static_cast<int>( std::clamp( requested_targets, 0.0,
-                             static_cast<double>( INT_MAX ) ) );
+                                              static_cast<double>( INT_MAX ) ) );
 
         std::optional<std::vector<bodypart_id>> bps;
         if( target_parts.has_value() ) {

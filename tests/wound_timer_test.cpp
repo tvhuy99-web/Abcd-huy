@@ -10,10 +10,11 @@
 #include "type_id.h"
 #include "wound.h"
 
-static const wound_type_id wound_cut_medium( "cut_medium" );
-static const wound_type_id wound_emergency_cut_medium( "emergency_cut_medium" );
 static const flag_id json_flag_MAIN_TIMER( "MAIN_TIMER" );
 static const flag_id json_flag_NO_PASSIVE_PROGRESS( "NO_PASSIVE_PROGRESS" );
+
+static const wound_type_id wound_cut_medium( "cut_medium" );
+static const wound_type_id wound_emergency_cut_medium( "emergency_cut_medium" );
 
 TEST_CASE( "legacy_wound_timers_preserve_elapsed_progress", "[wound][save]" )
 {
@@ -113,9 +114,9 @@ TEST_CASE( "wound_timer_target_limit_prioritizes_damage_and_respects_bodypart", 
     arm->add_wound( medium );
     wound_timer_filter filter;
     filter.whitelist_timer_flags = { json_flag_MAIN_TIMER };
-    const std::optional<std::vector<bodypart_id>> other = std::vector<bodypart_id>{ body_part_arm_r.id() };
+    const std::optional<std::vector<bodypart_id>> other = std::vector<bodypart_id> { body_part_arm_r.id() };
     CHECK( you.mod_wounds( 60.f, filter, 1, other ) == Approx( 0.f ) );
-    const std::optional<std::vector<bodypart_id>> target = std::vector<bodypart_id>{ body_part_arm_l.id() };
+    const std::optional<std::vector<bodypart_id>> target = std::vector<bodypart_id> { body_part_arm_l.id() };
     CHECK( you.mod_wounds( 60.f, filter, 1, target ) == Approx( 60.f ) );
     REQUIRE( arm->get_wounds().size() == 2 );
     CHECK( arm->get_wounds()[0].get_healing_progress() == Approx( 0.f ) );
