@@ -9289,3 +9289,27 @@ msgstr "Những hoa văn cát lơ lửng trong không trung tại đây."
 
 msgid "sand fractal"
 msgstr "Vùng cát phân hình"
+
+msgid "Emergency Wound Care"
+msgstr "Chăm sóc vết thương khẩn cấp"
+
+msgid "Emergency Wound Care Expert"
+msgstr "Chuyên gia chăm sóc vết thương khẩn cấp"
+
+msgid "You know how to stop quickly deal with a bleed and use various tools to do it."
+msgstr "Bạn biết cách xử lý nhanh vết thương đang chảy máu và sử dụng nhiều dụng cụ để cầm máu."
+
+msgid "Your extensive field experience in stopping bleeding wounds is on par with that of an EMT."
+msgstr "Kinh nghiệm thực tế dày dặn của bạn trong việc cầm máu vết thương ngang với nhân viên cấp cứu y tế."
+
+msgid "staunching bleeding (beginner)"
+msgstr "Cầm máu (cơ bản)"
+
+msgid "Practice staunching bleeding on imaginary wounds."
+msgstr "Luyện cầm máu trên các vết thương giả định."
+
+msgid "staunching bleeding (advanced)"
+msgstr "Cầm máu (nâng cao)"
+
+msgid "Practice staunching bleeding on different limbs and less accessible parts of your body using both hands and each of your hands alone."
+msgstr "Luyện cầm máu ở các chi và những vị trí khó tiếp cận trên cơ thể bằng cả hai tay hoặc từng tay riêng lẻ."
