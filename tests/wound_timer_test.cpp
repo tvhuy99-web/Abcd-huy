@@ -7,7 +7,6 @@
 #include "type_id.h"
 #include "wound.h"
 
-static const bodypart_str_id body_part_arm_l( "arm_l" );
 static const wound_type_id wound_cut_medium( "cut_medium" );
 static const wound_type_id wound_emergency_cut_medium( "emergency_cut_medium" );
 
