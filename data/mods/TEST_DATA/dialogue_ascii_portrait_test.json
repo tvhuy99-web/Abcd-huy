@@ -1,0 +1,26 @@
+[
+  {
+    "type": "ascii_art",
+    "id": "test_dialogue_npc_portrait",
+    "picture": [ "[NPC]" ]
+  },
+  {
+    "type": "ascii_art",
+    "id": "test_dialogue_topic_portrait",
+    "picture": [ "[TOPIC]" ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TEST_ASCII_PORTRAIT_OVERRIDE",
+    "portrait_override": "test_dialogue_topic_portrait",
+    "dynamic_line": "Portrait test.",
+    "responses": [ { "text": "Done.", "topic": "TALK_DONE" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TEST_ASCII_PORTRAIT_MISSING",
+    "portrait_override": "test_dialogue_portrait_missing",
+    "dynamic_line": "Missing portrait test.",
+    "responses": [ { "text": "Done.", "topic": "TALK_DONE" } ]
+  }
+]
