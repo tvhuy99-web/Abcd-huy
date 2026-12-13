@@ -212,8 +212,8 @@ std::string medical_ui::get_limb_wounds( const Character &you_ref, const bodypar
                         const float seconds = to_seconds<float>( wpt.duration );
                         const float percent = seconds > 0.f ? 100.f * std::clamp( wpt.progress / seconds, 0.f, 1.f ) : 0.f;
                         detail_str += string_format( "%s: %s/%s (%.2f%%)\n", wpt.id,
-                                                 to_string( time_duration::from_seconds( wpt.progress ), true ),
-                                                 to_string( wpt.duration, true ), percent );
+                                                     to_string( time_duration::from_seconds( wpt.progress ), true ),
+                                                     to_string( wpt.duration, true ), percent );
                     }
                 }
                 for( const wound_mod_values &mv : wd.type->get_modify_values() ) {
@@ -350,8 +350,8 @@ void medical_ui::print_debug_wound_info( const Character &you, const bodypart_id
                         const float seconds = to_seconds<float>( wpt.duration );
                         const float percent = seconds > 0.f ? 100.f * std::clamp( wpt.progress / seconds, 0.f, 1.f ) : 0.f;
                         tooltip += string_format( "%s: %s/%s (%.2f%%)\n", wpt.id,
-                                                 to_string( time_duration::from_seconds( wpt.progress ), true ),
-                                                 to_string( wpt.duration, true ), percent );
+                                                  to_string( time_duration::from_seconds( wpt.progress ), true ),
+                                                  to_string( wpt.duration, true ), percent );
                     }
                     tooltip += "-----\n";
                 }

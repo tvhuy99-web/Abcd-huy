@@ -7,6 +7,10 @@
 #include "type_id.h"
 #include "wound.h"
 
+static const bodypart_str_id body_part_arm_l( "arm_l" );
+static const wound_type_id wound_cut_medium( "cut_medium" );
+static const wound_type_id wound_emergency_cut_medium( "emergency_cut_medium" );
+
 TEST_CASE( "legacy_wound_timers_preserve_elapsed_progress", "[wound][save]" )
 {
     wound healed;
@@ -31,8 +35,8 @@ TEST_CASE( "wound_timer_update_handles_adjacent_erasures_and_replacements", "[wo
 {
     clear_avatar();
     avatar &you = get_avatar();
-    bodypart limb( bodypart_str_id( "arm_l" ) );
-    wound clotting( wound_type_id( "emergency_cut_medium" ), &you, bodypart_str_id( "arm_l" ), 20 );
+    bodypart limb( body_part_arm_l );
+    wound clotting( wound_emergency_cut_medium, &you, body_part_arm_l, 20 );
     REQUIRE( clotting.progress_timer.size() == 1 );
     clotting.progress_timer.front().duration = 1_seconds;
     limb.add_wound( clotting );
@@ -40,7 +44,7 @@ TEST_CASE( "wound_timer_update_handles_adjacent_erasures_and_replacements", "[wo
     limb.update_wounds( you, 1_seconds );
     REQUIRE( limb.get_wounds().size() == 2 );
     for( const wound &wd : limb.get_wounds() ) {
-        CHECK( wd.type == wound_type_id( "cut_medium" ) );
+        CHECK( wd.type == wound_cut_medium );
         CHECK( wd.get_hp_damage() == 20 );
     }
 }
