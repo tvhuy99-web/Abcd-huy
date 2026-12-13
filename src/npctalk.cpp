@@ -2356,7 +2356,8 @@ talk_effect_fun_t::func f_lose_bionic( const JsonObject &jo, std::string_view me
 talk_effect_fun_t::func f_pick_bodypart( const JsonObject &jo, std::string_view member,
         std::string_view, bool is_npc )
 {
-    var_info var = read_var_info( jo.get_object( member ) );
+    var_info var;
+    mandatory( jo, false, member, var );
 
     std::optional<str_or_var> whitelist_flag;
     optional( jo, false, "whitelist_flag", whitelist_flag );
@@ -2585,9 +2586,7 @@ talk_effect_fun_t::func f_mod_wounds( const JsonObject &jo, std::string_view mem
     }
 
     std::optional<var_info> out_var;
-    if( jo.has_object( "out_var" ) ) {
-        out_var = read_var_info( jo.get_object( "out_var" ) );
-    }
+    optional( jo, false, "out_var", out_var );
 
     return [duration, filter, max_targets, target_parts, out_var, is_npc]( dialogue & d ) {
         const float dt_seconds = to_seconds<float>( duration.evaluate( d ) );
@@ -3222,15 +3221,14 @@ talk_effect_fun_t::func f_location_variable( const JsonObject &jo, std::string_v
         jo.throw_error( "Can only have one of terrain, furniture, field, monster, species, trap, zone, or npc." );
     }
 
-    var_info var = read_var_info( jo.get_object( member ) );
-    var_type type = var.type;
-    std::string var_name = var.name;
+    var_info var;
+    mandatory( jo, false, member, var );
 
     std::vector<effect_on_condition_id> true_eocs = load_eoc_vector( jo, "true_eocs", src );
     std::vector<effect_on_condition_id> false_eocs = load_eoc_vector( jo, "false_eocs", src );
 
-    return [dov_min_radius, dov_max_radius, var_name, outdoor_only, passable_only, target_params,
-                            is_npc, type, dov_x_adjust, dov_y_adjust, dov_z_adjust, z_override, true_eocs, false_eocs,
+    return [dov_min_radius, dov_max_radius, var, outdoor_only, passable_only, target_params,
+                            is_npc, dov_x_adjust, dov_y_adjust, dov_z_adjust, z_override, true_eocs, false_eocs,
                     search_target, search_type, dov_target_min_radius, dov_target_max_radius]( dialogue & d ) {
         talker *target = d.actor( is_npc );
         tripoint_abs_ms talker_pos = target->pos_abs();
@@ -3374,7 +3372,7 @@ talk_effect_fun_t::func f_location_variable( const JsonObject &jo, std::string_v
             target_pos = target_pos + tripoint( 0, 0,
                                                 dov_z_adjust.evaluate( d ) );
         }
-        write_var_value( type, var_name, &d, target_pos );
+        write_var_value( var.type, var.name, &d, target_pos );
         run_eoc_vector( true_eocs, d );
     };
 }
@@ -3382,12 +3380,11 @@ talk_effect_fun_t::func f_location_variable( const JsonObject &jo, std::string_v
 talk_effect_fun_t::func f_dimension_name( const JsonObject &jo, std::string_view member,
         std::string_view )
 {
-    var_info var = read_var_info( jo.get_object( member ) );
-    var_type type = var.type;
-    std::string var_name = var.name;
+    var_info var;
+    mandatory( jo, false, member, var );
 
-    return [var_name, type]( dialogue & d ) {
-        write_var_value( type, var_name, &d, g->get_dimension_prefix().str() );
+    return [var]( dialogue & d ) {
+        write_var_value( var.type, var.name, &d, g->get_dimension_prefix().str() );
     };
 }
 
@@ -3400,7 +3397,8 @@ talk_effect_fun_t::func f_location_variable_adjust( const JsonObject &jo,
     bool z_override = jo.get_bool( "z_override", false );
     bool overmap_tile = jo.get_bool( "overmap_tile", false );
 
-    var_info input_var = read_var_info( jo.get_object( member ) );
+    var_info input_var;
+    mandatory( jo, false, member, input_var );
 
     std::optional<var_info> output_var;
     optional( jo, false, "output_var", output_var );
@@ -3551,7 +3549,8 @@ talk_effect_fun_t::func f_query_tile( const JsonObject &jo, std::string_view mem
                                       std::string_view, bool is_npc )
 {
     std::string type = jo.get_string( member );
-    var_info target_var = read_var_info( jo.get_object( "target_var" ) );
+    var_info target_var;
+    mandatory( jo, false, "target_var", target_var );
     translation_or_var message;
     optional( jo, false, "message", message );
     dbl_or_var range = get_dbl_or_var( jo, "range", false, 0 );
@@ -3615,7 +3614,8 @@ talk_effect_fun_t::func f_query_omt( const JsonObject &jo, std::string_view memb
     std::optional<var_info> output_var;
     optional( jo, false, "output_var", output_var );
 
-    var_info var = read_var_info( jo.get_object( member ) );
+    var_info var;
+    mandatory( jo, false, member, var );
 
     std::optional<var_info> target_var;
     optional( jo, false, "target_var", target_var );
@@ -3664,7 +3664,8 @@ talk_effect_fun_t::func f_choose_adjacent_highlight( const JsonObject &jo, std::
 {
     map &here = get_map();
 
-    var_info output_var = read_var_info( jo.get_object( member ) );
+    var_info output_var;
+    mandatory( jo, false, member, output_var );
 
     std::optional<var_info> target_var;
     optional( jo, false, "target_var", target_var );
@@ -3739,8 +3740,12 @@ talk_effect_fun_t::func f_transform_line( const JsonObject &jo, std::string_view
         std::string_view )
 {
     str_or_var transform = get_str_or_var( jo.get_member( member ), member, true );
-    var_info first = read_var_info( jo.get_object( "first" ) );
-    var_info second = read_var_info( jo.get_object( "second" ) );
+
+    var_info first;
+    mandatory( jo, false, "first", first );
+
+    var_info second;
+    mandatory( jo, false, "second", second );
 
     return [transform, first, second]( dialogue const & d ) {
         tripoint_abs_ms const t_first = read_var_value( first, d ).tripoint();
@@ -3854,7 +3859,9 @@ talk_effect_fun_t::func f_revert_location( const JsonObject &jo, std::string_vie
     str_or_var key;
     optional( jo, false, "key", key );
 
-    var_info target_var = read_var_info( jo.get_object( member ) );
+    var_info target_var;
+    mandatory( jo, false, member, target_var );
+
     return[target_var, dov_time_in_future, key]( dialogue & d ) {
         const tripoint_abs_ms abs_ms = read_var_value( target_var, d ).tripoint();
         tripoint_abs_omt omt_pos = project_to<coords::omt>( abs_ms );
@@ -3891,8 +3898,12 @@ talk_effect_fun_t::func f_copy_location( const JsonObject &jo, std::string_view 
     str_or_var key;
     optional( jo, false, "key", key );
 
-    var_info new_loc = read_var_info( jo.get_object( "new_loc" ) );
-    var_info target_var = read_var_info( jo.get_object( member ) );
+    var_info new_loc;
+    mandatory( jo, false, "new_loc", new_loc );
+
+    var_info target_var;
+    mandatory( jo, false, member, target_var );
+
     return[target_var, new_loc, dov_time_in_future, key]( dialogue & d ) {
         const tripoint_abs_ms abs_ms = read_var_value( target_var, d ).tripoint();
         const tripoint_abs_ms abs_ms_new = read_var_value( new_loc, d ).tripoint();
@@ -3963,7 +3974,9 @@ talk_effect_fun_t::func f_npc_goal( const JsonObject &jo, std::string_view membe
 talk_effect_fun_t::func f_guard_pos( const JsonObject &jo, std::string_view member,
                                      std::string_view, bool is_npc )
 {
-    var_info target_var = read_var_info( jo.get_object( member ) );
+    var_info target_var;
+    mandatory( jo, false, member, target_var );
+
     bool unique_id = jo.get_bool( "unique_id", false );
     return [target_var, unique_id, is_npc]( dialogue const & d ) {
         npc *guy = d.actor( is_npc )->get_npc();
@@ -4581,7 +4594,9 @@ talk_effect_fun_t::func f_give_achievment( const JsonObject &jo, std::string_vie
 talk_effect_fun_t::func f_signal_hordes( const JsonObject &jo, std::string_view member,
         std::string_view )
 {
-    var_info var = read_var_info( jo.get_object( member ) );
+    var_info var;
+    mandatory( jo, false, member, var );
+
     dbl_or_var signal_power = get_dbl_or_var( jo, "signal_power", true, 0 );
     return [var, signal_power]( dialogue & d ) {
         tripoint_abs_ms loc_ms = read_var_value( var, d ).tripoint();
@@ -4785,8 +4800,12 @@ talk_effect_fun_t::func f_next_weather()
 talk_effect_fun_t::func f_copy_var( const JsonObject &jo, std::string_view member,
                                     std::string_view /* src */ )
 {
-    var_info from = read_var_info( jo.get_member( member ) );
-    var_info to = read_var_info( jo.get_member( "target_var" ) );
+
+    var_info from;
+    mandatory( jo, false, member, from );
+
+    var_info to;
+    mandatory( jo, false, "target_var", to );
 
     return [from, to]( dialogue & d ) {
         diag_value const &fd = read_var_value( from, d );
@@ -4822,7 +4841,9 @@ talk_effect_fun_t::func f_set_string_var( const JsonObject &jo, std::string_view
         }
     }
     bool parse = jo.get_bool( "parse_tags", false );
-    var_info var = read_var_info( jo.get_member( "target_var" ) );
+
+    var_info var;
+    mandatory( jo, false, "target_var", var );
     return [i18n, input_params, str_vals, i18n_vals, var, parse]( dialogue & d ) {
         int index = rng( 0, ( i18n ? i18n_vals.size() : str_vals.size() ) - 1 );
         std::string str =
@@ -5344,19 +5365,16 @@ talk_effect_fun_t::func f_run_eocs( const JsonObject &jo, std::string_view membe
 
     std::optional<str_or_var> alpha_var;
     std::optional<var_info> alpha_loc;
+    optional( jo, false, "alpha_loc", alpha_loc );
+    // Retain location precedence when legacy EOCs specify both selectors.
+    if( !alpha_loc ) {
+        optional( jo, false, "alpha_talker", alpha_var );
+    }
     std::optional<str_or_var> beta_var;
     std::optional<var_info> beta_loc;
-
-    if( jo.has_member( "beta_loc" ) ) {
-        beta_loc = read_var_info( jo.get_object( "beta_loc" ) );
-    } else if( jo.has_member( "beta_talker" ) ) {
-        beta_var = get_str_or_var( jo.get_member( "beta_talker" ), "beta_talker" );
-    }
-
-    if( jo.has_member( "alpha_loc" ) ) {
-        alpha_loc = read_var_info( jo.get_object( "alpha_loc" ) );
-    } else if( jo.has_member( "alpha_talker" ) ) {
-        alpha_var = get_str_or_var( jo.get_member( "alpha_talker" ), "alpha_talker" );
+    optional( jo, false, "beta_loc", beta_loc );
+    if( !beta_loc ) {
+        optional( jo, false, "beta_talker", beta_var );
     }
 
     std::vector<effect_on_condition_id> false_eocs = load_eoc_vector( jo, "false_eocs", src );
@@ -5961,13 +5979,12 @@ talk_effect_fun_t::func f_map_run_eocs( const JsonObject &jo, std::string_view m
 talk_effect_fun_t::func f_set_talker( const JsonObject &jo, std::string_view member,
                                       std::string_view, bool is_npc )
 {
-    var_info var = read_var_info( jo.get_object( member ) );
-    var_type type = var.type;
-    std::string var_name = var.name;
-    return [is_npc, var, type, var_name]( dialogue & d ) {
+    var_info var;
+    mandatory( jo, false, member, var );
+    return [is_npc, var]( dialogue & d ) {
         int id = d.actor( is_npc )->getID().get_value();
         // stringify for `run_eocs` - see get_talker() above
-        write_var_value( type, var_name, &d, std::to_string( id ) );
+        write_var_value( var.type, var.name, &d, std::to_string( id ) );
     };
 }
 
@@ -6043,7 +6060,10 @@ talk_effect_fun_t::func f_foreach( const JsonObject &jo, std::string_view member
                                    std::string_view src )
 {
     std::string type = jo.get_string( member );
-    var_info itr = read_var_info( jo.get_object( "var" ) );
+
+    var_info itr;
+    mandatory( jo, false, "var", itr );
+
     talk_effect_t effect;
     effect.load_effect( jo, "effect", src );
     std::string target;
@@ -6336,7 +6356,10 @@ talk_effect_fun_t::func f_marlossify( bool is_npc,
 talk_effect_fun_t::func f_marlossify_location( const JsonObject &jo, std::string_view member,
         std::string_view, bool is_npc )
 {
-    return f_marlossify( is_npc, read_var_info( jo.get_object( member ) ) );
+    std::optional<var_info> var;
+    optional( jo, false, member, var );
+
+    return f_marlossify( is_npc, var );
 }
 
 talk_effect_fun_t::func f_add_memorial( const JsonObject &jo, std::string_view member,
@@ -6980,7 +7003,9 @@ talk_effect_fun_t::func f_emit( const JsonObject &jo, std::string_view member,
 talk_effect_fun_t::func f_reveal_map( const JsonObject &jo, std::string_view member,
                                       std::string_view )
 {
-    var_info target_var = read_var_info( jo.get_object( member ) );
+    var_info target_var;
+    mandatory( jo, false, member, target_var );
+
     dbl_or_var radius = get_dbl_or_var( jo, "radius", false, 0 );
 
     return [ radius, target_var ]( dialogue & d ) {
@@ -6992,8 +7017,12 @@ talk_effect_fun_t::func f_reveal_map( const JsonObject &jo, std::string_view mem
 talk_effect_fun_t::func f_reveal_route( const JsonObject &jo, std::string_view member,
                                         std::string_view )
 {
-    var_info from = read_var_info( jo.get_object( member ) );
-    var_info to = read_var_info( jo.get_object( "target_var" ) );
+    var_info from;
+    mandatory( jo, false, member, from );
+
+    var_info to;
+    mandatory( jo, false, "target_var", to );
+
     dbl_or_var radius = get_dbl_or_var( jo, "radius", false, 0 );
     bool road_only = jo.get_bool( "road_only", false );
 
@@ -7010,12 +7039,11 @@ talk_effect_fun_t::func f_reveal_route( const JsonObject &jo, std::string_view m
 talk_effect_fun_t::func f_closest_city( const JsonObject &jo, std::string_view member,
                                         std::string_view )
 {
-    var_info var = read_var_info( jo.get_object( member ) );
-    var_type type = var.type;
-    std::string var_name = var.name;
+    var_info var;
+    mandatory( jo, false, member, var );
     bool known = jo.get_bool( "known", true );
 
-    return [var, type, var_name, known]( dialogue & d ) {
+    return [var, known]( dialogue & d ) {
         tripoint_abs_ms loc_ms = read_var_value( var, d ).tripoint();
         tripoint_abs_sm loc_sm = project_to<coords::sm>( loc_ms );
 
@@ -7023,7 +7051,7 @@ talk_effect_fun_t::func f_closest_city( const JsonObject &jo, std::string_view m
             city_reference city = overmap_buffer.closest_known_city( loc_sm );
             if( city ) {
                 tripoint_abs_omt city_center_omt = project_to<coords::omt>( city.abs_sm_pos );
-                write_var_value( type, var_name, &d, tripoint_abs_ms{ city_center_omt.raw() } );
+                write_var_value( var.type, var.name, &d, tripoint_abs_ms{ city_center_omt.raw() } );
                 write_var_value( var_type::context, "city_name", &d, city.city->name );
                 write_var_value( var_type::context, "city_size", &d, city.city->size );
             } else {
@@ -7033,7 +7061,7 @@ talk_effect_fun_t::func f_closest_city( const JsonObject &jo, std::string_view m
             city_reference city = overmap_buffer.closest_city( loc_sm );
             if( city ) {
                 tripoint_abs_omt city_center_omt = project_to<coords::omt>( city.abs_sm_pos );
-                write_var_value( type, var_name, &d, tripoint_abs_ms{ city_center_omt.raw() } );
+                write_var_value( var.type, var.name, &d, tripoint_abs_ms{ city_center_omt.raw() } );
                 write_var_value( var_type::context, "city_name", &d, city.city->name );
                 write_var_value( var_type::context, "city_size", &d, city.city->size );
             }
@@ -7044,7 +7072,9 @@ talk_effect_fun_t::func f_closest_city( const JsonObject &jo, std::string_view m
 talk_effect_fun_t::func f_pickup_items( const JsonObject &jo, std::string_view member,
                                         std::string_view, bool is_npc )
 {
-    var_info target_var = read_var_info( jo.get_object( member ) );
+    var_info target_var;
+    mandatory( jo, false, member, target_var );
+
     int extra_moves_per_item = 0;
     units::volume max_volume = -1_ml;
     units::mass max_mass = -1_gram;
@@ -7071,7 +7101,8 @@ talk_effect_fun_t::func f_pickup_items( const JsonObject &jo, std::string_view m
 talk_effect_fun_t::func f_teleport( const JsonObject &jo, std::string_view member,
                                     std::string_view, bool is_npc )
 {
-    var_info target_var = read_var_info( jo.get_object( member ) );
+    var_info target_var;
+    mandatory( jo, false, member, target_var );
     translation_or_var fail_message;
     optional( jo, false, "fail_message", fail_message );
     translation_or_var success_message;
