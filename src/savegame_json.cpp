@@ -172,6 +172,7 @@ static const itype_id itype_radio_on( "radio_on" );
 static const itype_id itype_rock( "rock" );
 static const itype_id itype_smart_phone( "smart_phone" );
 static const itype_id itype_steel_chunk( "steel_chunk" );
+static const itype_id itype_tourniquet( "tourniquet" );
 static const itype_id itype_usb_drive( "usb_drive" );
 
 static const matype_id style_none( "style_none" );
@@ -3483,7 +3484,7 @@ void item::io( Archive &archive )
                            old_type == "tourniquet_upper_XL" || old_type == "tourniquet_upper_XS";
     const bool old_lower = old_type == "tourniquet_lower" ||
                            old_type == "tourniquet_lower_XL" || old_type == "tourniquet_lower_XS";
-    if( ( old_upper || old_lower ) && typeId() == itype_id( "tourniquet" ) ) {
+    if( ( old_upper || old_lower ) && typeId() == itype_tourniquet ) {
         const side old_side = get_side();
         if( get_var( "location" ).empty() && ( old_side == side::LEFT || old_side == side::RIGHT ) ) {
             set_var( "location", std::string( old_upper ? "arm_" : "leg_" ) +

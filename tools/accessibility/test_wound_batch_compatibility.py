@@ -118,7 +118,6 @@ class WoundBatchCompatibility(unittest.TestCase):
         translations = (ROOT / "lang/po/accessibility/vi.po").read_text("utf-8")
         self.assertIn('msgid "Optional skill: %1$s, level %2$d; you have %3$d."', translations)
 
-
     def test_tourniquet_ids_and_wound_options_migrate(self):
         data = ROOT / "data"
         items = json.loads((data / "json/items/tool_armor.json").read_text("utf-8"))

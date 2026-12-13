@@ -14,6 +14,8 @@
 static const flag_id json_flag_MAIN_TIMER( "MAIN_TIMER" );
 static const flag_id json_flag_NO_PASSIVE_PROGRESS( "NO_PASSIVE_PROGRESS" );
 
+static const itype_id itype_tourniquet( "tourniquet" );
+
 static const wound_type_id wound_cut_medium( "cut_medium" );
 static const wound_type_id wound_emergency_cut_medium( "emergency_cut_medium" );
 
@@ -190,7 +192,7 @@ TEST_CASE( "tourniquet_pseudo_cover_only_applies_to_selected_limb", "[wound][ite
 {
     clear_avatar();
     avatar &you = get_avatar();
-    item tq( itype_id( "tourniquet" ) );
+    item tq( itype_tourniquet );
     CHECK_FALSE( tq.get_pseudo_cover_location().has_value() );
     tq.set_var( "location", "arm_l" );
     REQUIRE( tq.get_pseudo_cover_location().has_value() );
