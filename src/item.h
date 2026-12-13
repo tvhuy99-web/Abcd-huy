@@ -2276,6 +2276,10 @@ class item
          */
         bool covers( const bodypart_id &bp, bool check_ablative_armor = true ) const;
         /**
+         * Returns true if at least one body part of this type exists and all are covered.
+         */
+        bool covers( const Character &p, const bp_type &part_type, bool check_ablative_armor = true ) const;
+        /**
          * Whether this item (when worn) covers the given sub body part.
          */
         bool covers( const sub_bodypart_id &bp, bool check_ablative_armor = true ) const;

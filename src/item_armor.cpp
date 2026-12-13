@@ -102,6 +102,14 @@ bool item::covers( const bodypart_id &bp, bool check_ablative_armor ) const
     return does_cover || subpart_cover;
 }
 
+bool item::covers( const Character &p, const bp_type &part_type, bool check_ablative_armor ) const
+{
+    const std::vector<bodypart_id> parts = p.get_all_body_parts_of_type( part_type );
+    return !parts.empty() && std::all_of( parts.begin(), parts.end(), [&]( const bodypart_id &bp ) {
+        return covers( bp, check_ablative_armor );
+    } );
+}
+
 std::optional<side> item::covers_overlaps( const item &rhs ) const
 {
     if( get_layer() != rhs.get_layer() ) {

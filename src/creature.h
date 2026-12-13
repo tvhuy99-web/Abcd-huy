@@ -863,6 +863,8 @@ class Creature : public viewer
         std::vector<bodypart_id> get_all_body_parts_of_type(
             bp_type part_type,
             get_body_part_flags flags = get_body_part_flags::none ) const;
+        // Returns the null body part if the type is absent or not unique.
+        bodypart_id get_only_body_part_of_type( bp_type part_type ) const;
         bodypart_id get_random_body_part_of_type( bp_type part_type ) const;
         bodypart_id get_root_body_part() const;
         /* Returns all body parts with the given flag */
