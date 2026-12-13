@@ -9281,9 +9281,6 @@ msgstr "Một hộp sọ người có màu đen như đá obsidian."
 msgid "A human-like skull, but with greatly enlarged eye sockets, a narrow, pointed jaw, and a small nasal cavity below a large cranium.  All of its teeth are flat."
 msgstr "Một hộp sọ giống người, nhưng hốc mắt rất lớn, hàm hẹp và nhọn, khoang mũi nhỏ bên dưới phần sọ lớn. Tất cả răng đều phẳng."
 
-msgid "corpse"
-msgstr "Thi thể"
-
 msgid "A dead wanderer."
 msgstr "Thi thể của một người lang thang."
 
