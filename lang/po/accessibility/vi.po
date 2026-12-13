@@ -8544,3 +8544,12 @@ msgstr[0] "trạm khí tượng di động cho môi trường nguy hiểm"
 
 msgid "You turn the crank and the combustion chamber flashes, leaving behind naught but an acrid smell."
 msgstr "Bạn quay tay quay, buồng đốt lóe sáng và chỉ để lại một mùi khét."
+
+msgid "Reach the breach point"
+msgstr "Đến điểm xuyên thủng"
+
+msgid "Maybe if you followed the faint glow, you'll find the same exit the 'thing' used."
+msgstr "Có lẽ nếu đi theo ánh sáng mờ nhạt, bạn sẽ tìm được lối thoát mà 'thứ đó' đã sử dụng."
+
+msgid "Far away, a large mass moves through the emptiness, and vanishes.  A faint glow remains in the point where it pierced through."
+msgstr "Ở đằng xa, một khối lớn di chuyển xuyên qua khoảng không rồi biến mất.  Một ánh sáng mờ nhạt còn lại tại điểm nó xuyên qua."
