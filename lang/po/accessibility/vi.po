@@ -8609,3 +8609,6 @@ msgstr "Có điều gì đó rất bất thường!"
 
 msgid "There is a long moment of darkness and terrible cold that seems like it will freeze your heart, and then you are somewhere else.  Somewhere that is still dark, and terribly cold."
 msgstr "Bóng tối và cái lạnh khủng khiếp bao trùm bạn trong một khoảnh khắc dài, tưởng như có thể đóng băng trái tim bạn, rồi bạn thấy mình ở một nơi khác.  Một nơi vẫn tối tăm và lạnh lẽo đến kinh hoàng."
+
+msgid "Oh, good.  I'm glad you're alright; I had no idea what to make of them.  Well, one less thing to worry about.  Here's some of our local certified notes - feel free to exchange them here, or with some else in the center, for something you actually want."
+msgstr "Ồ, tốt quá.  Tôi mừng vì bạn vẫn bình an; tôi chẳng biết phải nghĩ sao về họ.  Vậy là bớt được một chuyện phải lo.  Đây là một ít phiếu tiền có chứng nhận của chúng tôi.  Cứ đổi chúng ở đây hoặc với người khác trong trung tâm để lấy thứ bạn thực sự muốn."
