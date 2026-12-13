@@ -3476,6 +3476,22 @@ void item::io( Archive &archive )
     }
     /* Loading has finished, following code is to ensure consistency and fixes bugs in saves. */
 
+    // The six old sided tourniquets migrate to an unsided item. Keep the
+    // application location of previously worn ones before discarding lateral.
+    const std::string old_type = orig.str();
+    const bool old_upper = old_type == "tourniquet_upper" ||
+                           old_type == "tourniquet_upper_XL" || old_type == "tourniquet_upper_XS";
+    const bool old_lower = old_type == "tourniquet_lower" ||
+                           old_type == "tourniquet_lower_XL" || old_type == "tourniquet_lower_XS";
+    if( ( old_upper || old_lower ) && typeId() == itype_id( "tourniquet" ) ) {
+        const side old_side = get_side();
+        if( get_var( "location" ).empty() && ( old_side == side::LEFT || old_side == side::RIGHT ) ) {
+            set_var( "location", std::string( old_upper ? "arm_" : "leg_" ) +
+                     ( old_side == side::LEFT ? "l" : "r" ) );
+        }
+        erase_var( "lateral" );
+    }
+
     load_legacy_craft_data( archive, craft_data_ );
 
     int note = 0;

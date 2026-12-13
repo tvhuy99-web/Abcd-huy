@@ -510,6 +510,7 @@ std::string medical_ui::get_modified_limb_name( const Character &you,
     const bool bitten = you.has_effect( effect_bite, part.id() );
     const bool infected = you.has_effect( effect_infected, part.id() );
     const bool wounded = you.has_wounds( part.id() );
+    const bool has_tourniquet = you.has_tourniquet_applied( part.id() );
     const bool no_feeling = you.has_flag( json_flag_PAIN_IMMUNE );
     const int maximal_hp = you.get_part_hp_max( part );
     const int current_hp = you.get_part_hp_cur( part );
@@ -543,30 +544,27 @@ std::string medical_ui::get_modified_limb_name( const Character &you,
                         display::limb_color( you,
                                 part, true, true, true ) ) + " " + hp_str;
 
-    // BLEEDING block
     if( bleeding ) {
         const nc_color bleeding_color = colorize_bleeding_intensity( bleed_intensity );
         detail += string_format( _( "[ %s ]" ), colorize( _( "BLEEDING" ), bleeding_color ) );
-    }
-
-    // BITTEN block
-    if( bitten ) {
-        detail += string_format( _( "[ %s ]" ), colorize( _( "BITTEN" ), c_yellow ) );
-    }
-
-    // INFECTED block
-    if( infected ) {
-        detail += string_format( _( "[ %s ]" ), colorize( _( "SEPTIC" ), c_pink ) );
-    }
-
-    if( wounded ) {
+    } else if( bleeding_wound ) {
+        detail += string_format( _( "[ %s ]" ), colorize( _( "BLEEDING" ),
+                                 colorize_bleeding_wound( you.get_bleeding_wound_severity( part.id() ).value() ) ) );
+    } else if( wounded ) {
         detail += string_format( _( "[ %s ]" ), colorize( _( "WOUNDED" ),
                                  you.has_fixable_wounds( part.id() ) ? c_light_blue : c_cyan ) );
     }
 
-    if( bleeding_wound ) {
-        detail += string_format( _( "[ %s ]" ), colorize( _( "BLEEDING" ),
-                                 colorize_bleeding_wound( you.get_bleeding_wound_severity( part.id() ).value() ) ) );
+    if( bitten ) {
+        detail += string_format( _( "[ %s ]" ), colorize( _( "BITTEN" ), c_yellow ) );
+    }
+
+    if( infected ) {
+        detail += string_format( _( "[ %s ]" ), colorize( _( "SEPTIC" ), c_pink ) );
+    }
+
+    if( has_tourniquet ) {
+        detail += string_format( _( "[ %s ]" ), colorize( _( "TOURNIQUET" ), c_yellow ) );
     }
 
     return string_format( "%s %s", header, detail );
@@ -1107,7 +1105,7 @@ a11y::semantic_snapshot accessible_medical_ui::reader_snapshot() const
         if( you->has_effect( effect_bite, part ) ) {
             return 2;
         }
-        return you->has_wounds( part.id() ) ? 1 : 0;
+        return you->has_wounds( part.id() ) || you->has_tourniquet_applied( part.id() ) ? 1 : 0;
     };
     std::vector<bodypart_id> urgent_first = you->get_all_body_parts( get_body_part_flags::sorted );
     std::stable_sort( urgent_first.begin(), urgent_first.end(),
@@ -1129,6 +1127,9 @@ a11y::semantic_snapshot accessible_medical_ui::reader_snapshot() const
         }
         if( !wound_status.empty() ) {
             snapshot.summary += " " + wound_status + ".";
+        }
+        if( you->has_tourniquet_applied( part.id() ) ) {
+            snapshot.summary += " " + std::string( _( "TOURNIQUET" ) ) + ".";
         }
     }
     if( attention_count == 0 ) {
@@ -1194,6 +1195,10 @@ a11y::semantic_snapshot accessible_medical_ui::reader_snapshot() const
         if( !wound_status.empty() ) {
             node.value += " " + wound_status;
             append_flag( wound_status );
+        }
+        if( you->has_tourniquet_applied( part.id() ) ) {
+            node.value += " " + std::string( _( "TOURNIQUET" ) );
+            append_flag( _( "TOURNIQUET" ) );
         }
         node.table_id = "medical:limbs";
         node.row_index = static_cast<int>( i );

@@ -11747,6 +11747,29 @@ void fix_wound_activity_actor::finish( player_activity &act, Character &who )
     }
 
     add_msg( m_good, fix.success_msg.translated() );
+
+    // A tourniquet on the main limb may also control bleeding at another
+    // body part. Do not remove it until every covered wound has stopped.
+    for( const bodypart_str_id &location : { healed_bp.id(), healed_bp->main_part } ) {
+        if( !who.has_tourniquet_worn( location ) ) {
+            continue;
+        }
+        bool still_bleeding = false;
+        for( const bodypart_id &part : who.get_all_body_parts() ) {
+            if( ( part.id() == location || part->main_part == location ) &&
+                ( who.has_bleeding_wound( part.id() ) || who.has_effect( effect_bleed, part ) ) ) {
+                still_bleeding = true;
+                break;
+            }
+        }
+        if( !still_bleeding ) {
+            const item_location t_loc = who.get_tourniquet_at_bp( location );
+            if( t_loc && who.takeoff( t_loc ) ) {
+                add_msg( m_info, _( "Your bleeding at %s is stopped, so you take off your tourniquet." ),
+                         location->name.translated() );
+            }
+        }
+    }
 }
 
 void fix_wound_activity_actor::serialize( JsonOut &jsout ) const

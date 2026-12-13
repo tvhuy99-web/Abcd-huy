@@ -119,5 +119,53 @@ class WoundBatchCompatibility(unittest.TestCase):
         self.assertIn('msgid "Optional skill: %1$s, level %2$d; you have %3$d."', translations)
 
 
+    def test_tourniquet_ids_and_wound_options_migrate(self):
+        data = ROOT / "data"
+        items = json.loads((data / "json/items/tool_armor.json").read_text("utf-8"))
+        tourniquets = [obj for obj in items if obj.get("id", "").startswith("tourniquet")]
+        self.assertEqual([obj["id"] for obj in tourniquets], ["tourniquet"])
+        self.assertIn("TOURNIQUET", tourniquets[0]["flags"])
+        self.assertEqual(tourniquets[0]["armor"], [])
+        migrations = json.loads(
+            (data / "json/obsoletion_and_migration_0.K/migration_items.json").read_text("utf-8")
+        )
+        ids = {"tourniquet_" + limb + size for limb in ("upper", "lower")
+               for size in ("", "_XL", "_XS")}
+        self.assertEqual({obj["id"] for obj in migrations
+                          if obj.get("replace") == "tourniquet"}, ids)
+        for filename, disabled in (
+            ("core/external_options.json", False),
+            ("mods/Isolation-Protocol/game_balance.json", True),
+            ("mods/aftershock_exoplanet/options.json", True),
+        ):
+            options = json.loads((data / filename).read_text("utf-8"))
+            self.assertFalse(any(obj.get("name") == "WOUND_CHANCE" for obj in options))
+            option = next(obj for obj in options if obj.get("name") == "DISABLE_WOUNDS")
+            self.assertEqual(option["stype"], "bool")
+            self.assertIs(option["value"], disabled)
+        save = (ROOT / "src/savegame_json.cpp").read_text("utf-8")
+        for old_id in ids:
+            self.assertIn('"' + old_id + '"', save)
+        self.assertIn('erase_var( "lateral" );', save)
+
+    def test_tourniquet_location_and_reader_contract(self):
+        actor = (ROOT / "src/activity_actor.cpp").read_text("utf-8")
+        finish = actor.split("void fix_wound_activity_actor::finish(", 1)[1].split(
+            "void fix_wound_activity_actor::serialize(", 1)[0]
+        self.assertIn("part->main_part == location", finish)
+        self.assertIn("who.has_bleeding_wound( part.id() )", finish)
+        self.assertIn("t_loc && who.takeoff( t_loc )", finish)
+        self.assertNotIn("pick_wound_fix", finish)
+        ui = (ROOT / "src/medical_ui.cpp").read_text("utf-8")
+        self.assertIn('append_flag( _( "TOURNIQUET" ) );', ui)
+        self.assertIn('snapshot.summary += " " + std::string( _( "TOURNIQUET" ) )', ui)
+        armor = (ROOT / "src/item_armor.cpp").read_text("utf-8")
+        self.assertIn("if( location && location->id() == bodypart )", armor)
+        self.assertIn("if( bp.is_valid() )", armor)
+        self.assertIn('erase_var( "location" );', armor)
+        translations = (ROOT / "lang/po/accessibility/vi.po").read_text("utf-8")
+        self.assertIn('msgid "TOURNIQUET"', translations)
+
+
 if __name__ == "__main__":
     unittest.main()

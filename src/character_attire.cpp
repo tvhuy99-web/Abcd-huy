@@ -49,7 +49,6 @@
 
 static const damage_type_id damage_heat( "heat" );
 
-static const efftype_id effect_bleed( "bleed" );
 static const efftype_id effect_heating_bionic( "heating_bionic" );
 static const efftype_id effect_incorporeal( "incorporeal" );
 static const efftype_id effect_onfire( "onfire" );
@@ -104,6 +103,24 @@ units::mass get_selected_stack_weight( const item *i, const std::map<const item 
     }
 
     return 0_gram;
+}
+
+bool Character::can_wear_tourniquet( const bodypart_id &bp ) const
+{
+    // already have tourniquet worn there
+    if( has_tourniquet_applied( bp.id() ) ) {
+        return false;
+    }
+
+    if( !bp->support_using_tourniquet() ) {
+        return false;
+    }
+
+    if( !has_bleeding_wound( bp.id() ) ) {
+        return false;
+    }
+
+    return true;
 }
 
 ret_val<void> Character::can_wear( const item &it, bool with_equip_change ) const
@@ -199,12 +216,7 @@ ret_val<void> Character::can_wear( const item &it, bool with_equip_change ) cons
     if( it.has_flag( flag_TOURNIQUET ) ) {
         bool need_tourniquet = false;
         for( const bodypart_id &bp : get_all_body_parts() ) {
-            if( !it.covers( bp ) ) {
-                continue;
-            }
-            effect e = get_effect( effect_bleed, bp );
-            if( !e.is_null() && e.get_intensity() > e.get_max_intensity() / 4 &&
-                !worn_with_flag( flag_TOURNIQUET, bp ) ) {
+            if( can_wear_tourniquet( bp ) ) {
                 need_tourniquet = true;
                 break;
             }
@@ -733,6 +745,60 @@ std::list<item_location> Character::get_visible_worn_items() const
     return const_cast<outfit &>( worn ).get_visible_worn_items( *this );
 }
 
+item_location Character::get_tourniquet_at_bp( const bodypart_str_id &bp ) const
+{
+    item_location ret;
+
+    visit_items( [ &bp, &ret, this]( const item_location & node ) {
+
+        if( !node->has_flag( flag_TOURNIQUET ) ) {
+            return VisitResponse::NEXT;
+        }
+
+        if( !is_worn( *node ) ) {
+            return VisitResponse::NEXT;
+        }
+
+        std::optional<bodypart_str_id> cover_loc = node->get_pseudo_cover_location();
+        if( cover_loc.has_value() && *cover_loc == bp ) {
+            ret = node;
+            return VisitResponse::ABORT;
+        }
+
+        return VisitResponse::NEXT;
+    } );
+
+    return ret;
+}
+
+bool Character::has_tourniquet_applied( const bodypart_str_id &bp ) const
+{
+    return has_tourniquet_worn( bp ) || has_tourniquet_worn( bp->main_part );
+}
+
+bool Character::has_tourniquet_worn( const bodypart_str_id &bp ) const
+{
+    return worn.wears_tourniquet_at_bp( bp );
+}
+
+bool outfit::wears_tourniquet_at_bp( const bodypart_str_id &bp ) const
+{
+    for( const item &it : worn ) {
+
+        if( !it.has_flag( flag_TOURNIQUET ) ) {
+            continue;
+        }
+
+        const std::optional<bodypart_str_id> pseudo_cover = it.get_pseudo_cover_location();
+
+        if( pseudo_cover.has_value() && pseudo_cover->id() == bp ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 double Character::armwear_factor() const
 {
     double ret = 0;
@@ -870,6 +936,12 @@ static void layer_item( std::map<bodypart_id, encumbrance_data> &vals, const ite
                         std::map<sub_bodypart_id, layer_level> &highest_layer_so_far, const Character &c )
 {
     body_part_set covered_parts = it.get_covered_body_parts();
+    // Pseudo coverage contributes encumbrance, not armor protection.
+    if( it.has_flag( flag_TOURNIQUET ) ) {
+        if( const std::optional<bodypart_str_id> location = it.get_pseudo_cover_location() ) {
+            covered_parts.set( *location );
+        }
+    }
     for( const bodypart_id &bp : c.get_all_body_parts() ) {
         if( !covered_parts.test( bp.id() ) ) {
             continue;

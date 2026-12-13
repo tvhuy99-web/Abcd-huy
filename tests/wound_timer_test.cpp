@@ -5,6 +5,7 @@
 #include "bodypart.h"
 #include "calendar.h"
 #include "cata_catch.h"
+#include "item.h"
 #include "json_loader.h"
 #include "player_helpers.h"
 #include "type_id.h"
@@ -183,4 +184,23 @@ TEST_CASE( "wound_save_discards_stale_timers_without_resetting_valid_progress", 
     CHECK( injury.get_main_timer() == nullptr );
     CHECK_FALSE( injury.matches_filter( filter ) );
     CHECK( injury.advance_timers( &you, 60.f, filter, false ).seconds_used == Approx( 0.f ) );
+}
+
+TEST_CASE( "tourniquet_pseudo_cover_only_applies_to_selected_limb", "[wound][item]" )
+{
+    clear_avatar();
+    avatar &you = get_avatar();
+    item tq( itype_id( "tourniquet" ) );
+    CHECK_FALSE( tq.get_pseudo_cover_location().has_value() );
+    tq.set_var( "location", "arm_l" );
+    REQUIRE( tq.get_pseudo_cover_location().has_value() );
+    CHECK( *tq.get_pseudo_cover_location() == body_part_arm_l );
+    CHECK( tq.covers( body_part_arm_l.id() ) );
+    CHECK_FALSE( tq.covers( body_part_arm_r.id() ) );
+    CHECK( tq.get_encumber( you, body_part_arm_l.id() ) == 70 );
+    CHECK( tq.get_encumber( you, body_part_arm_r.id() ) == 0 );
+    tq.set_var( "location", "missing_test_bodypart" );
+    CHECK_FALSE( tq.get_pseudo_cover_location().has_value() );
+    tq.erase_var( "location" );
+    CHECK_FALSE( tq.get_pseudo_cover_location().has_value() );
 }

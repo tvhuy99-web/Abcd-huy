@@ -8886,3 +8886,22 @@ msgstr "Bạn lau sạch cán công cụ ngắn."
 
 msgid "The short tool handle is still soaking."
 msgstr "Cán công cụ ngắn vẫn đang ngâm dầu."
+
+msgid "tourniquet"
+msgid_plural "tourniquets"
+msgstr[0] "garô cầm máu"
+
+msgid "A first aid device used to apply pressure to a limb or extremity in order to limit blood flow.  Should be employed only to manage heavy bleeding, because prolonged use will harm the limb."
+msgstr "Dụng cụ sơ cứu dùng để tạo áp lực lên chi nhằm hạn chế lưu lượng máu.  Chỉ nên dùng để xử lý chảy máu nghiêm trọng vì sử dụng kéo dài sẽ gây tổn thương cho chi."
+
+msgid "TOURNIQUET"
+msgstr "ĐÃ ĐẶT GARÔ"
+
+msgid "Your bleeding at %s is stopped, so you take off your tourniquet."
+msgstr "Chỗ chảy máu ở %s đã ngừng, nên bạn tháo garô."
+
+msgid "Your tourniquet hurts you."
+msgstr "Garô khiến bạn đau."
+
+msgid "<npcname> is hurting from the tourniquet."
+msgstr "<npcname> đang bị đau vì garô."
