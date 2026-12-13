@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <optional>
 #include <set>
 #include <unordered_map>
 #include <unordered_set>
@@ -25,6 +26,7 @@
 #include "string_formatter.h"
 #include "subbodypart.h"
 #include "type_id.h"
+#include "weighted_list.h"
 #include "wound.h"
 
 const bodypart_str_id body_part_arm_l( "arm_l" );
@@ -40,7 +42,7 @@ const bodypart_str_id body_part_leg_r( "leg_r" );
 const bodypart_str_id body_part_mouth( "mouth" );
 const bodypart_str_id body_part_torso( "torso" );
 
-static const damage_type_id damage_type_acid( "acid" );
+static const damage_type_id damage_acid( "acid" );
 
 side opposite_side( side s )
 {
@@ -1147,7 +1149,7 @@ void bodypart::add_or_worsen_wound( const wound &wd, const Character *who,
         // A hit can replace one existing wound only.  Rolling every branch
         // independently can remove the source wound and then dereference it
         // again.  Keep percentage chances below 100 and normalize larger sums.
-        weighted_int_list<wound_type_id> choices;
+        weighted_int_list<std::optional<wound_type_id>> choices;
         for( const wound_progress &wdp : wound_progression ) {
             if( !wdp.id.is_valid() || !wdp.id->allowed_on_bodypart( id ) ||
                 !is_within_wound_limit_for_bp( wdp.id ) ) {
@@ -1159,7 +1161,7 @@ void bodypart::add_or_worsen_wound( const wound &wd, const Character *who,
             if( wdp.id->severity == wound_severity::CRITICAL &&
                 !wdp.id->damage_types.empty() &&
                 std::find( wd.type->damage_types.begin(), wd.type->damage_types.end(),
-                           damage_type_acid ) != wd.type->damage_types.end() ) {
+                           damage_acid ) != wd.type->damage_types.end() ) {
                 bool matching_damage = false;
                 for( const std::pair<const damage_type_id, int> &hit : ddi.dealt_dams ) {
                     if( hit.second > 0 && hit.first.is_valid() &&
@@ -1178,17 +1180,17 @@ void bodypart::add_or_worsen_wound( const wound &wd, const Character *who,
             choices.add( wdp.id, std::clamp( wdp.chance, 0, 100 ) );
         }
         if( choices.get_weight() < 100 ) {
-            choices.add( wound_type_id::NULL_ID(), 100 - choices.get_weight() );
+            choices.add( std::nullopt, 100 - choices.get_weight() );
         }
-        const wound_type_id *selected = choices.pick();
-        if( selected == nullptr || *selected == wound_type_id::NULL_ID() ) {
+        const std::optional<wound_type_id> *selected = choices.pick();
+        if( selected == nullptr || !selected->has_value() ) {
             return;
         }
         const wound *old_wound = get_wound( wd.type );
         if( old_wound == nullptr ) {
             return;
         }
-        wound new_wound( *selected, who, id, ddi );
+        wound new_wound( **selected, who, id, ddi );
         new_wound += *old_wound;
 
         add_msg_debug( debugmode::DF_WOUNDS, "at bodypart %s, wound %s progresses to wound %s.",

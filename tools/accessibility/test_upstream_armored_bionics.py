@@ -173,7 +173,9 @@ class ArmoredBionicsTest(unittest.TestCase):
         source = (ROOT / "src/bodypart.cpp").read_text(encoding="utf-8")
         body = source.split("void bodypart::add_or_worsen_wound( const wound &wd", 1)[1].split(
             "void bodypart::add_wound(", 1)[0]
-        self.assertIn("weighted_int_list<wound_type_id> choices;", body)
+        self.assertIn("weighted_int_list<std::optional<wound_type_id>> choices;", body)
+        self.assertIn("choices.add( std::nullopt,", body)
+        self.assertNotIn("wound_type_id::NULL_ID()", body)
         self.assertIn("wdp.id->allowed_on_bodypart( id )", body)
         self.assertEqual(body.count("choices.pick()"), 1)
         self.assertEqual(body.count("remove_wound( *old_wound );"), 1)
