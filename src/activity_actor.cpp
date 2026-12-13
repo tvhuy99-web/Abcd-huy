@@ -1247,7 +1247,6 @@ enum class hack_result : int {
 enum class hack_type : int {
     SAFE,
     DOOR,
-    GAS,
     NONE
 };
 } // namespace
@@ -1300,10 +1299,8 @@ static hack_type get_hack_type( const tripoint_bub_ms &examp )
     map &here = get_map();
     const furn_t &xfurn_t = here.furn( examp ).obj();
     const ter_t &xter_t = here.ter( examp ).obj();
-    if( xter_t.has_examine( iexamine::pay_gas ) || xfurn_t.has_examine( iexamine::pay_gas ) ) {
-        type = hack_type::GAS;
-    } else if( xter_t.has_examine( "cardreader" ) ||
-               xfurn_t.has_examine( "cardreader" ) ) {
+    if( xter_t.has_examine( "cardreader" ) ||
+        xfurn_t.has_examine( "cardreader" ) ) {
         type = hack_type::DOOR;
     } else if( xter_t.has_examine( iexamine::gunsafe_el ) ||
                xfurn_t.has_examine( iexamine::gunsafe_el ) ) {
@@ -1315,7 +1312,13 @@ static hack_type get_hack_type( const tripoint_bub_ms &examp )
 void hacking_activity_actor::finish( player_activity &act, Character &who )
 {
     tripoint_bub_ms examp = get_map().get_bub( act.placement );
-    hack_type type = get_hack_type( examp );
+    const hack_type type = get_hack_type( examp );
+    // A saved activity may target a retired gas console or have no valid tool.
+    if( type == hack_type::NONE || !tool ) {
+        who.add_msg_if_player( _( "You cannot hack this." ) );
+        act.set_to_null();
+        return;
+    }
     switch( hack_attempt( who, tool ) ) {
         case hack_result::UNABLE:
             who.add_msg_if_player( _( "You cannot hack this." ) );
@@ -1333,25 +1336,7 @@ void hacking_activity_actor::finish( player_activity &act, Character &who )
             break;
         case hack_result::SUCCESS:
             map &here = get_map();
-            if( type == hack_type::GAS ) {
-                int tankUnits;
-                fuel_station_fuel_type fuelType;
-                const std::optional<tripoint_bub_ms> pTank_ = iexamine::getNearFilledGasTank( examp, tankUnits,
-                        fuelType );
-                if( !pTank_ ) {
-                    break;
-                }
-                const tripoint_bub_ms pTank = *pTank_;
-                const std::optional<tripoint_bub_ms> pGasPump = iexamine::getGasPumpByNumber( examp,
-                        uistate.ags_pay_gas_selected_pump );
-                if( pGasPump && iexamine::toPumpFuel( pTank, *pGasPump, tankUnits ) ) {
-                    who.add_msg_if_player( _( "You hack the terminal and route all available fuel to your pump!" ) );
-                    sounds::sound( examp, 6, sounds::sound_t::activity,
-                                   _( "Glug Glug Glug Glug Glug Glug Glug Glug Glug" ), true, "tool", "gaspump" );
-                } else {
-                    who.add_msg_if_player( _( "Nothing happens." ) );
-                }
-            } else if( type == hack_type::SAFE ) {
+            if( type == hack_type::SAFE ) {
                 who.add_msg_if_player( m_good, _( "The door on the safe swings open." ) );
                 here.furn_set( examp, furn_f_safe_o );
             } else if( type == hack_type::DOOR ) {
@@ -1371,14 +1356,19 @@ void hacking_activity_actor::finish( player_activity &act, Character &who )
 
 void hacking_activity_actor::serialize( JsonOut &jsout ) const
 {
-    jsout.write_null();
+    jsout.start_object();
+    jsout.member( "tool", tool );
+    jsout.end_object();
 }
 
 std::unique_ptr<activity_actor> hacking_activity_actor::deserialize( JsonValue &jsin )
 {
     hacking_activity_actor actor( {} );
-    JsonObject data = jsin.get_object();
-    data.read( "tool", actor.tool );
+    // Older versions wrote null and cannot restore the hacking tool.
+    if( !jsin.test_null() ) {
+        JsonObject data = jsin.get_object();
+        data.read( "tool", actor.tool );
+    }
     return actor.clone();
 }
 

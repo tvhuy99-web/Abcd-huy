@@ -9094,3 +9094,9 @@ msgstr "Bức tường rung lên và tách thành đám rễ ngoằn ngoèo, vun
 
 msgid "The wall trembles and writhes as it slowly sinks back down into a floor of bark."
 msgstr "Bức tường rung động và vặn vẹo khi từ từ hạ xuống thành sàn vỏ cây."
+
+msgid "An automated gas flow control console.  Inoperable due to loss of power."
+msgstr "Bảng điều khiển lưu lượng nhiên liệu tự động.  Không hoạt động do mất điện."
+
+msgid "You cannot hack this."
+msgstr "Bạn không thể hack thiết bị này."
