@@ -504,6 +504,7 @@ void monmove()
     g->cleanup_dead();
     map &m = get_map();
     avatar &u = get_avatar();
+    const bool moving_vehicles = m.has_moving_vehicles();
 #if defined(__ANDROID__)
     const bool profile_ai = a11y::android::performance_profiling_enabled();
     unsigned int active_monsters = 0;
@@ -561,7 +562,7 @@ void monmove()
             // Controlled critters don't make their own plans
             if( !critter.has_effect( effect_controlled ) ) {
                 // Formulate a path to follow
-                critter.plan();
+                critter.plan( moving_vehicles );
             } else {
                 critter.set_moves( 0 );
                 break;

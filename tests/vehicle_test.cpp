@@ -71,6 +71,56 @@ static const vproto_id vehicle_prototype_unicycle_bike_wheel( "unicycle_bike_whe
 static const vproto_id vehicle_prototype_unicycle_normal_wheel( "unicycle_normal_wheel" );
 static const vproto_id vehicle_prototype_wheelchair( "wheelchair" );
 
+TEST_CASE( "vehicle_cache_noise_and_motion_follow_vehicle_lifetime", "[vehicle]" )
+{
+    clear_map_without_vision();
+    clear_vehicles();
+    map &here = get_map();
+    CHECK_FALSE( here.has_moving_vehicles() );
+    int noisy_count = 0;
+    here.for_noisy_vehicle( [&]( const vehicle & ) {
+        ++noisy_count;
+    } );
+    CHECK( noisy_count == 0 );
+
+    vehicle *car = here.add_vehicle( vehicle_prototype_car, tripoint_bub_ms( 60, 60, 0 ),
+                                     0_degrees, 0, veh_spawn_status::UNDAMAGED );
+    vehicle *bike = here.add_vehicle( vehicle_prototype_bicycle, tripoint_bub_ms( 75, 60, 0 ),
+                                      0_degrees, 0, veh_spawn_status::UNDAMAGED );
+    REQUIRE( car != nullptr );
+    REQUIRE( bike != nullptr );
+    car->velocity = 0;
+    bike->velocity = 0;
+    car->vehicle_noise = 20;
+    bike->vehicle_noise = 0;
+
+    CHECK_FALSE( here.has_moving_vehicles() );
+    std::vector<const vehicle *> noisy;
+    const auto collect_noise = [&]( const vehicle & v ) {
+        noisy.push_back( &v );
+    };
+    here.for_noisy_vehicle( collect_noise );
+    REQUIRE( noisy.size() == 1 );
+    CHECK( noisy.front() == car );
+
+    // Motion and sound are independent, including reverse motion.
+    bike->velocity = -100;
+    CHECK( here.has_moving_vehicles() );
+    noisy.clear();
+    here.for_noisy_vehicle( collect_noise );
+    REQUIRE( noisy.size() == 1 );
+    CHECK( noisy.front() == car );
+
+    // Detached vehicles must disappear from both cache queries immediately.
+    here.detach_vehicle( car );
+    noisy.clear();
+    here.for_noisy_vehicle( collect_noise );
+    CHECK( noisy.empty() );
+    CHECK( here.has_moving_vehicles() );
+    here.detach_vehicle( bike );
+    CHECK_FALSE( here.has_moving_vehicles() );
+}
+
 TEST_CASE( "detaching_vehicle_unboards_passengers", "[vehicle]" )
 {
     clear_map_without_vision();
