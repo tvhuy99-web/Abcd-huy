@@ -6,8 +6,6 @@
 #include "player_helpers.h"
 #include "type_id.h"
 
-static const bodypart_str_id body_part_head( "head" );
-
 static const itype_id itype_test_eoc_armor_suit( "test_eoc_armor_suit" );
 static const itype_id itype_test_hazmat_hat( "test_hazmat_hat" );
 

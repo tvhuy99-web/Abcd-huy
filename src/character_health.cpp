@@ -3084,10 +3084,10 @@ void Character::on_hurt( Creature *source, bool disturb /*= true*/ )
     if( has_trait( trait_ADRENALINE ) && !has_effect( effect_adrenaline ) ) {
         const std::vector<bodypart_id> heads = get_all_body_parts_of_type( bp_type::head );
         const std::vector<bodypart_id> torsos = get_all_body_parts_of_type( bp_type::torso );
-        if( std::any_of( heads.begin(), heads.end(), [this]( const bodypart_id &bp ) {
+        if( std::any_of( heads.begin(), heads.end(), [this]( const bodypart_id & bp ) {
         return get_part_hp_cur( bp ) < 25;
-        } ) || std::any_of( torsos.begin(), torsos.end(), [this]( const bodypart_id &bp ) {
-        return get_part_hp_cur( bp ) < 15;
+        } ) || std::any_of( torsos.begin(), torsos.end(), [this]( const bodypart_id & bp ) {
+            return get_part_hp_cur( bp ) < 15;
         } ) ) {
             add_effect( effect_adrenaline, 20_minutes );
         }

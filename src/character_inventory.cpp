@@ -2039,7 +2039,7 @@ bool Character::can_use_pockets() const
 bool Character::can_use_hood() const
 {
     const std::vector<bodypart_id> parts = get_all_body_parts_of_type( bp_type::head );
-    return !parts.empty() && std::all_of( parts.begin(), parts.end(), [this]( const bodypart_id &bp ) {
+    return !parts.empty() && std::all_of( parts.begin(), parts.end(), [this]( const bodypart_id & bp ) {
         return encumb( bp ) < 10;
     } );
 }
@@ -2048,7 +2048,7 @@ bool Character::can_use_hood() const
 bool Character::can_use_collar() const
 {
     const std::vector<bodypart_id> parts = get_all_body_parts_of_type( bp_type::mouth );
-    return !parts.empty() && std::all_of( parts.begin(), parts.end(), [this]( const bodypart_id &bp ) {
+    return !parts.empty() && std::all_of( parts.begin(), parts.end(), [this]( const bodypart_id & bp ) {
         return encumb( bp ) < 10;
     } );
 }
