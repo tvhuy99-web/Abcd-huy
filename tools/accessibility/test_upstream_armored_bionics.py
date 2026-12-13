@@ -69,3 +69,75 @@ class ArmoredBionicsTest(unittest.TestCase):
         self.assertIn("get_all_body_parts( get_body_part_flags::sorted )", source)
         self.assertIn('node.id = "medical:limb:" + part.id().str();', source)
         self.assertIn('intent.node == "medical:limb:" + part.id().str()', source)
+
+    def test_bionic_wounds_and_repair_ids_remain_valid(self):
+        wounds = {row["id"]: row for row in read_json("wounds/bionic_wounds.json")}
+        fixes = {row["id"]: row for row in read_json("wounds/bionic_wounds_fix.json")}
+        damage_types = {row["id"] for row in read_json("damage_types.json")}
+        scores = {row["id"] for row in read_json("limb_scores.json")}
+        covered = set()
+        for wound in wounds.values():
+            covered.update(wound.get("damage_types", []))
+            self.assertTrue(set(wound.get("damage_types", [])) <= damage_types)
+            self.assertTrue(set(wound.get("armor_penalty", {})) <= damage_types)
+            for score in wound.get("limb_scores", []):
+                self.assertIn(score["score"], scores)
+            for progression in wound.get("wound_progression", []):
+                self.assertIn(progression["id"], wounds)
+            for timer in wound.get("progress_timer", []):
+                self.assertEqual(len(timer["time"]), 2)
+                if "to_wound" in timer:
+                    self.assertIn(timer["to_wound"], wounds)
+        self.assertTrue({"bash", "cut", "stab", "bullet", "pure", "acid",
+                         "heat", "cold", "electric"} <= covered)
+        for fix in fixes.values():
+            self.assertTrue(set(fix["wounds_removed"]) <= wounds.keys())
+            self.assertTrue(set(fix.get("wounds_added", [])) <= wounds.keys())
+        # Keep old saved wound IDs and in-progress repair methods valid.
+        legacy = ["damaged_plate_small", "damaged_plate_medium", "damaged_plate_bad",
+                  "circuit", "circuit_bad", "actuator", "actuator_bad", "sensor",
+                  "sensor_bad", "wire", "wire_bad", "hydraulics", "hydraulics_bad"]
+        self.assertTrue({"bionic_wound_" + name for name in legacy} <= wounds.keys())
+        for suffix in ("small", "small_epoxy", "medium"):
+            normal = fixes["fix_bionic_wound_damaged_plate_" + suffix]
+            partial = fixes["fix_partial_bionic_wound_damaged_plate_" + suffix]
+            self.assertEqual(partial["wounds_removed"],
+                             ["partial_" + name for name in normal["wounds_removed"]])
+            for key in ("time", "requirements", "skills", "proficiencies", "mod_hp"):
+                self.assertEqual(partial[key], normal[key])
+
+    def test_critical_bionic_wounds_have_accessible_severity(self):
+        wounds = {row["id"]: row for row in read_json("wounds/bionic_wounds.json")}
+        broken = wounds["bionic_wound_broken_base_frame"]
+        core = wounds["partial_bionic_wound_broken_cyberframe"]
+        breach = wounds["partial_bionic_wound_core_breach"]
+        for wound in (broken, core, breach):
+            self.assertEqual(wound["severity"], "CRITICAL")
+        self.assertEqual(core["wound_progression"][0]["id"], breach["id"])
+        self.assertEqual(breach["weight"], 0)
+        self.assertEqual(set(core["damage_types"]), {"cut", "bash", "stab", "bullet", "pure"})
+        self.assertIn("BLEED", {value["type"] for value in breach["mod_values"]})
+        source = (ROOT / "src/medical_ui.cpp").read_text(encoding="utf-8")
+        status = source.split("static std::string reader_wound_status(", 1)[1].split(
+            "a11y::semantic_snapshot accessible_medical_ui::reader_snapshot()", 1)[0]
+        self.assertIn('_( "Critical wound" )', status)
+        self.assertIn('_( "Major wound" )', status)
+        self.assertIn('_( "Wound has a treatment option" )', status)
+        self.assertIn("reader_wound_severity( *you, part )", source)
+        self.assertIn("const std::string wound_status = reader_wound_status( *you, part );", source)
+        self.assertIn("node.detail = remove_color_tags(", source)
+        vi = (ROOT / "lang/po/accessibility/vi.po").read_text(encoding="utf-8")
+        self.assertIn('msgid "Critical wound"', vi)
+        self.assertIn('msgid "Major wound"', vi)
+
+    def test_transient_bionic_wounds_have_valid_natural_healing_timers(self):
+        wounds = {row["id"]: row for row in read_json("wounds/bionic_wounds.json")}
+        for prefix, components in (("zapped", ("wire", "circuit", "actuator", "sensor", "hydraulics")),
+                                   ("overheat", ("wire", "circuit", "actuator", "sensor", "hydraulics")),
+                                   ("cold", ("hydraulics", "actuator"))):
+            for component in components:
+                wound = wounds["bionic_wound_" + prefix + "_" + component]
+                timers = wound["progress_timer"]
+                self.assertTrue(any({"MAIN_TIMER", "NATURAL_HEALING"} <= set(t.get("flags", []))
+                                    and not t.get("to_wound") for t in timers))
+                self.assertEqual(wound["wound_progression"][0]["id"], "bionic_wound_" + component)

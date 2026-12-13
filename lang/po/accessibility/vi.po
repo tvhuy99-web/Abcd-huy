@@ -8615,3 +8615,150 @@ msgstr "Ồ, tốt quá.  Tôi mừng vì bạn vẫn bình an; tôi chẳng bi�
 
 msgid "<pride_name> flag"
 msgstr "Cờ <pride_name>"
+
+msgid "One of your outer plates has been damaged, reducing its protective qualities.  There are small gouges that will take more serious repair work, if you don't want it to get worse.  You might be able to weld it back together, before it gets worse."
+msgstr "Một tấm giáp ngoài của bạn đã hư hỏng, làm giảm khả năng bảo vệ.  Có những vết lõm nhỏ cần sửa chữa kỹ hơn nếu không muốn chúng nặng thêm.  Bạn có thể hàn lại tấm giáp trước khi hư hỏng trở nên nghiêm trọng hơn."
+
+msgid "One of your outer plates has been severely damaged, including the mounts, greatly reducing its protective qualities.  The holes are much too big to repair yourself.  Not much you can do except get a replacement plate, before your internal parts start to accumulate damage."
+msgstr "Một tấm giáp ngoài của bạn đã hư hỏng nặng, kể cả các ngàm cố định, làm giảm đáng kể khả năng bảo vệ.  Các lỗ thủng quá lớn để bạn tự sửa.  Bạn khó có thể làm gì ngoài việc tìm tấm giáp thay thế trước khi các bộ phận bên trong bắt đầu bị hư hỏng."
+
+msgid "zapped wires"
+msgstr "dây điện bị chập"
+
+msgid "An internal wiring harness is malfunctioning because of some electrical discharge.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một bó dây điện bên trong đang trục trặc do phóng điện.  Nó sẽ sớm hoạt động bình thường trở lại, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "Some zapped wires are now functioning properly."
+msgstr "Một số dây điện bị chập đã hoạt động bình thường trở lại."
+
+msgid "zapped circuit"
+msgstr "mạch điện bị chập"
+
+msgid "An internal circuit is malfunctioning because of some electrical discharge.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một mạch điện bên trong đang trục trặc do phóng điện.  Nó sẽ sớm hoạt động bình thường trở lại, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "A zapped circuit has returned to normal function."
+msgstr "Một mạch điện bị chập đã hoạt động bình thường trở lại."
+
+msgid "zapped actuator"
+msgstr "bộ chấp hành bị chập"
+
+msgid "An internal actuator is malfunctioning because of some electrical discharge.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một bộ chấp hành bên trong đang trục trặc do phóng điện.  Nó sẽ sớm hoạt động bình thường trở lại, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "A zapped actuator has returned to normal function."
+msgstr "Một bộ chấp hành bị chập đã hoạt động bình thường trở lại."
+
+msgid "zapped sensor"
+msgstr "cảm biến bị chập"
+
+msgid "An internal sensor is malfunctioning because of some electrical discharge.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một cảm biến bên trong đang trục trặc do phóng điện.  Nó sẽ sớm hoạt động bình thường trở lại, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "A zapped sensor has returned to normal function."
+msgstr "Một cảm biến bị chập đã hoạt động bình thường trở lại."
+
+msgid "zapped hydraulics"
+msgstr "hệ thống thủy lực bị chập"
+
+msgid "An internal hydraulics system is malfunctioning because of some electrical discharge.  They should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một hệ thống thủy lực bên trong đang trục trặc do phóng điện.  Nó sẽ sớm hoạt động bình thường trở lại, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "A zapped hydraulics system has returned to normal function."
+msgstr "Một hệ thống thủy lực bị chập đã hoạt động bình thường trở lại."
+
+msgid "overheating wires"
+msgstr "dây điện quá nhiệt"
+
+msgid "Some of your internal wiring is overheating.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một số dây điện bên trong bạn đang quá nhiệt.  Chúng sẽ sớm trở lại bình thường, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "Some of your wires are no longer overheating."
+msgstr "Một số dây điện của bạn đã hết quá nhiệt."
+
+msgid "overheating circuit"
+msgstr "mạch điện quá nhiệt"
+
+msgid "An internal circuit is overheating.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một mạch điện bên trong đang quá nhiệt.  Nó sẽ sớm trở lại bình thường, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "One of your circuits is no longer overheating."
+msgstr "Một mạch điện của bạn đã hết quá nhiệt."
+
+msgid "overheating actuator"
+msgstr "bộ chấp hành quá nhiệt"
+
+msgid "An internal actuator is overheating.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một bộ chấp hành bên trong đang quá nhiệt.  Nó sẽ sớm trở lại bình thường, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "One of your actuators is no longer overheating."
+msgstr "Một bộ chấp hành của bạn đã hết quá nhiệt."
+
+msgid "overheating sensor"
+msgstr "cảm biến quá nhiệt"
+
+msgid "An internal sensor is overheating.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một cảm biến bên trong đang quá nhiệt.  Nó sẽ sớm trở lại bình thường, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "One of your sensors is no longer overheating."
+msgstr "Một cảm biến của bạn đã hết quá nhiệt."
+
+msgid "overheating hydraulics"
+msgstr "hệ thống thủy lực quá nhiệt"
+
+msgid "Some internal hydraulics are overheating.  They should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một số bộ phận thủy lực bên trong đang quá nhiệt.  Chúng sẽ sớm trở lại bình thường, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "One of your hydraulic systems is no longer overheating."
+msgstr "Một hệ thống thủy lực của bạn đã hết quá nhiệt."
+
+msgid "freezing hydraulics"
+msgstr "hệ thống thủy lực đóng băng"
+
+msgid "Some of your internal fluids have started to crystalize from cold damage.  They should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một số chất lỏng bên trong bạn đã bắt đầu kết tinh do sát thương lạnh.  Chúng sẽ sớm trở lại bình thường, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "One of your hydraulic systems is no longer frozen up."
+msgstr "Một hệ thống thủy lực của bạn đã hết đóng băng."
+
+msgid "frozen actuator"
+msgstr "bộ chấp hành đóng băng"
+
+msgid "An actuator is temporarily malfunctioning from exposure to low temperatures.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một bộ chấp hành đang tạm thời trục trặc do tiếp xúc với nhiệt độ thấp.  Nó sẽ sớm trở lại bình thường, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "One of your actuators is no longer frozen up."
+msgstr "Một bộ chấp hành của bạn đã hết đóng băng."
+
+msgid "Some internal hydraulics have been compromised, severely reducing your ability to move and manipulate objects.  You'll need to replace the fluid and some tubing."
+msgstr "Một số bộ phận thủy lực bên trong đã bị hư hỏng, làm giảm nghiêm trọng khả năng di chuyển và thao tác với đồ vật.  Bạn sẽ cần thay chất lỏng và một số ống dẫn."
+
+msgid "Some internal hydraulics have been completely obliterated, severely reducing your ability to move and manipulate objects.  You'll need to replace the entire system - it is beyond repair."
+msgstr "Một số bộ phận thủy lực bên trong đã bị phá hủy hoàn toàn, làm giảm nghiêm trọng khả năng di chuyển và thao tác với đồ vật.  Bạn sẽ cần thay toàn bộ hệ thống vì không thể sửa chữa được nữa."
+
+msgid "broken bionic frame"
+msgstr "khung chi nhân tạo bị gãy"
+
+msgid "A piece of this part's base frame has been completely broken, almost completely disabling it.  The repairs required are significant, and you don't think you could do it yourself."
+msgstr "Một phần khung chịu lực của bộ phận này đã gãy hoàn toàn, khiến nó gần như không hoạt động được.  Việc sửa chữa rất phức tạp và bạn không nghĩ mình có thể tự làm."
+
+msgid "mangled cyberframe"
+msgstr "khung cơ thể cơ giới biến dạng nghiêm trọng"
+
+msgid "A piece of armored plating and part of your core cyberframe has sustained significant damage.<color_light_red>  Your last bits of internal shielding remain intact, but, depending upon the state of your other plating, a significant or well-placed hit could breach your biological core, quickly leading to</color><color_red> your death.</color>"
+msgstr "Một phần tấm giáp và khung cơ giới bảo vệ cơ thể bạn đã hư hỏng nặng.<color_light_red>  Những lớp bảo vệ bên trong cuối cùng vẫn còn nguyên, nhưng tùy tình trạng các tấm giáp khác, một đòn mạnh hoặc trúng đúng chỗ có thể xuyên thủng phần sinh học bên trong, nhanh chóng dẫn đến</color><color_red> cái chết của bạn.</color>"
+
+msgid "cyberframe breach!"
+msgstr "khung cơ thể cơ giới bị xuyên thủng!"
+
+msgid "Part of your core cyberframe has sustained critical damage.  What remains of your biological self is now spilling out into the world.<color_red>  Death approaches.</color>"
+msgstr "Một phần khung cơ giới bảo vệ cơ thể bạn đã hư hỏng tới mức nguy kịch.  Những gì còn lại của cơ thể sinh học đang trào ra ngoài.<color_red>  Cái chết đang đến gần.</color>"
+
+msgid "Your insides are spilling out of your breached %s!"
+msgstr "Nội tạng của bạn đang trào ra từ %s bị xuyên thủng!"
+
+msgid "Critical wound"
+msgstr "Vết thương nguy kịch"
+
+msgid "Major wound"
+msgstr "Vết thương nghiêm trọng"

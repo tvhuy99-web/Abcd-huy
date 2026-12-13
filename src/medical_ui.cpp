@@ -1044,12 +1044,44 @@ static std::string reader_bleeding_status( const Character &who, const bodypart_
     return severity || who.has_effect( effect_bleed, part ) ? _( "BLEEDING" ) : "";
 }
 
+static wound_severity reader_wound_severity( const Character &who, const bodypart_id &part )
+{
+    wound_severity severity = wound_severity::MINOR;
+    if( const bodypart *bp = who.get_part( part ) ) {
+        for( const wound &wd : bp->get_wounds() ) {
+            if( wd.type.is_valid() ) {
+                severity = std::max( severity, wd.type->severity );
+            }
+        }
+    }
+    return severity;
+}
+
 static std::string reader_wound_status( const Character &who, const bodypart_id &part )
 {
-    if( who.has_fixable_wounds( part.id() ) ) {
-        return _( "Wound has a treatment option" );
+    if( !who.has_wounds( part.id() ) ) {
+        return "";
     }
-    return who.has_wounds( part.id() ) ? _( "WOUNDED" ) : "";
+
+    std::string status;
+    const wound_severity severity = reader_wound_severity( who, part );
+    // Severity is also conveyed by color in the visual UI. Provide equivalent
+    // text for critical and major wounds, including non-bleeding bionic damage.
+    if( severity == wound_severity::CRITICAL ) {
+        status = _( "Critical wound" );
+    } else if( severity == wound_severity::MAJOR ) {
+        status = _( "Major wound" );
+    }
+
+    if( who.has_fixable_wounds( part.id() ) ) {
+        if( !status.empty() ) {
+            status += ", ";
+        }
+        status += _( "Wound has a treatment option" );
+    } else if( status.empty() ) {
+        status = _( "WOUNDED" );
+    }
+    return status;
 }
 
 a11y::semantic_snapshot accessible_medical_ui::reader_snapshot() const
@@ -1059,13 +1091,17 @@ a11y::semantic_snapshot accessible_medical_ui::reader_snapshot() const
     // Urgent conditions are announced before the full limb list. A status
     // estimate must never expose exact hit points or bypass treatment checks.
     const auto urgency = [this]( const bodypart_id &part ) {
+        const wound_severity severity = reader_wound_severity( *you, part );
+        if( severity == wound_severity::CRITICAL ) {
+            return 6;
+        }
         if( you->has_effect( effect_infected, part ) ) {
             return 5;
         }
         if( you->has_effect( effect_bleed, part ) || you->has_bleeding_wound( part.id() ) ) {
             return 4;
         }
-        if( you->is_limb_broken( part ) ) {
+        if( you->is_limb_broken( part ) || severity == wound_severity::MAJOR ) {
             return 3;
         }
         if( you->has_effect( effect_bite, part ) ) {
