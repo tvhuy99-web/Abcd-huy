@@ -457,7 +457,7 @@
           }
         ]
       },
-      { "run_eocs": "EOC_SCARLET_POISON_CHECK", "time_in_future": "1 seconds" }
+      { "run_eocs": "EOC_SCARLET_STORM_POISON_CHECK", "time_in_future": "1 seconds" }
     ],
     "false_effect": { "math": [ "u_checking_scarlet_storm_poison = 0" ] }
   },
