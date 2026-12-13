@@ -754,4 +754,13 @@ public class CataclysmDDA extends SDLActivity {
     public NativeUI getNativeUI() {
         return nativeUI;
     }
+
+    @Override
+    protected String[] getArguments() {
+        // A completed migration pins the user directory. Do not silently
+        // fall back to the old copy if the media volume disappears.
+        String migratedPath = GamePaths.migratedPath(this);
+        return migratedPath.isEmpty() ? new String[0]
+                : new String[] { "--userdir", migratedPath };
+    }
 }

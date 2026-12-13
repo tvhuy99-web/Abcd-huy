@@ -70,7 +70,7 @@ public final class BackupRestoreActivity extends Activity {
         backupCancelRestore = button(controls, R.string.a11yBackupCancelRestore,
                 view -> cancelBackupRestore());
         button(controls, R.string.a11yReaderReturn, view -> finish());
-        backupRoot = getExternalFilesDir(null);
+        backupRoot = GamePaths.activeUserRoot(this);
         if (backupRoot != null) {
             backupArchive = new ReaderBackupArchive(backupRoot,
                     new File(getFilesDir(), BACKUP_JOURNAL_FILE));

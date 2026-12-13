@@ -17,7 +17,7 @@ import java.io.IOException;
 
 /**
  * DocumentsProvider for Cataclysm: Dark Days Ahead.
- * Exposes the app's external private data directory (/storage/emulated/0/Android/data/package/)
+ * Exposes the active player data directory (Android/media after migration)
  * so that users can back up saves, mods, and configs without root access.
  * <p>
  * Root document ID is "root" (non-empty) for compatibility with third-party file managers.
@@ -29,23 +29,22 @@ public class CDDADocumentsProvider extends DocumentsProvider {
 
     // Root document ID - using a non-empty string for better compatibility with various file managers.
     private static final String ROOT_DOCUMENT_ID = "root";
-    private File externalDataRoot;
-
     @Override
     public boolean onCreate() {
-        Context context = getContext();
-        if (context != null) {
-            File externalFilesDir = context.getExternalFilesDir(null);
-            if (externalFilesDir != null) {
-                externalDataRoot = externalFilesDir.getParentFile();
-            }
-        }
         return true;
     }
 
-    private void ensureRoot() throws FileNotFoundException {
-        if (externalDataRoot == null || !externalDataRoot.exists()) {
-            throw new FileNotFoundException("External data root not accessible");
+    private File ensureRoot() throws FileNotFoundException {
+        Context context = getContext();
+        File root = context == null || GamePaths.isMigrating()
+                ? null : GamePaths.activeUserRoot(context);
+        if (root == null || !root.isDirectory()) {
+            throw new FileNotFoundException("User data root not accessible");
+        }
+        try {
+            return root.getCanonicalFile();
+        } catch (IOException e) {
+            throw new FileNotFoundException("Cannot resolve user data root");
         }
     }
 
@@ -55,17 +54,22 @@ public class CDDADocumentsProvider extends DocumentsProvider {
      * Security: prevents path traversal by comparing canonical paths.
      */
     private File getFileForDocId(String docId) throws FileNotFoundException {
-        ensureRoot();
+        File externalDataRoot = ensureRoot();
+        // Existing SAF bookmarks were relative to Android/data/<package>.
+        // Preserve their files/ prefix while exposing the new root directly.
         File target;
-        if (ROOT_DOCUMENT_ID.equals(docId) || docId == null || docId.isEmpty()) {
+        if (ROOT_DOCUMENT_ID.equals(docId) || docId == null || docId.isEmpty()
+                || "files".equals(docId)) {
             target = externalDataRoot;
         } else {
-            target = new File(externalDataRoot, docId);
+            String relative = docId.startsWith("files/") ? docId.substring(6) : docId;
+            target = new File(externalDataRoot, relative);
         }
         try {
             String canonicalTarget = target.getCanonicalPath();
             String canonicalRoot = externalDataRoot.getCanonicalPath();
-            if (!canonicalTarget.startsWith(canonicalRoot)) {
+            if (!canonicalTarget.equals(canonicalRoot)
+                    && !canonicalTarget.startsWith(canonicalRoot + File.separator)) {
                 throw new FileNotFoundException("Access denied: path escapes root");
             }
         } catch (IOException e) {
@@ -79,8 +83,9 @@ public class CDDADocumentsProvider extends DocumentsProvider {
 
     @Override
     public Cursor queryRoots(String[] projection) {
+        File externalDataRoot;
         try {
-            ensureRoot();
+            externalDataRoot = ensureRoot();
         } catch (FileNotFoundException e) {
             String[] fallback = (projection != null) ? projection : new String[]{DocumentsContract.Root.COLUMN_ROOT_ID};
             return new MatrixCursor(fallback);
@@ -172,6 +177,11 @@ public class CDDADocumentsProvider extends DocumentsProvider {
         if (!parent.isDirectory()) {
             throw new FileNotFoundException("Parent is not a directory: " + parentDocumentId);
         }
+        if (displayName == null || displayName.isEmpty() || ".".equals(displayName)
+                || "..".equals(displayName) || displayName.indexOf('/') >= 0
+                || displayName.indexOf('\\') >= 0) {
+            throw new FileNotFoundException("Invalid document name");
+        }
         File newFile = new File(parent, displayName);
         try {
             if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mimeType)) {
@@ -193,22 +203,35 @@ public class CDDADocumentsProvider extends DocumentsProvider {
     @Override
     public void deleteDocument(String documentId) throws FileNotFoundException {
         File file = getFileForDocId(documentId);
-        deleteRecursive(file);
+        try {
+            if (file.getCanonicalFile().equals(ensureRoot())) {
+                throw new IOException("Cannot delete user data root");
+            }
+            deleteRecursive(file);
+        } catch (IOException e) {
+            throw new FileNotFoundException(e.getMessage());
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             revokeDocumentPermission(documentId);
         }
     }
 
-    private void deleteRecursive(File file) {
+    private void deleteRecursive(File file) throws IOException {
+        if (!file.getCanonicalFile().equals(file.getAbsoluteFile())) {
+            throw new IOException("Refusing to follow a symbolic link");
+        }
         if (file.isDirectory()) {
             File[] children = file.listFiles();
-            if (children != null) {
-                for (File child : children) {
-                    deleteRecursive(child);
-                }
+            if (children == null) {
+                throw new IOException("Cannot list " + file);
+            }
+            for (File child : children) {
+                deleteRecursive(child);
             }
         }
-        file.delete();
+        if (!file.delete()) {
+            throw new IOException("Cannot delete " + file);
+        }
     }
 
     /**

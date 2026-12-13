@@ -4,6 +4,11 @@
     <string name="gameDataFolder">Dữ liệu trò chơi Cataclysm</string>
     <string name="installTitle">Đang cài đặt dữ liệu trò chơi…</string>
     <string name="upgradeTitle">Đang nâng cấp dữ liệu trò chơi…</string>
+    <string name="migratingUserData">Đang chuyển dữ liệu người chơi…</string>
+    <string name="migratingUserDataMessage">Đang sao chép bản lưu, cài đặt, mod và nhật ký sang Android/media. Các tệp gốc vẫn được giữ lại. Không chỉnh sửa hai thư mục cho đến khi sao chép xong.</string>
+    <string name="migrationFailedTitle">Không thể chuyển dữ liệu trò chơi</string>
+    <string name="migrationFailedMessage">Các tệp gốc vẫn được giữ lại. Hãy kiểm tra dung lượng trống và đóng các trình quản lý tệp. Nếu thư mục mới có bản sao khác với tệp cũ, hãy sao lưu cả hai thư mục và giải quyết xung đột trước khi thử lại. Trò chơi sẽ không mở bản sao chưa hoàn tất.</string>
+    <string name="migrationRetry">Thử chuyển dữ liệu lại</string>
     <string name="helpTitle">Trợ giúp và điều khiển</string>
     <string name="helpMessage">Vuốt để di chuyển; nhấn giữ để dùng cần điều khiển ảo. Chạm để chọn mục hoặc chờ một lượt; nhấn giữ để chờ nhiều lượt. Chạm hai lần để quay lại trong menu. Chụm hai ngón để thu phóng. Nút Quay lại bật hoặc tắt bàn phím ảo; giữ nút để bật hoặc tắt các phím tắt.</string>
     <string name="accessibilityServicesTitle">Cảnh báo về dịch vụ trợ năng</string>
