@@ -8846,3 +8846,43 @@ msgstr "C-Cái gì?  Thật vô lý!  Sao anh lại buộc tội tôi như vậy
 
 msgid "[Sense Minds] *Try to find Balthazar in the bunker*"
 msgstr "[Cảm nhận tâm trí] *Thử tìm Balthazar trong hầm trú ẩn*"
+
+msgid "tool handle"
+msgid_plural "tool handles"
+msgstr[0] "cán công cụ"
+
+msgid "A tool handle, sanded and treated with oil for integrity and carved into a smooth shape, for use in making various tools with heads."
+msgstr "Một cán công cụ được chà nhẵn, xử lý bằng dầu để tăng độ bền và tạo hình trơn nhẵn, dùng để lắp đầu các loại công cụ."
+
+msgid "short tool handle"
+msgid_plural "short tool handles"
+msgstr[0] "cán công cụ ngắn"
+
+msgid "A short tool handle, sanded and treated with oil for integrity and carved into a smooth shape, for use in making various tools with heads."
+msgstr "Một cán công cụ ngắn được chà nhẵn, xử lý bằng dầu để tăng độ bền và tạo hình trơn nhẵn, dùng để lắp đầu các loại công cụ."
+
+msgid "soaking tool handle"
+msgid_plural "soaking tool handles"
+msgstr[0] "cán công cụ đang ngâm dầu"
+
+msgid "A tool handle, sanded and treated with oil for integrity and carved into a smooth shape, for use in making various tools with heads.  It's currently soaked with oil and quite slippery.  Once the oil penetrates the wood it can be wiped down and used for further projects."
+msgstr "Một cán công cụ được chà nhẵn, xử lý bằng dầu để tăng độ bền và tạo hình trơn nhẵn, dùng để lắp đầu các loại công cụ.  Hiện cán đang thấm dầu và khá trơn.  Khi dầu đã ngấm vào gỗ, bạn có thể lau sạch cán và dùng cho các công việc tiếp theo."
+
+msgid "You wipe down the tool handle."
+msgstr "Bạn lau sạch cán công cụ."
+
+msgid "The tool handle is still soaking."
+msgstr "Cán công cụ vẫn đang ngâm dầu."
+
+msgid "soaking short tool handle"
+msgid_plural "soaking short tool handles"
+msgstr[0] "cán công cụ ngắn đang ngâm dầu"
+
+msgid "A short tool handle, sanded and treated with oil for integrity and carved into a smooth shape, for use in making various tools with heads.  It's currently soaked with oil and quite slippery.  Once the oil penetrates the wood it can be wiped down and used for further projects."
+msgstr "Một cán công cụ ngắn được chà nhẵn, xử lý bằng dầu để tăng độ bền và tạo hình trơn nhẵn, dùng để lắp đầu các loại công cụ.  Hiện cán đang thấm dầu và khá trơn.  Khi dầu đã ngấm vào gỗ, bạn có thể lau sạch cán và dùng cho các công việc tiếp theo."
+
+msgid "You wipe down the short tool handle."
+msgstr "Bạn lau sạch cán công cụ ngắn."
+
+msgid "The short tool handle is still soaking."
+msgstr "Cán công cụ ngắn vẫn đang ngâm dầu."
