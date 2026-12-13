@@ -34,7 +34,9 @@ class WoundTimerMigrationTests(unittest.TestCase):
         self.assertIn("timer.duration = legacy_transition.second", source)
         self.assertIn("timer.progress = legacy_progress", source)
         self.assertIn("x_in_y( timer_type.chance, 100 )", source)
-        self.assertIn("wound_timer_storage.clear()", source)
+        self.assertNotIn("wound_timer_storage", source)
+        self.assertIn("wt.find_progress_timer( timer.id ) == nullptr", source)
+        self.assertEqual(source.count('jsin.read( "progress_timer", progress_timer )'), 1)
         self.assertIn("it != progress_timer.end() ? &*it : nullptr", source)
 
     def test_updates_do_not_invalidate_iterators_or_speak_empty_messages(self):
@@ -74,8 +76,33 @@ class WoundTimerMigrationTests(unittest.TestCase):
         source = (ROOT / "src/wound.cpp").read_text("utf-8")
         advance = source.split("wound_advance_result wound::advance_timers(", 1)[1].split(
             "bool wound::treatable_by(", 1)[0]
-        self.assertIn("def == type->progress_timer.end()", advance)
+        self.assertIn("wt.find_progress_timer( timer.id )", advance)
+        self.assertIn("def == nullptr", advance)
         self.assertIn("timer.duration <= 0_seconds", advance)
         self.assertIn("is_passive && timer_type.has_flag( json_flag_NO_PASSIVE_PROGRESS )", advance)
         self.assertIn("std::min( -step_dt, timer.progress )", advance)
         self.assertIn("filter.matches_timer( timer_type )", advance)
+
+    def test_timer_definitions_are_scoped_to_the_owning_wound(self):
+        source = (ROOT / "src/wound.cpp").read_text("utf-8")
+        header = (ROOT / "src/wound.h").read_text("utf-8")
+        lookup = source.split("wound_type::find_progress_timer(", 1)[1].split(
+            "void wound_progress_timer::serialize(", 1)[0]
+        self.assertIn("for( const wound_type_progress_timer &wtpt : progress_timer )", lookup)
+        self.assertIn("wtpt.id == timer_id", lookup)
+        self.assertIn("return &wtpt;", lookup)
+        self.assertIn("return nullptr;", lookup)
+        self.assertIn("const wound_type_progress_timer *find_progress_timer(", header)
+        self.assertNotIn("wound_type_progress_timer get_type() const", header)
+        self.assertNotIn("wound_progress_timer::get_type()", source)
+        for start, end in (
+            ("void wound::deserialize(", "float wound::healing_percentage("),
+            ("const wound_progress_timer *wound::get_main_timer(", "float wound::get_hp_damage("),
+            ("wound_advance_result wound::advance_timers(", "bool wound::treatable_by("),
+            ("bool wound::matches_filter(", None),
+        ):
+            body = source.split(start, 1)[1]
+            if end is not None:
+                body = body.split(end, 1)[0]
+            self.assertIn("type.is_valid()", body)
+            self.assertIn("wt.find_progress_timer( timer.id )", body)

@@ -122,3 +122,65 @@ TEST_CASE( "wound_timer_target_limit_prioritizes_damage_and_respects_bodypart", 
     CHECK( arm->get_wounds()[0].get_healing_progress() == Approx( 0.f ) );
     CHECK( arm->get_wounds()[1].get_healing_progress() == Approx( 60.f ) );
 }
+
+TEST_CASE( "wound_timer_lookup_is_scoped_to_its_owning_type", "[wound]" )
+{
+    wound_type first;
+    first.progress_timer.emplace_back();
+    first.progress_timer.back().id = "shared_timer";
+    first.progress_timer.back().chance = 25;
+
+    wound_type second;
+    second.progress_timer.emplace_back();
+    second.progress_timer.back().id = "shared_timer";
+    second.progress_timer.back().chance = 75;
+
+    const wound_type_progress_timer *first_timer = first.find_progress_timer( "shared_timer" );
+    const wound_type_progress_timer *second_timer = second.find_progress_timer( "shared_timer" );
+    REQUIRE( first_timer != nullptr );
+    REQUIRE( second_timer != nullptr );
+    CHECK( first_timer == &first.progress_timer.front() );
+    CHECK( second_timer == &second.progress_timer.front() );
+    CHECK( first_timer->chance == 25 );
+    CHECK( second_timer->chance == 75 );
+    CHECK( first.find_progress_timer( "missing_timer" ) == nullptr );
+}
+
+TEST_CASE( "wound_save_discards_stale_timers_without_resetting_valid_progress", "[wound][save]" )
+{
+    clear_avatar();
+    avatar &you = get_avatar();
+    wound injury;
+    injury.deserialize( json_loader::from_string(
+                            R"({"type":"bruise_small","pain":5,"hp_damage":20,"progress_timer":[)"
+                            R"({"id":"missing_timer","duration":100,"progress":90},)"
+                            R"({"id":"bruise_small_to_none_0","duration":600,"progress":240}]})" ) );
+    REQUIRE( injury.progress_timer.size() == 1 );
+    REQUIRE( injury.get_main_timer() != nullptr );
+    CHECK( injury.get_healing_time() == 600_seconds );
+    CHECK( injury.get_healing_progress() == Approx( 240.f ) );
+    CHECK( injury.get_hp_damage() == Approx( 12.f ) );
+
+    injury.progress_timer.front().id = "missing_timer";
+    wound_timer_filter filter;
+    filter.whitelist_timer_flags = { json_flag_MAIN_TIMER };
+    CHECK( injury.get_main_timer() == nullptr );
+    CHECK_FALSE( injury.matches_filter( filter ) );
+    CHECK( injury.advance_timers( &you, 60.f, filter, false ).seconds_used == Approx( 0.f ) );
+
+    injury.deserialize( json_loader::from_string(
+                            R"({"type":"bruise_small","pain":5,"hp_damage":20,"progress_timer":[)"
+                            R"({"id":"missing_timer","duration":100,"progress":90}]})" ) );
+    REQUIRE( injury.progress_timer.size() == 1 );
+    REQUIRE( injury.get_main_timer() != nullptr );
+    CHECK( injury.get_healing_progress() == Approx( 0.f ) );
+
+    injury.deserialize( json_loader::from_string(
+                            R"({"type":"missing_test_wound_type","pain":5,"hp_damage":20,"progress_timer":[)"
+                            R"({"id":"missing_timer","duration":100,"progress":90}]})" ) );
+    CHECK_FALSE( injury.type.is_valid() );
+    CHECK( injury.progress_timer.empty() );
+    CHECK( injury.get_main_timer() == nullptr );
+    CHECK_FALSE( injury.matches_filter( filter ) );
+    CHECK( injury.advance_timers( &you, 60.f, filter, false ).seconds_used == Approx( 0.f ) );
+}

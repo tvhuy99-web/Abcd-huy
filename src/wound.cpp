@@ -35,8 +35,6 @@ static const json_character_flag json_flag_PAIN_IMMUNE( "PAIN_IMMUNE" );
 static const vitamin_id vitamin_blood( "blood" );
 static const vitamin_id vitamin_redcells( "redcells" );
 
-static std::map<wound_type_progress_timer_id, wound_type_progress_timer> wound_timer_storage;
-
 void wound_type::load( const JsonObject &jo, const std::string_view & )
 {
     name_.make_plural();
@@ -147,7 +145,6 @@ bool string_id<wound_type>::is_valid() const
 void wound_type::reset()
 {
     wound_type_factory.reset();
-    wound_timer_storage.clear();
 }
 
 void wound_type::check_consistency()
@@ -255,7 +252,6 @@ void wound_type::finalize()
             const std::string suffix = wtpt.to_wound ? "to_" + wtpt.to_wound->str() : "to_none";
             wtpt.id = string_format( "%s_%s_%zu", id.str(), suffix, i );
         }
-        wound_timer_storage.insert_or_assign( wtpt.id, wtpt );
     }
 }
 
@@ -728,10 +724,15 @@ bool wound_type::can_be_applied( const Character *who, const bp_wounds &pt_wd,
     return true;
 }
 
-wound_type_progress_timer wound_progress_timer::get_type() const
+const wound_type_progress_timer *wound_type::find_progress_timer( const
+        wound_type_progress_timer_id &timer_id ) const
 {
-    const auto found = wound_timer_storage.find( id );
-    return found != wound_timer_storage.end() ? found->second : wound_type_progress_timer{};
+    for( const wound_type_progress_timer &wtpt : progress_timer ) {
+        if( wtpt.id == timer_id ) {
+            return &wtpt;
+        }
+    }
+    return nullptr;
 }
 
 void wound_progress_timer::serialize( JsonOut &jsout ) const
@@ -771,21 +772,16 @@ void wound::deserialize( const JsonObject &jsin )
         return;
     }
 
-    const auto definition_for = [this]( const wound_progress_timer & timer ) {
-        return std::find_if( type->progress_timer.begin(), type->progress_timer.end(),
-        [&timer]( const wound_type_progress_timer & def ) {
-            return def.id == timer.id;
-        } );
-    };
+    const wound_type &wt = *type;
 
     if( jsin.has_array( "progress_timer" ) ) {
         jsin.read( "progress_timer", progress_timer );
         progress_timer.erase( std::remove_if( progress_timer.begin(), progress_timer.end(),
-        [&]( const wound_progress_timer & timer ) {
-            return definition_for( timer ) == type->progress_timer.end();
+        [&wt]( const wound_progress_timer & timer ) {
+            return wt.find_progress_timer( timer.id ) == nullptr;
         } ), progress_timer.end() );
-        if( progress_timer.empty() && !type->progress_timer.empty() ) {
-            progress_timer = type->assign_progress_timers();
+        if( progress_timer.empty() && !wt.progress_timer.empty() ) {
+            progress_timer = wt.assign_progress_timers();
         }
     } else {
         // Preserve the sampled duration and elapsed progress from old saves.
@@ -796,10 +792,10 @@ void wound::deserialize( const JsonObject &jsin )
         jsin.read( "healing_progress", legacy_progress );
         const bool has_transition = jsin.has_array( "wound_progress_timer" ) &&
                                     jsin.read( "wound_progress_timer", legacy_transition );
-        progress_timer = type->assign_progress_timers();
+        progress_timer = wt.assign_progress_timers();
         for( wound_progress_timer &timer : progress_timer ) {
-            const auto def = definition_for( timer );
-            if( def == type->progress_timer.end() ) {
+            const wound_type_progress_timer *def = wt.find_progress_timer( timer.id );
+            if( def == nullptr ) {
                 continue;
             }
             if( has_transition && def->to_wound && *def->to_wound == legacy_transition.first ) {
@@ -812,8 +808,8 @@ void wound::deserialize( const JsonObject &jsin )
         }
     }
     for( wound_progress_timer &timer : progress_timer ) {
-        const auto def = definition_for( timer );
-        if( timer.duration <= 0_seconds && def != type->progress_timer.end() ) {
+        const wound_type_progress_timer *def = wt.find_progress_timer( timer.id );
+        if( timer.duration <= 0_seconds && def != nullptr ) {
             timer.duration = def->evaluate_time();
         }
         if( timer.duration == calendar::INDEFINITELY_LONG_DURATION || timer.duration <= 0_seconds ||
@@ -873,15 +869,14 @@ float wound::get_healing_progress() const
 
 const wound_progress_timer *wound::get_main_timer() const
 {
-    if( !type.is_valid() ) {
+    if( !type.is_valid() || progress_timer.empty() ) {
         return nullptr;
     }
+    const wound_type &wt = *type;
     const auto it = std::find_if( progress_timer.begin(), progress_timer.end(),
-    [this]( const wound_progress_timer & timer ) {
-        return std::any_of( type->progress_timer.begin(), type->progress_timer.end(),
-        [&timer]( const wound_type_progress_timer & def ) {
-            return def.id == timer.id && def.has_flag( json_flag_MAIN_TIMER );
-        } );
+    [&wt]( const wound_progress_timer & timer ) {
+        const wound_type_progress_timer *def = wt.find_progress_timer( timer.id );
+        return def != nullptr && def->has_flag( json_flag_MAIN_TIMER );
     } );
     return it != progress_timer.end() ? &*it : nullptr;
 }
@@ -920,12 +915,10 @@ wound_advance_result wound::advance_timers( const Character *who, float dt_secon
         return result;
     }
 
+    const wound_type &wt = *type;
     for( wound_progress_timer &timer : progress_timer ) {
-        const auto def = std::find_if( type->progress_timer.begin(), type->progress_timer.end(),
-        [&timer]( const wound_type_progress_timer & candidate ) {
-            return candidate.id == timer.id;
-        } );
-        if( def == type->progress_timer.end() || timer.duration <= 0_seconds ||
+        const wound_type_progress_timer *def = wt.find_progress_timer( timer.id );
+        if( def == nullptr || timer.duration <= 0_seconds ||
             timer.duration == calendar::INDEFINITELY_LONG_DURATION ) {
             continue;
         }
@@ -1058,18 +1051,16 @@ bool wound_timer_filter::matches_bodypart( const bodypart_id &bp ) const
 
 bool wound::matches_filter( const wound_timer_filter &filter ) const
 {
-    if( !type.is_valid() || !filter.matches_wound( *type ) ) {
+    if( !type.is_valid() || progress_timer.empty() || !filter.matches_wound( *type ) ) {
         return false;
     }
+    const wound_type &wt = *type;
     for( const wound_progress_timer &timer : progress_timer ) {
         if( timer.duration <= 0_seconds || timer.duration == calendar::INDEFINITELY_LONG_DURATION ) {
             continue;
         }
-        const auto def = std::find_if( type->progress_timer.begin(), type->progress_timer.end(),
-        [&timer]( const wound_type_progress_timer & candidate ) {
-            return candidate.id == timer.id;
-        } );
-        if( def != type->progress_timer.end() && filter.matches_timer( *def ) ) {
+        const wound_type_progress_timer *def = wt.find_progress_timer( timer.id );
+        if( def != nullptr && filter.matches_timer( *def ) ) {
             return true;
         }
     }
