@@ -8905,3 +8905,51 @@ msgstr "Garô khiến bạn đau."
 
 msgid "<npcname> is hurting from the tourniquet."
 msgstr "<npcname> đang bị đau vì garô."
+
+msgid "polyhedral chestplate"
+msgid_plural "polyhedral chestplates"
+msgstr[0] "giáp ngực đa diện"
+
+msgid "Burnished bronze shaped into a harsh-angled plate over twinkling mail, held together by bone-like chains with tight-fitting clasps.  It lacks the gaps and rivets of hand-made armor, flowing from plate to mail quite suddenly."
+msgstr "Đồng đánh bóng được tạo hình thành tấm giáp góc cạnh phủ lên lớp giáp xích lấp lánh, liên kết bằng những dây xích giống xương với khóa ôm sát.  Không có khe hở và đinh tán như áo giáp làm thủ công; tấm giáp chuyển tiếp đột ngột thành giáp xích."
+
+msgid "polyhedral arm guard"
+msgid_plural "polyhedral arm guards"
+msgstr[0] "giáp bảo vệ tay đa diện"
+
+msgid "Burnished bronze shaped into a harsh-angled armguard over twinkling mail, held together by bone-like chains with tight-fitting clasps.  It lacks the gaps and rivets of hand-made armor, flowing from plate to mail quite suddenly."
+msgstr "Đồng đánh bóng được tạo hình thành giáp tay góc cạnh phủ lên lớp giáp xích lấp lánh, liên kết bằng những dây xích giống xương với khóa ôm sát.  Không có khe hở và đinh tán như áo giáp làm thủ công; tấm giáp chuyển tiếp đột ngột thành giáp xích."
+
+msgid "polyhedral leg guard"
+msgid_plural "polyhedral leg guards"
+msgstr[0] "giáp bảo vệ chân đa diện"
+
+msgid "Burnished bronze shaped into a harsh-angled leg guard over twinkling mail, held together by bone-like chains with tight-fitting clasps.  It lacks the gaps and rivets of hand-made armor, flowing from plate to mail quite suddenly."
+msgstr "Đồng đánh bóng được tạo hình thành giáp chân góc cạnh phủ lên lớp giáp xích lấp lánh, liên kết bằng những dây xích giống xương với khóa ôm sát.  Không có khe hở và đinh tán như áo giáp làm thủ công; tấm giáp chuyển tiếp đột ngột thành giáp xích."
+
+msgid "polyhedral helmet"
+msgid_plural "polyhedral helmets"
+msgstr[0] "mũ giáp đa diện"
+
+msgid "Burnished bronze shaped into a harsh-angled helmet.  The thin eye slit is angled such that neither eye gets a very good view.  It looks study, but cumbersome."
+msgstr "Đồng đánh bóng được tạo hình thành chiếc mũ giáp góc cạnh.  Khe nhìn hẹp được đặt lệch góc khiến cả hai mắt đều khó quan sát.  Trông có vẻ chắc chắn nhưng cồng kềnh."
+
+msgid "armor-clad fleshborg"
+msgid_plural "armor-clad fleshborgs"
+msgstr[0] "sinh vật cơ giới hữu cơ mặc giáp"
+
+msgid "This strange creature is dressed like an ancient warrior, garbed in fine, burnished bronze.  Although it appears to be some sort of humanoid robot, its unarmored head and extremities reveal that it's no ordinary cyborg: its body is made of smooth, segmented, paper-thin metallic plates, with fleshy protrusions and bits of bone jutting from components growing off its base frame.  It moves wildly, but not like a zombie; more like some theme-park animatronic gone haywire."
+msgstr "Sinh vật kỳ lạ này ăn mặc như một chiến binh cổ đại, khoác bộ giáp đồng tinh xảo được đánh bóng.  Tuy trông giống một rô-bốt hình người, phần đầu và các đầu chi không được bọc giáp cho thấy đây không phải sinh vật cơ giới thông thường: cơ thể gồm các tấm kim loại nhẵn, phân đốt, mỏng như giấy, với phần thịt và mẩu xương nhô ra từ các bộ phận mọc trên khung nền.  Nó chuyển động hỗn loạn, không giống xác sống mà như một mô hình rô-bốt ở công viên giải trí bị trục trặc."
+
+msgid "bronze-plated figure"
+msgid_plural "bronze-plated figures"
+msgstr[0] "sinh vật bọc giáp đồng"
+
+msgid "This creature is covered head to toe in armor of an alien design - fine, burnished bronze shaped into a harsh-angled plate over twinkling mail.  Its facial features are masked by an asymmetrical helmet with an angled eye slit.  Only its hands and feet are unarmored - naught but protruding bones fastened together with metal straps, fleshy tendrils, and tangled wires.  It moves wildly, but not like a zombie; more like some theme-park animatronic gone haywire."
+msgstr "Sinh vật này được bọc kín từ đầu đến chân trong bộ giáp có thiết kế xa lạ: đồng tinh xảo đánh bóng tạo thành những tấm giáp góc cạnh phủ lên lớp giáp xích lấp lánh.  Khuôn mặt bị che bởi chiếc mũ giáp bất đối xứng có khe nhìn đặt lệch.  Chỉ bàn tay và bàn chân không có giáp, là những đoạn xương nhô ra được liên kết bằng đai kim loại, tua thịt và dây điện rối.  Nó chuyển động hỗn loạn, không giống xác sống mà như mô hình rô-bốt ở công viên giải trí bị trục trặc."
+
+msgid "Thessalonian Bronze Chain"
+msgstr "giáp xích đồng Thessalonian"
+
+msgid "Compared to the cyborgs you've perhaps seen elsewhere, this one looks almost inverted.  Its body is made of smooth, segmented, paper-thin metallic plates; fleshy protrusions and bits of bone jut from components growing off this base frame.  It doesn't seem to have any legs - in fact, it doesn't even have fingers.  It drags itself along the ground using clunky, metal fists."
+msgstr "So với những sinh vật cơ giới mà bạn có thể từng gặp ở nơi khác, sinh vật này trông gần như bị đảo ngược từ trong ra ngoài.  Cơ thể gồm những tấm kim loại nhẵn, phân đốt, mỏng như giấy; các phần thịt nhô ra và mẩu xương chìa khỏi những bộ phận mọc trên khung nền này.  Nó chuyển động hỗn loạn, không giống xác sống mà như một cỗ máy bị trục trặc."
