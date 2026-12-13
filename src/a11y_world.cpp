@@ -37,6 +37,7 @@
 #include "avatar.h"
 #include "bodypart.h"
 #include "calendar.h"
+#include "cata_utility.h"
 #include "character.h"
 #include "coordinates.h"
 #include "creature.h"
@@ -1657,7 +1658,7 @@ unrestricted_tile scan_unrestricted_tile( const tripoint_bub_ms &position )
     tile.impassable = here.impassable( position );
     for( const auto &entry : here.field_at( position ) ) {
         const std::string label = remove_color_tags( entry.second.name() );
-        if( label.find_first_not_of( " \t\r\n" ) == std::string::npos ) {
+        if( string_empty_or_whitespace( label ) ) {
             continue;
         }
         tile.fields.push_back( label );

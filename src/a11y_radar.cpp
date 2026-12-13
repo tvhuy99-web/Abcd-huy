@@ -14,6 +14,7 @@
 #include "a11y_android.h"
 #include "a11y_location.h"
 #include "avatar.h"
+#include "cata_utility.h"
 #include "coordinates.h"
 #include "creature.h"
 #include "creature_tracker.h"
@@ -471,7 +472,7 @@ void update_automatic_radar( const tripoint_bub_ms &origin )
                 for( const auto &field : here.field_at( p ) ) {
                     const std::string label = field.second.name();
                     // Invisible fields can use a whitespace-only placeholder name.
-                    if( label.find_first_not_of( " \t\r\n" ) == std::string::npos ) {
+                    if( string_empty_or_whitespace( label ) ) {
                         continue;
                     }
                     add( contacts, radar_hazards, "field:" + position_id + ":" + label,

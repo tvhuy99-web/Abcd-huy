@@ -54,7 +54,7 @@ class CrownedOnesTest(unittest.TestCase):
         ):
             with self.subTest(path=path):
                 source = (ROOT / "src" / path).read_text(encoding="utf-8")
-                guard = f'if( {label}.find_first_not_of( " \\t\\r\\n" ) == std::string::npos )'
+                guard = f"if( string_empty_or_whitespace( {label} ) )"
                 start = source.index(guard)
                 end = source.index(output, start)
                 self.assertIn("continue;", source[start:end])

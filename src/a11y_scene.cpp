@@ -16,6 +16,7 @@
 #include "a11y_android.h"
 #include "a11y_location.h"
 #include "avatar.h"
+#include "cata_utility.h"
 #include "coordinates.h"
 #include "creature.h"
 #include "creature_tracker.h"
@@ -320,7 +321,7 @@ void collect_tile( scan_results &result, map &here, const tripoint_bub_ms &p,
     }
     for( const auto &field_at : here.field_at( p ) ) {
         const std::string label = remove_color_tags( field_at.second.name() );
-        if( label.find_first_not_of( " \t\r\n" ) == std::string::npos ) {
+        if( string_empty_or_whitespace( label ) ) {
             continue;
         }
         result.dangers.push_back( { label, world } );

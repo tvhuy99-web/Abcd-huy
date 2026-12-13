@@ -13,6 +13,7 @@
 #include <unordered_set>
 #include <utility>
 #include "avatar.h"
+#include "cata_utility.h"
 #include "creature.h"
 #include "creature_tracker.h"
 #include "coordinates.h"
@@ -206,7 +207,7 @@ tile_observation observe_tile( const tripoint_bub_ms &position )
         // the strength is explicit rather than implied by the name alone.
         const field_entry &field = entry.second;
         std::string field_name = field.name();
-        if( field_name.find_first_not_of( " \t\r\n" ) == std::string::npos ) {
+        if( string_empty_or_whitespace( field_name ) ) {
             continue;
         }
         if( field.get_field_intensity() > 1 ) {
