@@ -8531,3 +8531,9 @@ msgstr "Bạn bị đâm thủng, để lại một lỗ trên da.  Dù đã c�
 
 msgid "You have been punctured, and it's left a hole in your skin.  The wound is clean and bleeding has stopped, and all that's left is to bandage it and wait for it to heal."
 msgstr "Bạn bị đâm thủng, để lại một lỗ trên da.  Vết thương đã sạch và ngừng chảy máu; chỉ cần băng lại và chờ lành."
+
+msgid "Rolling drag increases with vehicle weight and wheel count.  Larger wheels have more surface area, which increases their off-roading rating, but also increases rolling drag.  The more contact area that is in contact with the ground, the more rolling drag.  Rolling drag influences vehicle speed, but less than air drag does, especially at high speeds."
+msgstr "Lực cản lăn tăng theo trọng lượng xe và số lượng bánh xe.  Bánh xe lớn có diện tích bề mặt lớn hơn, giúp tăng khả năng đi địa hình nhưng cũng làm tăng lực cản lăn.  Diện tích tiếp xúc với mặt đất càng lớn thì lực cản lăn càng cao.  Lực cản lăn ảnh hưởng đến tốc độ xe, nhưng ít hơn lực cản không khí, đặc biệt ở tốc độ cao."
+
+msgid "\"Offroad\" is a rough estimate of how efficient your vehicle moves when not on pavement.  Your vehicle's safe speed, top speed, and acceleration are multiplied by roughly the offroad percentage value when your vehicle is not on the pavement.  The offroad percentage decreases as vehicle mass increases, and increases with the size and number of wheels.."
+msgstr "\"Đi địa hình\" là ước tính sơ bộ hiệu quả di chuyển của xe khi không chạy trên đường lát.  Tốc độ an toàn, tốc độ tối đa và gia tốc của xe được nhân với tỷ lệ phần trăm đi địa hình xấp xỉ khi xe không chạy trên đường lát.  Tỷ lệ này giảm khi khối lượng xe tăng, và tăng theo kích thước và số lượng bánh xe."
