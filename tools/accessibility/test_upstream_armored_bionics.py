@@ -141,3 +141,43 @@ class ArmoredBionicsTest(unittest.TestCase):
                 self.assertTrue(any({"MAIN_TIMER", "NATURAL_HEALING"} <= set(t.get("flags", []))
                                     and not t.get("to_wound") for t in timers))
                 self.assertEqual(wound["wound_progression"][0]["id"], "bionic_wound_" + component)
+
+    def test_environmental_and_physical_bionic_damage_paths(self):
+        wounds = {row["id"]: row for row in read_json("wounds/bionic_wounds.json")}
+        prefix = "bionic_wound_"
+        parts = ("circuit", "actuator", "sensor", "wire", "hydraulics")
+        plate = wounds[prefix + "damaged_plate_bad"]
+        self.assertEqual(plate["damage_required"], [20, 25])
+        self.assertEqual({p["id"]: p["chance"] for p in plate["wound_progression"]},
+                         {prefix + "broken_" + part: 20 for part in parts})
+        physical = {"cut", "stab", "bash", "bullet", "acid", "pure"}
+        for part in parts:
+            with self.subTest(part=part):
+                environmental = {"electric", "heat", "pure"}
+                if part == "hydraulics":
+                    environmental.add("cold")
+                for suffix, limits in (("", [10, 25]), ("_bad", [25, 9999])):
+                    wound = wounds[prefix + part + suffix]
+                    self.assertEqual(set(wound["damage_types"]), environmental)
+                    self.assertEqual(wound["damage_required"], limits)
+                broken = wounds[prefix + "broken_" + part]
+                self.assertEqual(set(broken["damage_types"]), physical)
+                self.assertEqual(broken["damage_required"], [25, 30])
+                self.assertEqual(broken["severity"], "MAJOR")
+                self.assertEqual(broken["wound_progression"],
+                                 [{"id": prefix + "broken_base_frame", "chance": 100}])
+        self.assertNotIn("acid", wounds[prefix + "broken_base_frame"]["damage_types"])
+        self.assertNotIn("acid", wounds["partial_bionic_wound_broken_cyberframe"]["damage_types"])
+
+    def test_damage_progression_selects_one_valid_replacement(self):
+        source = (ROOT / "src/bodypart.cpp").read_text(encoding="utf-8")
+        body = source.split("void bodypart::add_or_worsen_wound( const wound &wd", 1)[1].split(
+            "void bodypart::add_wound(", 1)[0]
+        self.assertIn("weighted_int_list<wound_type_id> choices;", body)
+        self.assertIn("wdp.id->allowed_on_bodypart( id )", body)
+        self.assertEqual(body.count("choices.pick()"), 1)
+        self.assertEqual(body.count("remove_wound( *old_wound );"), 1)
+        self.assertLess(body.index("choices.pick()"), body.index("get_wound( wd.type )"))
+        self.assertLess(body.index("old_wound == nullptr"), body.index("new_wound += *old_wound"))
+        self.assertIn("if( !matching_damage )", body)
+        self.assertNotIn("x_in_y( wdp.chance", body)

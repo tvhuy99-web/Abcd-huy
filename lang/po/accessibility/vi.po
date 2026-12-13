@@ -8956,3 +8956,36 @@ msgstr "So với những sinh vật cơ giới mà bạn có thể từng gặp 
 
 msgid "a foghorn of increasing pitch."
 msgstr "tiếng còi sương mù cao dần."
+
+msgid "destroyed plating & circuit"
+msgstr "tấm giáp và mạch tích hợp bị phá hủy"
+
+msgid "One of your outer plates, plus the entire integrated circuit it was protecting, is destroyed.  Your system can compensate somewhat, but it slows your reaction time.  It all needs to be replaced - it is beyond simple repair."
+msgstr "Một tấm giáp ngoài và toàn bộ mạch tích hợp được nó bảo vệ đã bị phá hủy.  Hệ thống của bạn có thể bù đắp phần nào, nhưng thời gian phản ứng sẽ chậm hơn.  Cần thay thế toàn bộ vì không thể sửa chữa đơn giản được."
+
+msgid "destroyed plating & actuator"
+msgstr "tấm giáp và bộ chấp hành bị phá hủy"
+
+msgid "One of your outer plates, plus an actuator it was protecting, has been completely broken, negatively affecting control of your limb.  It all needs to be replaced - it is beyond simple repair."
+msgstr "Một tấm giáp ngoài và bộ chấp hành được nó bảo vệ đã hỏng hoàn toàn, làm giảm khả năng điều khiển chi.  Cần thay thế toàn bộ vì không thể sửa chữa đơn giản được."
+
+msgid "destroyed plating & sensor"
+msgstr "tấm giáp và cảm biến bị phá hủy"
+
+msgid "One of your outer plates, and a sensor it was protecting, is destroyed, reducing your proprioceptive abilities.  It all needs replacing - it is beyond simple repair."
+msgstr "Một tấm giáp ngoài và cảm biến được nó bảo vệ đã bị phá hủy, làm giảm khả năng cảm nhận vị trí và chuyển động của cơ thể.  Cần thay thế toàn bộ vì không thể sửa chữa đơn giản được."
+
+msgid "destroyed plating & wires"
+msgstr "tấm giáp và dây điện bị phá hủy"
+
+msgid "One of your outer plates, plus the wiring it housed, is completely destroyed.  It all needs replacing - it is beyond simple repair."
+msgstr "Một tấm giáp ngoài và hệ thống dây điện bên trong đã bị phá hủy hoàn toàn.  Cần thay thế toàn bộ vì không thể sửa chữa đơn giản được."
+
+msgid "destroyed plating & hydraulics"
+msgstr "tấm giáp và hệ thống thủy lực bị phá hủy"
+
+msgid "One of your outer plates, and the hydraulics it protected, has been completely obliterated, severely reducing your ability to move and manipulate objects.  You'll need to replace the entire system and the plating - it is beyond simple repair."
+msgstr "Một tấm giáp ngoài và hệ thống thủy lực được nó bảo vệ đã bị phá hủy hoàn toàn, làm suy giảm nghiêm trọng khả năng di chuyển và thao tác với đồ vật.  Bạn cần thay thế toàn bộ hệ thống cùng tấm giáp vì không thể sửa chữa đơn giản được."
+
+msgid "This part's base frame has been broken, almost completely disabling it.  The repairs required are significant, and you don't think you could do it yourself."
+msgstr "Khung chịu lực của bộ phận này đã gãy, khiến nó gần như không hoạt động được.  Việc sửa chữa rất phức tạp và bạn không nghĩ mình có thể tự làm."

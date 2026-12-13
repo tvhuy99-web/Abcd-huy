@@ -5,19 +5,32 @@
 #include "bodypart.h"
 #include "calendar.h"
 #include "cata_catch.h"
+#include "damage.h"
 #include "item.h"
 #include "json_loader.h"
 #include "player_helpers.h"
 #include "type_id.h"
 #include "wound.h"
 
+static const bodypart_str_id bodypart_eyes_bionic_basic( "eyes_bionic_basic" );
+static const bodypart_str_id bodypart_head_bionic_basic( "head_bionic_basic" );
+
+static const damage_type_id damage_type_acid( "acid" );
+static const damage_type_id damage_type_bash( "bash" );
+
 static const flag_id json_flag_MAIN_TIMER( "MAIN_TIMER" );
 static const flag_id json_flag_NO_PASSIVE_PROGRESS( "NO_PASSIVE_PROGRESS" );
 
 static const itype_id itype_tourniquet( "tourniquet" );
 
+static const wound_type_id wound_bionic_wound_broken_base_frame( "bionic_wound_broken_base_frame" );
+static const wound_type_id wound_bionic_wound_broken_circuit( "bionic_wound_broken_circuit" );
+static const wound_type_id wound_bionic_wound_broken_hydraulics( "bionic_wound_broken_hydraulics" );
+static const wound_type_id wound_bionic_wound_damaged_plate_bad( "bionic_wound_damaged_plate_bad" );
 static const wound_type_id wound_cut_medium( "cut_medium" );
 static const wound_type_id wound_emergency_cut_medium( "emergency_cut_medium" );
+static const wound_type_id wound_partial_bionic_wound_broken_cyberframe( "partial_bionic_wound_broken_cyberframe" );
+static const wound_type_id wound_partial_bionic_wound_damaged_plate_bad( "partial_bionic_wound_damaged_plate_bad" );
 
 TEST_CASE( "legacy_wound_timers_preserve_elapsed_progress", "[wound][save]" )
 {
@@ -205,4 +218,47 @@ TEST_CASE( "tourniquet_pseudo_cover_only_applies_to_selected_limb", "[wound][ite
     CHECK_FALSE( tq.get_pseudo_cover_location().has_value() );
     tq.erase_var( "location" );
     CHECK_FALSE( tq.get_pseudo_cover_location().has_value() );
+}
+
+TEST_CASE( "branching_bionic_wounds_replace_at_most_one_injury", "[wound][bionic]" )
+{
+    dealt_damage_instance hit;
+    hit.set_damage( damage_type_bash, 25 );
+    bool progressed = false;
+    for( int i = 0; i < 128; ++i ) {
+        bodypart limb( bodypart_eyes_bionic_basic );
+        const wound plate( wound_bionic_wound_damaged_plate_bad, nullptr, bodypart_eyes_bionic_basic, 20.f );
+        limb.add_wound( plate );
+        limb.add_or_worsen_wound( plate, nullptr, hit );
+        const std::vector<wound> result = limb.get_wounds();
+        REQUIRE_FALSE( result.empty() );
+        CHECK( result.size() <= 2 );
+        CHECK_FALSE( limb.has_wound( wound_bionic_wound_broken_hydraulics ) );
+        if( !limb.has_wound( plate.type ) ) {
+            progressed = true;
+            REQUIRE( result.size() == 1 );
+            CHECK( result.front().get_hp_damage() == Approx( 45.f ) );
+            CHECK( result.front().type->severity == wound_severity::MAJOR );
+        }
+    }
+    CHECK( progressed );
+}
+
+TEST_CASE( "acid_cannot_progress_bionic_plating_to_critical_frame_damage", "[wound][bionic]" )
+{
+    dealt_damage_instance hit;
+    hit.set_damage( damage_type_acid, 25 );
+    for( int i = 0; i < 64; ++i ) {
+        bodypart full( bodypart_eyes_bionic_basic );
+        const wound circuit( wound_bionic_wound_broken_circuit, nullptr, bodypart_eyes_bionic_basic, 25.f );
+        full.add_wound( circuit );
+        full.add_or_worsen_wound( circuit, nullptr, hit );
+        CHECK_FALSE( full.has_wound( wound_bionic_wound_broken_base_frame ) );
+
+        bodypart partial( bodypart_head_bionic_basic );
+        const wound plate( wound_partial_bionic_wound_damaged_plate_bad, nullptr, bodypart_head_bionic_basic, 20.f );
+        partial.add_wound( plate );
+        partial.add_or_worsen_wound( plate, nullptr, hit );
+        CHECK_FALSE( partial.has_wound( wound_partial_bionic_wound_broken_cyberframe ) );
+    }
 }

@@ -40,6 +40,8 @@ const bodypart_str_id body_part_leg_r( "leg_r" );
 const bodypart_str_id body_part_mouth( "mouth" );
 const bodypart_str_id body_part_torso( "torso" );
 
+static const damage_type_id damage_type_acid( "acid" );
+
 side opposite_side( side s )
 {
     switch( s ) {
@@ -1142,20 +1144,58 @@ void bodypart::add_or_worsen_wound( const wound &wd, const Character *who,
     // todo: move one_in( 2 ) to something more reasonable
     // maybe checking hit_size of a limb against some new wound size property?
     if( has_wound( wd.type ) && !wound_progression.empty() && one_in( 2 ) ) {
+        // A hit can replace one existing wound only.  Rolling every branch
+        // independently can remove the source wound and then dereference it
+        // again.  Keep percentage chances below 100 and normalize larger sums.
+        weighted_int_list<wound_type_id> choices;
         for( const wound_progress &wdp : wound_progression ) {
-            if( x_in_y( wdp.chance, 100 ) ) {
-
-                const wound *old_wound = get_wound( wd.type );
-                wound new_wound = wound( wdp.id, who, id, ddi );
-                new_wound += *old_wound;
-
-                add_msg_debug( debugmode::DF_WOUNDS, "at bodypart %s, wound %s progresses to wound %s.",
-                               id.str(), wd.type.str(), new_wound.type.str() );
-
-                remove_wound( *old_wound );
-                add_wound( new_wound );
+            if( !wdp.id.is_valid() || !wdp.id->allowed_on_bodypart( id ) ||
+                !is_within_wound_limit_for_bp( wdp.id ) ) {
+                continue;
             }
+            // Physical bionic damage accepts acid, but the critical frame
+            // injuries explicitly exclude it.  Do not bypass that restriction
+            // through progression; a mixed hit may still contain valid damage.
+            if( wdp.id->severity == wound_severity::CRITICAL &&
+                !wdp.id->damage_types.empty() &&
+                std::find( wd.type->damage_types.begin(), wd.type->damage_types.end(),
+                           damage_type_acid ) != wd.type->damage_types.end() ) {
+                bool matching_damage = false;
+                for( const std::pair<const damage_type_id, int> &hit : ddi.dealt_dams ) {
+                    if( hit.second > 0 && hit.first.is_valid() &&
+                        ( std::find( wdp.id->damage_types.begin(), wdp.id->damage_types.end(),
+                                     hit.first ) != wdp.id->damage_types.end() ||
+                          std::find( wdp.id->damage_types.begin(), wdp.id->damage_types.end(),
+                                     hit.first->derived_from.first ) != wdp.id->damage_types.end() ) ) {
+                        matching_damage = true;
+                        break;
+                    }
+                }
+                if( !matching_damage ) {
+                    continue;
+                }
+            }
+            choices.add( wdp.id, std::clamp( wdp.chance, 0, 100 ) );
         }
+        if( choices.get_weight() < 100 ) {
+            choices.add( wound_type_id::NULL_ID(), 100 - choices.get_weight() );
+        }
+        const wound_type_id *selected = choices.pick();
+        if( selected == nullptr || *selected == wound_type_id::NULL_ID() ) {
+            return;
+        }
+        const wound *old_wound = get_wound( wd.type );
+        if( old_wound == nullptr ) {
+            return;
+        }
+        wound new_wound( *selected, who, id, ddi );
+        new_wound += *old_wound;
+
+        add_msg_debug( debugmode::DF_WOUNDS, "at bodypart %s, wound %s progresses to wound %s.",
+                       id.str(), wd.type.str(), new_wound.type.str() );
+
+        remove_wound( *old_wound );
+        add_wound( new_wound );
 
     } else {
         add_msg_debug( debugmode::DF_WOUNDS, "at bodypart %s, adding wound %s.", id.str(), wd.type.str() );

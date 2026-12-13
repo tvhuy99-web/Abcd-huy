@@ -30,7 +30,7 @@ Align bleed values to the ones in body_parts.json unless being instructed otherw
     "healing_time": [ "2 hours", "25 days" ], // how long this wound need time to be fully healed. Rolled randomly when applied, supposed to be adjusted by wound_fix.
                                               // Affected by health/lifestyle, with -200 slowing down to 0.5x, and +200 speeding up to 1.5x, and `REGEN_WOUND` enchantment
                                               // Default infinite duration
-    "wound_progression": [ { "id": "deep_scratch", "chance": 10 } ], // taking damage on bodypart with this limb may worsen it. chance is range from 0% to 100%
+    "wound_progression": [ { "id": "deep_scratch", "chance": 10 } ], // taking damage on a bodypart with this wound may worsen it; choose at most one eligible target (chance 0-100, normalized if sum exceeds 100)
     "limb_scores": [ 
       { 
         "score": "lift", // if wounded part has this limb score, it will be decreased by this amount
