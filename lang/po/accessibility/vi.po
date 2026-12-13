@@ -8603,3 +8603,9 @@ msgstr "Đàn Kẻ Đội Vương Miện"
 
 msgid "A pack of crowned ones is here."
 msgstr "Có một đàn Kẻ Đội Vương Miện ở đây."
+
+msgid "Something is very wrong!"
+msgstr "Có điều gì đó rất bất thường!"
+
+msgid "There is a long moment of darkness and terrible cold that seems like it will freeze your heart, and then you are somewhere else.  Somewhere that is still dark, and terribly cold."
+msgstr "Bóng tối và cái lạnh khủng khiếp bao trùm bạn trong một khoảnh khắc dài, tưởng như có thể đóng băng trái tim bạn, rồi bạn thấy mình ở một nơi khác.  Một nơi vẫn tối tăm và lạnh lẽo đến kinh hoàng."
