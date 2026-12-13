@@ -8539,7 +8539,8 @@ msgid "\"Offroad\" is a rough estimate of how efficient your vehicle moves when 
 msgstr "\"Đi địa hình\" là ước tính sơ bộ hiệu quả di chuyển của xe khi không chạy trên đường lát.  Tốc độ an toàn, tốc độ tối đa và gia tốc của xe được nhân với tỷ lệ phần trăm đi địa hình xấp xỉ khi xe không chạy trên đường lát.  Tỷ lệ này giảm khi khối lượng xe tăng, và tăng theo kích thước và số lượng bánh xe."
 
 msgid "mobile hazardous environment weather station"
-msgstr "trạm khí tượng di động cho môi trường nguy hiểm"
+msgid_plural "mobile hazardous environment weather stations"
+msgstr[0] "trạm khí tượng di động cho môi trường nguy hiểm"
 
 msgid "You turn the crank and the combustion chamber flashes, leaving behind naught but an acrid smell."
 msgstr "Bạn quay tay quay, buồng đốt lóe sáng và chỉ để lại một mùi khét."

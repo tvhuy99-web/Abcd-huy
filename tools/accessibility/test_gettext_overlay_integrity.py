@@ -5,6 +5,7 @@ overlay is merged with the full compressed Vietnamese catalog by msgcat.
 """
 
 import ast
+import gzip
 import re
 import unittest
 from pathlib import Path
@@ -12,6 +13,48 @@ from pathlib import Path
 
 CATALOG = (Path(__file__).resolve().parents[2]
            / "lang/po/accessibility/vi.po")
+
+
+def gettext_shapes(lines):
+    """Yield active gettext identities and whether each has a plural form."""
+    context = msgid = field = None
+    plural = False
+    for line in lines:
+        line = line.rstrip("\r\n")
+        if line.startswith("#"):
+            continue
+        if not line.strip():
+            if msgid:
+                yield (context, msgid), plural
+            context = msgid = field = None
+            plural = False
+        elif line.startswith("msgctxt "):
+            if msgid:
+                yield (context, msgid), plural
+            context = ast.literal_eval(line[8:])
+            msgid = None
+            plural = False
+            field = "context"
+        elif line.startswith("msgid "):
+            if msgid is not None:
+                if msgid:
+                    yield (context, msgid), plural
+                context = None
+            msgid = ast.literal_eval(line[6:])
+            plural = False
+            field = "message"
+        elif line.startswith("msgid_plural "):
+            plural = True
+            field = None
+        elif line.startswith("msgstr"):
+            field = None
+        elif line.startswith('"'):
+            if field == "message":
+                msgid += ast.literal_eval(line)
+            elif field == "context":
+                context += ast.literal_eval(line)
+    if msgid:
+        yield (context, msgid), plural
 
 
 class GettextOverlayIntegrity(unittest.TestCase):
@@ -90,6 +133,30 @@ class GettextOverlayIntegrity(unittest.TestCase):
                 field = None
         record()
         self.assertGreater(len(seen), 500)
+
+    def test_overlay_plural_shapes_match_compressed_base_catalog(self):
+        # msgcat --use-first still rejects a singular/plural collision.
+        # Check the real base catalog, including multiline and contextual keys.
+        overlay = dict(gettext_shapes(self.text.splitlines()))
+        matched = set()
+        conflicts = []
+        with gzip.open(CATALOG.parent.parent / "vi.po.gz", "rt", encoding="utf-8") as base:
+            for key, plural in gettext_shapes(base):
+                if key in overlay:
+                    matched.add(key)
+                    if overlay[key] != plural:
+                        conflicts.append(key)
+        self.assertTrue(matched, "No base/overlay gettext identities were matched")
+        self.assertFalse(conflicts, f"Singular/plural gettext collisions: {conflicts[:20]}")
+
+    def test_gettext_shape_parser_handles_context_and_obsolete_entries(self):
+        sample = (
+            'msgctxt "test"\nmsgid ""\n"station"\nmsgid_plural "stations"\nmsgstr[0] "station"\n\n'
+            '#~ msgid "old"\n#~ msgstr "old"\n\n'
+            'msgid "station"\nmsgstr "station"\n'
+        )
+        self.assertEqual(dict(gettext_shapes(sample.splitlines())),
+                         {("test", "station"): True, (None, "station"): False})
 
     def test_upstream_plural_none_is_not_overridden_as_singular(self):
         # Upstream vi.po.gz already includes 'none' as a plural entry.
