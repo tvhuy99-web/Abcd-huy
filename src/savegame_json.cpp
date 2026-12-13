@@ -674,6 +674,71 @@ void activity_tracker::deserialize( const JsonObject &jo )
 /**
  * Gather variables for saving. These variables are common to both the avatar and NPCs.
  */
+void Character::migrate_legacy_armored_bionics()
+{
+    // Before armored body-part IDs were introduced, 1a and 1b shared IDs.
+    // Only migrate a saved limb when its specific armored implant is installed.
+    // Preserve the bodypart object, including wounds and their elapsed timers.
+    struct limb_migration {
+        const char *implant;
+        const char *legacy;
+        const char *replacement;
+    };
+    static constexpr std::array<limb_migration, 12> migrations = {{
+        { "bio_exodii_cyberframe_1a",
+          "torso_bionic_basic", "torso_bionic_basic_heavy" },
+        { "bio_exodii_cyberframe_1a",
+          "head_bionic_basic", "head_bionic_basic_heavy" },
+        { "bio_exodii_cyberframe_1a",
+          "eyes_bionic_basic", "eyes_bionic_basic_heavy" },
+        { "bio_exodii_cyberframe_1a",
+          "mouth_bionic_basic", "mouth_bionic_basic_heavy" },
+        { "bio_exodii_leg_bionic_basic_armored_left",
+          "leg_bionic_basic_l", "leg_bionic_basic_heavy_l" },
+        { "bio_exodii_leg_bionic_basic_armored_left",
+          "foot_bionic_basic_l", "foot_bionic_basic_heavy_l" },
+        { "bio_exodii_leg_bionic_basic_armored_right",
+          "leg_bionic_basic_r", "leg_bionic_basic_heavy_r" },
+        { "bio_exodii_leg_bionic_basic_armored_right",
+          "foot_bionic_basic_r", "foot_bionic_basic_heavy_r" },
+        { "bio_exodii_arm_bionic_basic_armored_left",
+          "arm_bionic_basic_l", "arm_bionic_basic_heavy_l" },
+        { "bio_exodii_arm_bionic_basic_armored_left",
+          "hand_bionic_basic_l", "hand_bionic_basic_heavy_l" },
+        { "bio_exodii_arm_bionic_basic_armored_right",
+          "arm_bionic_basic_r", "arm_bionic_basic_heavy_r" },
+        { "bio_exodii_arm_bionic_basic_armored_right",
+          "hand_bionic_basic_r", "hand_bionic_basic_heavy_r" },
+    }};
+    for( const limb_migration &migration : migrations ) {
+        const bodypart_str_id legacy( migration.legacy );
+        const bodypart_str_id replacement( migration.replacement );
+        if( !has_bionic( bionic_id( migration.implant ) ) ||
+            !legacy.is_valid() || !replacement.is_valid() ||
+            body.count( replacement ) != 0 || body.count( legacy ) == 0 ) {
+            continue;
+        }
+        auto saved = body.extract( legacy );
+        saved.key() = replacement;
+        saved.mapped().migrate_id( replacement );
+        body.insert( std::move( saved ) );
+
+        const bodypart_id old_part = legacy;
+        const bodypart_id new_part = replacement;
+        for( auto &entry : *effects ) {
+            auto saved_effect = entry.second.extract( old_part );
+            if( !saved_effect.empty() && entry.second.count( new_part ) == 0 ) {
+                saved_effect.key() = new_part;
+                saved_effect.mapped().set_bp( replacement );
+                entry.second.insert( std::move( saved_effect ) );
+            }
+        }
+        for( damage_over_time_data &dot : damage_over_time_map ) {
+            std::replace( dot.bps.begin(), dot.bps.end(), old_part, new_part );
+        }
+    }
+}
+
 void Character::load( const JsonObject &data )
 {
     data.allow_omitted_members();
@@ -889,6 +954,7 @@ void Character::load( const JsonObject &data )
     []( const bionic & it ) {
         return it.id.is_null(); // remove obsoleted bionics
     } ), my_bionics->end() );
+    migrate_legacy_armored_bionics();
     // We need to ensure that cached_mutations contains no invalid mutations before we do this
     // As every time we add a mutation, we rebuild the enchantment cache, causing errors if
     // we have invalid mutations.

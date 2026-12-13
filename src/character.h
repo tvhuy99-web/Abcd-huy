@@ -4252,6 +4252,7 @@ class Character : public Creature, public visitable
 
         void store( JsonOut &json ) const;
         void load( const JsonObject &data );
+        void migrate_legacy_armored_bionics();
 
         // --------------- Values ---------------
         pimpl<SkillLevelMap> _skills;

@@ -478,6 +478,8 @@ class bodypart
             mut_drench() {}
 
         bodypart_id get_id() const;
+        // Save migration only: change the identity without resetting limb state.
+        void migrate_id( const bodypart_str_id &replacement );
 
         void set_hp_to_max();
         bool is_at_max_hp() const;

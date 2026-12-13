@@ -972,6 +972,11 @@ bodypart_id bodypart::get_id() const
     return id;
 }
 
+void bodypart::migrate_id( const bodypart_str_id &replacement )
+{
+    id = replacement;
+}
+
 void bodypart::set_hp_to_max()
 {
     hp_cur = hp_max;
