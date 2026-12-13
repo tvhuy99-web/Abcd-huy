@@ -98,7 +98,6 @@ class AndroidTutorialLessonTests(unittest.TestCase):
         self.assertIn('msgid "Read latest tutorial lesson in full"',
                       (ROOT / "lang/po/accessibility/vi.po").read_text("utf-8"))
 
-
     def test_crafting_food_lesson_matches_pbj_recipe(self):
         mapgen = json.loads((TRAPS.parent / "mapgen.json").read_text("utf-8"))
         self.assertIn('"item": "jam_fruit"', json.dumps(mapgen))
