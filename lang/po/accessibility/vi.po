@@ -8789,3 +8789,60 @@ msgstr "Chọn bộ phận cơ thể để tập trung bạch cầu."
 
 msgid "The wounds on your <u_val:vitakin_concentrated_healing_bodypart> are feeling a bit better."
 msgstr "Các vết thương ở <u_val:vitakin_concentrated_healing_bodypart> của bạn đang đỡ hơn một chút."
+
+msgid "&You reach out with your powers, looking for the presence of another mind within the bunker complex, and find…nothing.  To your psychic senses, the place is an empty as a tomb."
+msgstr "&Bạn dùng năng lực tâm linh để tìm kiếm sự hiện diện của một tâm trí khác trong khu hầm trú ẩn, nhưng không tìm thấy… gì cả.  Theo cảm nhận tâm linh của bạn, nơi này trống rỗng như một ngôi mộ."
+
+msgid "*Keep this to yourself*"
+msgstr "*Giữ kín chuyện này*"
+
+msgid "How big is this bunker?"
+msgstr "Hầm trú ẩn này lớn đến mức nào?"
+
+msgid "Come on, something isn't right here.  What's really going on in there?"
+msgstr "Thôi nào, có gì đó không ổn ở đây.  Thực sự đang xảy ra chuyện gì trong đó?"
+
+msgid "There are no living things in that bunker.  What are you?"
+msgstr "Không có sinh vật sống nào trong hầm đó.  Anh là thứ gì?"
+
+msgid "&You decide that nothing good can come of revealing your capabilities here, so you don't press the issue for now."
+msgstr "&Bạn nhận ra rằng việc tiết lộ năng lực của mình ở đây chẳng đem lại điều gì tốt đẹp, nên tạm thời không truy hỏi thêm."
+
+msgid "I-It's big enough.  I'm not hurting for space.  But that doesn't matter, I need your help!"
+msgstr "N-Nó đủ rộng.  Tôi không thiếu chỗ.  Nhưng chuyện đó không quan trọng, tôi cần anh giúp!"
+
+msgid "Alright, fine.  What do you want?"
+msgstr "Được rồi.  Anh muốn gì?"
+
+msgid "Come on, what really happened?"
+msgstr "Thôi nào, thực sự đã xảy ra chuyện gì?"
+
+msgid "What are you talking about?  I'm a combat engineer who got sent here to hold this bunker.  I don't know what's wrong with the doors but I can't get out."
+msgstr "Anh đang nói gì vậy?  Tôi là lính công binh được cử đến bảo vệ hầm này.  Tôi không biết các cánh cửa bị làm sao, nhưng tôi không thể ra ngoài."
+
+msgid "Alright, fine."
+msgstr "Được rồi."
+
+msgid "I-I-What?  I t-told you, I'm locked in!  You have to help me!"
+msgstr "C-Cái gì?  Tôi đ-đã nói rồi, tôi bị nhốt trong này!  Anh phải giúp tôi!"
+
+msgid "I'm a telepath, I can tell there are no human minds in that bunker.  What's happening in there?"
+msgstr "Tôi có khả năng thần giao cách cảm.  Tôi biết trong hầm đó không có tâm trí con người nào.  Trong đó đang xảy ra chuyện gì?"
+
+msgid "No.  No deal."
+msgstr "Không.  Không thỏa thuận gì hết."
+
+msgid "&The speaker is silent."
+msgstr "&Chiếc loa im lặng."
+
+msgid "Hello?  Hello?"
+msgstr "A lô?  A lô?"
+
+msgid "A combat engineer?  You're not some kind of robot yourself?"
+msgstr "Lính công binh à?  Chẳng lẽ chính anh cũng là một loại rô-bốt?"
+
+msgid "I-I-What?  That's ridiculous!  Why would you accuse me of that?  I told you, I'm stuck in here and need help, please!"
+msgstr "C-Cái gì?  Thật vô lý!  Sao anh lại buộc tội tôi như vậy?  Tôi đã nói rồi, tôi bị mắc kẹt trong này và cần giúp đỡ, làm ơn!"
+
+msgid "[Sense Minds] *Try to find Balthazar in the bunker*"
+msgstr "[Cảm nhận tâm trí] *Thử tìm Balthazar trong hầm trú ẩn*"
