@@ -9107,3 +9107,78 @@ msgstr "Bạn đang ở trong lãnh thổ của %s, họ có thể không hài l
 
 msgid "Translocator gate inactive."
 msgstr "Cổng dịch chuyển đã tắt."
+
+# Scarlet Sea and Scarlet Storm wounds (upstream #89903).
+msgid "strange mucositis"
+msgid_plural "strange mucositis"
+msgstr[0] "Viêm niêm mạc bất thường"
+
+msgid "Your mucous membranes are slightly swollen and seeping fluid.  Perhaps that red haze had something to do with it?"
+msgstr "Niêm mạc của bạn hơi sưng và rỉ dịch. Có lẽ là do màn sương đỏ kia?"
+
+msgid "strange bronchitis"
+msgid_plural "strange bronchitis"
+msgstr[0] "Viêm phế quản bất thường"
+
+msgid "Everything in your airways feels inflamed.  You're wheezing and your chest is tight."
+msgstr "Toàn bộ đường thở của bạn có vẻ bị viêm. Bạn thở khò khè và cảm thấy tức ngực."
+
+msgid "recovering bronchitis"
+msgid_plural "recovering bronchitis"
+msgstr[0] "Viêm phế quản đang hồi phục"
+
+msgid "Your airways are healing.  You're wheezing softly, and your chest is tight, but you are starting to recover."
+msgstr "Đường thở của bạn đang lành lại. Bạn vẫn thở khò khè nhẹ và tức ngực, nhưng đã bắt đầu hồi phục."
+
+msgid "lingering bronchitis"
+msgid_plural "lingering bronchitis"
+msgstr[0] "Viêm phế quản còn sót lại"
+
+msgid "Your airways are healing.  You're still wheezing softly, but you feel a lot better than you did."
+msgstr "Đường thở của bạn đang lành lại. Bạn vẫn thở khò khè nhẹ, nhưng đã thấy đỡ hơn nhiều."
+
+msgid "strange pneumonitis"
+msgid_plural "strange pneumonitis"
+msgstr[0] "Viêm mô phổi bất thường"
+
+msgid "Your lungs feel inflamed.  It hurts to breathe."
+msgstr "Phổi của bạn có vẻ bị viêm. Mỗi lần thở đều thấy đau."
+
+msgid "recovering pneumonitis"
+msgid_plural "recovering pneumonitis"
+msgstr[0] "Viêm mô phổi đang hồi phục"
+
+msgid "Your lungs are healing.  It still hurts to breathe, but it's getting better every day."
+msgstr "Phổi của bạn đang lành lại. Bạn vẫn thấy đau khi thở, nhưng đang đỡ dần mỗi ngày."
+
+msgid "lingering pneumonitis"
+msgid_plural "lingering pneumonitis"
+msgstr[0] "Viêm mô phổi còn sót lại"
+
+msgid "Your lungs are healing.  It's still difficult to get a full breath, but it's getting better every day."
+msgstr "Phổi của bạn đang lành lại. Bạn vẫn khó hít thở sâu, nhưng đang đỡ dần mỗi ngày."
+
+msgid "Scarlet Lung"
+msgid_plural "Scarlet Lung"
+msgstr[0] "Bệnh phổi đỏ thẫm"
+
+msgid "Something is seriously wrong.  Your chest hurts, and you occasionally cough up blood."
+msgstr "Có điều gì đó rất nghiêm trọng. Ngực bạn đau và thỉnh thoảng bạn ho ra máu."
+
+msgid "You're recovering from that strange illness, but you're not out of the woods yet.  Your head feels foggy and you still cough up faint bits of blood."
+msgstr "Bạn đang hồi phục sau căn bệnh kỳ lạ đó, nhưng vẫn chưa qua khỏi nguy hiểm. Đầu óc bạn mơ màng và bạn vẫn ho ra một ít máu."
+
+msgid "You're recovering from that strange illness, but you're not out of the woods yet.  At least you aren't coughing up blood, anymore."
+msgstr "Bạn đang hồi phục sau căn bệnh kỳ lạ đó, nhưng vẫn chưa qua khỏi nguy hiểm. Ít nhất bạn đã không còn ho ra máu."
+
+msgid "Your eyes and throat are starting to feel severely irritated."
+msgstr "Mắt và cổ họng của bạn bắt đầu bị kích ứng nghiêm trọng."
+
+msgid "Your throat feels swollen and severely irritated."
+msgstr "Cổ họng của bạn có cảm giác sưng tấy và bị kích ứng nghiêm trọng."
+
+msgid "You're having trouble breathing!"
+msgstr "Bạn đang khó thở!"
+
+msgid "You cough up some blood!"
+msgstr "Bạn ho ra máu!"
