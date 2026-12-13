@@ -8953,3 +8953,6 @@ msgstr "giáp xích đồng Thessalonian"
 
 msgid "Compared to the cyborgs you've perhaps seen elsewhere, this one looks almost inverted.  Its body is made of smooth, segmented, paper-thin metallic plates; fleshy protrusions and bits of bone jut from components growing off this base frame.  It doesn't seem to have any legs - in fact, it doesn't even have fingers.  It drags itself along the ground using clunky, metal fists."
 msgstr "So với những sinh vật cơ giới mà bạn có thể từng gặp ở nơi khác, sinh vật này trông gần như bị đảo ngược từ trong ra ngoài.  Cơ thể gồm những tấm kim loại nhẵn, phân đốt, mỏng như giấy; các phần thịt nhô ra và mẩu xương chìa khỏi những bộ phận mọc trên khung nền này.  Nó chuyển động hỗn loạn, không giống xác sống mà như một cỗ máy bị trục trặc."
+
+msgid "a foghorn of increasing pitch."
+msgstr "tiếng còi sương mù cao dần."
