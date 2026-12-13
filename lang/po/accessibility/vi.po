@@ -8612,3 +8612,6 @@ msgstr "Bóng tối và cái lạnh khủng khiếp bao trùm bạn trong một 
 
 msgid "Oh, good.  I'm glad you're alright; I had no idea what to make of them.  Well, one less thing to worry about.  Here's some of our local certified notes - feel free to exchange them here, or with some else in the center, for something you actually want."
 msgstr "Ồ, tốt quá.  Tôi mừng vì bạn vẫn bình an; tôi chẳng biết phải nghĩ sao về họ.  Vậy là bớt được một chuyện phải lo.  Đây là một ít phiếu tiền có chứng nhận của chúng tôi.  Cứ đổi chúng ở đây hoặc với người khác trong trung tâm để lấy thứ bạn thực sự muốn."
+
+msgid "<pride_name> flag"
+msgstr "Cờ <pride_name>"
