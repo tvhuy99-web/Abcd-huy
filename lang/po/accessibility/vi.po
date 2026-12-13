@@ -9100,3 +9100,10 @@ msgstr "Bảng điều khiển lưu lượng nhiên liệu tự động.  Không
 
 msgid "You cannot hack this."
 msgstr "Bạn không thể hack thiết bị này."
+
+#, c-format
+msgid "You're in the territory of %s, they probably won't appreciate your actions.  Continue anyway?"
+msgstr "Bạn đang ở trong lãnh thổ của %s, họ có thể không hài lòng với hành động của bạn.  Bạn vẫn muốn tiếp tục chứ?"
+
+msgid "Translocator gate inactive."
+msgstr "Cổng dịch chuyển đã tắt."

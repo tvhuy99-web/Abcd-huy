@@ -4694,27 +4694,27 @@ bool iexamine::pour_into_keg( const tripoint_bub_ms &pos, item &liquid, bool sil
     const std::string keg_name = here.name( pos );
 
     map_stack stack = here.i_at( pos );
-    if( stack.empty() ) {
-        if( !g->examine_ter_furn_faction_anger_check( pos ) ) {
+    if( !stack.empty() ) {
+        if( stack.only_item().typeId() != liquid.typeId() ) {
+            add_msg( _( "The %s already contains some %s, you can't add a different liquid to it." ),
+                     keg_name, item::nname( stack.only_item().typeId() ) );
             return false;
         }
+        if( stack.only_item().volume() >= keg_cap ) {
+            add_msg( _( "The %s is full." ), keg_name );
+            return false;
+        }
+    }
+    // Ask once, before modifying either the keg or the source liquid.
+    if( liquid.charges <= 0 || !g->examine_ter_furn_faction_anger_check( pos ) ) {
+        return false;
+    }
+    if( stack.empty() ) {
         here.add_item( pos, liquid );
         here.i_at( pos ).only_item().charges = 0; // Will be set later
-    } else if( stack.only_item().typeId() != liquid.typeId() ) {
-        add_msg( _( "The %s already contains some %s, you can't add a different liquid to it." ),
-                 keg_name, item::nname( stack.only_item().typeId() ) );
-        return false;
     }
 
     item &drink = stack.only_item();
-    if( drink.volume() >= keg_cap ) {
-        add_msg( _( "The %s is full." ), keg_name );
-        return false;
-    }
-    if( !g->examine_ter_furn_faction_anger_check( pos ) ) {
-        return false;
-    }
-
     if( !silent ) {
         add_msg( _( "You pour %1$s into the %2$s." ), liquid.tname(), keg_name );
     }
@@ -5429,13 +5429,12 @@ void iexamine::sign( Character &you, const tripoint_bub_ms &examp )
                 write_popup.set_identifier( "signage" );
                 std::string signage = write_popup.query();
 
-                if( !g->examine_ter_furn_faction_anger_check( examp ) ) {
-                    return;
-                }
-
                 if( signage.empty() ) {
                     you.add_msg_if_player( m_neutral, ignore_message );
                 } else {
+                    if( !g->examine_ter_furn_faction_anger_check( examp ) ) {
+                        return;
+                    }
                     std::string spray_painted_message = previous_signage_exists ?
                                                         _( "You overwrite the previous message on the sign with your graffiti." ) :
                                                         _( "You graffiti a message onto the sign." );
@@ -6685,7 +6684,7 @@ static void smoker_load_food( Character &you, const tripoint_bub_ms &examp,
 
     drop_locations locs = game_menus::inv::smoke_food( you, total_capacity, used_capacity );
 
-    if( !g->examine_ter_furn_faction_anger_check( examp ) ) {
+    if( locs.empty() || !g->examine_ter_furn_faction_anger_check( examp ) ) {
         return;
     }
     units::volume vol = remaining_capacity;
@@ -7274,11 +7273,11 @@ void iexamine::smoker_options( Character &you, const tripoint_bub_ms &examp )
             }
             break;
         case 8:
-            if( !g->examine_ter_furn_faction_anger_check( examp ) ) {
-                return;
+            // The inactive portable rack is already in its deployed form.
+            // Let deployed_furniture ask and check permission before removal.
+            if( portable && !active ) {
+                deployed_furniture( you, examp );
             }
-            here.furn_set( examp, furn_f_metal_smoking_rack );
-            deployed_furniture( you, examp );
             break;
     }
 }
