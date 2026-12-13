@@ -255,7 +255,8 @@ TEST_CASE( "acid_cannot_progress_bionic_plating_to_critical_frame_damage", "[wou
     hit.set_damage( damage_acid, 25 );
     for( int i = 0; i < 64; ++i ) {
         bodypart full( body_part_eyes_bionic_basic );
-        const wound circuit( wound_bionic_wound_broken_circuit, nullptr, body_part_eyes_bionic_basic, 25.f );
+        const wound circuit( wound_bionic_wound_broken_circuit, nullptr, body_part_eyes_bionic_basic,
+                             25.f );
         full.add_wound( circuit );
         full.add_or_worsen_wound( circuit, nullptr, hit );
         CHECK_FALSE( full.has_wound( wound_bionic_wound_broken_base_frame ) );
