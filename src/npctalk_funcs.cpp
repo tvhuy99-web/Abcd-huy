@@ -58,6 +58,7 @@
 #include "rng.h"
 #include "skill.h"
 #include "simple_pathfinding.h"
+#include "string_formatter.h"
 #include "translation.h"
 #include "translations.h"
 #include "uilist.h"

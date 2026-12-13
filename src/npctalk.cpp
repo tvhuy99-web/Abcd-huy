@@ -167,11 +167,7 @@
 
 class recipe_subset;
 
-static const activity_id ACT_AIM( "ACT_AIM" );
-static const activity_id ACT_SOCIALIZE( "ACT_SOCIALIZE" );
 static const activity_id ACT_TARGET_PRACTICE( "ACT_TARGET_PRACTICE" );
-static const activity_id ACT_TRAIN( "ACT_TRAIN" );
-static const activity_id ACT_WAIT_NPC( "ACT_WAIT_NPC" );
 
 static const efftype_id effect_asked_to_train( "asked_to_train" );
 static const efftype_id effect_riding( "riding" );
@@ -2494,7 +2490,7 @@ talk_effect_fun_t::func f_add_wound( const JsonObject &jo, std::string_view memb
     bool may_worsen = jo.get_bool( "may_worsen", false );
 
     return [is_npc, bodypart_var, wound_to_be_added_var, damage_type, damage_amount,
-            may_worsen]( dialogue &d ) {
+            may_worsen]( dialogue & d ) {
         Character &who = *d.actor( is_npc )->get_character();
         bodypart *bp = who.get_part( bodypart_id( bodypart_var.evaluate( d ) ) );
         const wound_type_id wound_to_be_added( wound_to_be_added_var.evaluate( d ) );

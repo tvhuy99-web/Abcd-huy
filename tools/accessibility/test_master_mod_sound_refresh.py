@@ -32,8 +32,14 @@ class MasterNativeRefreshContracts(unittest.TestCase):
     def test_muted_combat_announcements_remain_raii_scoped(self):
         header = (ROOT / "messages.h").read_text(encoding="utf-8")
         self.assertIn("class mute_combat_speech", header)
-        self.assertIn("[[maybe_unused]] bool muted;", header)
+        body = (ROOT / "messages.cpp").read_text(encoding="utf-8")
+        self.assertIn("bool muted;", header)
+        self.assertIn("#if defined(__clang__)\n        [[maybe_unused]]\n#endif", header)
         self.assertIn("~mute_combat_speech();", header)
+        self.assertIn("muted( mute && a11y::enabled() )", body)
+        self.assertIn("++muted_combat_speech_depth;", body)
+        self.assertIn("--muted_combat_speech_depth;", body)
+        self.assertIn("muted_combat_speech_depth > 0", body)
 
 
 if __name__ == "__main__":
