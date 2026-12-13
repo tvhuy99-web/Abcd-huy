@@ -8762,3 +8762,24 @@ msgstr "Vết thương nguy kịch"
 
 msgid "Major wound"
 msgstr "Vết thương nghiêm trọng"
+
+msgid "&The voice on the intercom begin speaking but you lose track of it almost immediately as your senses are overwhelmed by an almost palpable feeling of threat.  Every nerve is screaming at you that you are in terrible danger until you can separate your psychic senses from your mundane senses and return your attention to the voice, but by that point it has stopped speaking.  All you heard was \"unable to approach\", \"toxic compounds\", and \"other dangers\"."
+msgstr "&Giọng nói qua hệ thống liên lạc bắt đầu vang lên, nhưng bạn gần như lập tức không còn theo dõi được vì các giác quan tràn ngập một cảm giác nguy hiểm gần như có thể chạm vào.  Mọi dây thần kinh đều gào lên rằng bạn đang gặp nguy hiểm khủng khiếp, cho đến khi bạn tách được giác quan tâm linh khỏi các giác quan thông thường và chú ý trở lại giọng nói.  Lúc đó người kia đã nói xong.  Bạn chỉ nghe được \"không thể tiếp cận\", \"hợp chất độc hại\" và \"những nguy hiểm khác\"."
+
+msgid "I'm sorry, could you repeat that?"
+msgstr "Xin lỗi, anh có thể nhắc lại được không?"
+
+msgid "&There is a pause and you hear papers shuffling and someone clearing their throat.  \"As I said, our drones are unable to approach the structure too closely, as a large amount of interference prevents surveillance, but long-distance measurements reveal a high concentration of toxic compounds in the air, as well as densely-clustered heat signatures.  We expect a high concentration of undead, and other dangers are likely."
+msgstr "&Có một khoảng lặng, rồi bạn nghe tiếng giấy sột soạt và ai đó hắng giọng.  \"Như tôi đã nói, máy bay không người lái của chúng tôi không thể tiếp cận công trình quá gần vì nhiễu mạnh cản trở việc giám sát.  Tuy nhiên, phép đo từ xa cho thấy nồng độ hợp chất độc hại trong không khí rất cao, cùng nhiều tín hiệu nhiệt tập trung dày đặc.  Chúng tôi dự đoán có rất nhiều xác sống và có thể còn những nguy hiểm khác."
+
+msgid "Right, right.  You said toxic compounds?"
+msgstr "Vâng, vâng.  Anh vừa nói đến hợp chất độc hại phải không?"
+
+msgid "Tell me about these heat signatures."
+msgstr "Cho tôi biết thêm về các tín hiệu nhiệt đó."
+
+msgid "I really want to know about those \"Other dangers\".  Do you have anything more substantial?"
+msgstr "Tôi thực sự muốn biết về \"những nguy hiểm khác\" đó.  Anh có thông tin nào cụ thể hơn không?"
+
+msgid "Back to the contract itself…"
+msgstr "Quay lại nội dung hợp đồng…"
