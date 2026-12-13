@@ -8522,3 +8522,12 @@ msgstr "Một cánh tay người biến dạng.  Rõ ràng nó đã bị tác đ
 
 msgid "A malformed human leg.  It's clearly been tainted by something beyond normal deformity."
 msgstr "Một chân người biến dạng.  Rõ ràng nó đã bị tác động bởi thứ gì đó vượt quá sự dị dạng thông thường."
+
+msgid "You have been punctured, and it's left a hole in your skin.  It's currently bleeding."
+msgstr "Bạn bị đâm thủng, để lại một lỗ trên da.  Vết thương đang chảy máu."
+
+msgid "You have been punctured, and it's left a hole in your skin.  While you've managed to stop the bleeding, the site is still dirty and an infection risk."
+msgstr "Bạn bị đâm thủng, để lại một lỗ trên da.  Dù đã cầm máu, vết thương vẫn bẩn và có nguy cơ nhiễm trùng."
+
+msgid "You have been punctured, and it's left a hole in your skin.  The wound is clean and bleeding has stopped, and all that's left is to bandage it and wait for it to heal."
+msgstr "Bạn bị đâm thủng, để lại một lỗ trên da.  Vết thương đã sạch và ngừng chảy máu; chỉ cần băng lại và chờ lành."
