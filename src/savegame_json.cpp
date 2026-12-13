@@ -685,31 +685,56 @@ void Character::migrate_legacy_armored_bionics()
         const char *replacement;
     };
     static constexpr std::array<limb_migration, 12> migrations = {{
-        { "bio_exodii_cyberframe_1a",
-          "torso_bionic_basic", "torso_bionic_basic_heavy" },
-        { "bio_exodii_cyberframe_1a",
-          "head_bionic_basic", "head_bionic_basic_heavy" },
-        { "bio_exodii_cyberframe_1a",
-          "eyes_bionic_basic", "eyes_bionic_basic_heavy" },
-        { "bio_exodii_cyberframe_1a",
-          "mouth_bionic_basic", "mouth_bionic_basic_heavy" },
-        { "bio_exodii_leg_bionic_basic_armored_left",
-          "leg_bionic_basic_l", "leg_bionic_basic_heavy_l" },
-        { "bio_exodii_leg_bionic_basic_armored_left",
-          "foot_bionic_basic_l", "foot_bionic_basic_heavy_l" },
-        { "bio_exodii_leg_bionic_basic_armored_right",
-          "leg_bionic_basic_r", "leg_bionic_basic_heavy_r" },
-        { "bio_exodii_leg_bionic_basic_armored_right",
-          "foot_bionic_basic_r", "foot_bionic_basic_heavy_r" },
-        { "bio_exodii_arm_bionic_basic_armored_left",
-          "arm_bionic_basic_l", "arm_bionic_basic_heavy_l" },
-        { "bio_exodii_arm_bionic_basic_armored_left",
-          "hand_bionic_basic_l", "hand_bionic_basic_heavy_l" },
-        { "bio_exodii_arm_bionic_basic_armored_right",
-          "arm_bionic_basic_r", "arm_bionic_basic_heavy_r" },
-        { "bio_exodii_arm_bionic_basic_armored_right",
-          "hand_bionic_basic_r", "hand_bionic_basic_heavy_r" },
-    }};
+            {
+                "bio_exodii_cyberframe_1a",
+                "torso_bionic_basic", "torso_bionic_basic_heavy"
+            },
+            {
+                "bio_exodii_cyberframe_1a",
+                "head_bionic_basic", "head_bionic_basic_heavy"
+            },
+            {
+                "bio_exodii_cyberframe_1a",
+                "eyes_bionic_basic", "eyes_bionic_basic_heavy"
+            },
+            {
+                "bio_exodii_cyberframe_1a",
+                "mouth_bionic_basic", "mouth_bionic_basic_heavy"
+            },
+            {
+                "bio_exodii_leg_bionic_basic_armored_left",
+                "leg_bionic_basic_l", "leg_bionic_basic_heavy_l"
+            },
+            {
+                "bio_exodii_leg_bionic_basic_armored_left",
+                "foot_bionic_basic_l", "foot_bionic_basic_heavy_l"
+            },
+            {
+                "bio_exodii_leg_bionic_basic_armored_right",
+                "leg_bionic_basic_r", "leg_bionic_basic_heavy_r"
+            },
+            {
+                "bio_exodii_leg_bionic_basic_armored_right",
+                "foot_bionic_basic_r", "foot_bionic_basic_heavy_r"
+            },
+            {
+                "bio_exodii_arm_bionic_basic_armored_left",
+                "arm_bionic_basic_l", "arm_bionic_basic_heavy_l"
+            },
+            {
+                "bio_exodii_arm_bionic_basic_armored_left",
+                "hand_bionic_basic_l", "hand_bionic_basic_heavy_l"
+            },
+            {
+                "bio_exodii_arm_bionic_basic_armored_right",
+                "arm_bionic_basic_r", "arm_bionic_basic_heavy_r"
+            },
+            {
+                "bio_exodii_arm_bionic_basic_armored_right",
+                "hand_bionic_basic_r", "hand_bionic_basic_heavy_r"
+            },
+        }
+    };
     for( const limb_migration &migration : migrations ) {
         const bodypart_str_id legacy( migration.legacy );
         const bodypart_str_id replacement( migration.replacement );
@@ -718,7 +743,7 @@ void Character::migrate_legacy_armored_bionics()
             body.count( replacement ) != 0 || body.count( legacy ) == 0 ) {
             continue;
         }
-        auto saved = body.extract( legacy );
+        std::map<bodypart_str_id, bodypart>::node_type saved = body.extract( legacy );
         saved.key() = replacement;
         saved.mapped().migrate_id( replacement );
         body.insert( std::move( saved ) );
@@ -726,7 +751,7 @@ void Character::migrate_legacy_armored_bionics()
         const bodypart_id old_part = legacy;
         const bodypart_id new_part = replacement;
         for( auto &entry : *effects ) {
-            auto saved_effect = entry.second.extract( old_part );
+            decltype( entry.second )::node_type saved_effect = entry.second.extract( old_part );
             if( !saved_effect.empty() && entry.second.count( new_part ) == 0 ) {
                 saved_effect.key() = new_part;
                 saved_effect.mapped().set_bp( replacement );

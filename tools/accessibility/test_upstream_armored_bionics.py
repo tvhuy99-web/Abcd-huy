@@ -1,5 +1,6 @@
 """Validate armored bionic data links and legacy-save migration contracts."""
 import json
+import re
 from pathlib import Path
 import unittest
 
@@ -37,17 +38,20 @@ class ArmoredBionicsTest(unittest.TestCase):
         begin = source.index("void Character::migrate_legacy_armored_bionics()")
         end = source.index("void Character::load(", begin)
         migration = source[begin:end]
-        targets = []
+        expected = []
         for implant in read_json("bionics.json"):
             for ench in implant.get("enchantments", []):
+                if isinstance(ench, str):
+                    # Named enchantments are references, not inline bodypart changes.
+                    continue
                 for change in ench.get("modified_bodyparts", []):
                     target = change.get("gain", "")
                     if "_heavy" in target:
-                        targets.append(target)
-                        self.assertIn('"' + implant["id"] + '"', migration)
-                        self.assertIn('"' + target.replace("_heavy", "") + '"', migration)
-                        self.assertIn('"' + target + '"', migration)
-        self.assertEqual(len(set(targets)), 12)
+                        expected.append((implant["id"], target.replace("_heavy", ""), target))
+        actual = re.findall(r'\{\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)"\s*\}', migration)
+        self.assertEqual(len(expected), 12)
+        self.assertEqual(len({target for _, _, target in expected}), 12)
+        self.assertCountEqual(actual, expected)
         self.assertIn("has_bionic( bionic_id( migration.implant ) )", migration)
         self.assertIn("body.count( replacement ) != 0", migration)
         self.assertIn("body.extract( legacy )", migration)
