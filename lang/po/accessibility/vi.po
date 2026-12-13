@@ -9182,3 +9182,113 @@ msgstr "Bạn đang khó thở!"
 
 msgid "You cough up some blood!"
 msgstr "Bạn ho ra máu!"
+
+# Gozu Hell map extras (upstream #89845).
+msgid "floating sand"
+msgstr "Cát lơ lửng"
+
+msgid "fractal sand"
+msgstr "Cát hoa văn phân hình"
+
+msgid "A large area of fine sand, forming whorls and fractal patterns.  The whorls rise thickly in the air and continue repeating in endlessly diminishing patterns as they climb into the gloaming."
+msgstr "Một vùng cát mịn rộng lớn, tạo thành những vòng xoáy và hoa văn phân hình. Các vòng xoáy dày đặc bay lên không trung, lặp lại thành những hoa văn nhỏ dần vô tận trong ánh chạng vạng."
+
+msgid "fractal sandstone half-wall"
+msgstr "Tường sa thạch phân hình thấp"
+
+msgid "A wall of yellowish brown sandstone, scored and pitting in repeating patterns.  The patterns reflect endlessly, smaller and smaller until they all blend together.  The wall has been shattered and is only about waist-high."
+msgstr "Một bức tường sa thạch nâu vàng, có những vết khía và lõm thành hoa văn lặp lại. Các hoa văn phản chiếu vô tận, nhỏ dần đến khi hòa vào nhau. Tường đã vỡ, chỉ còn cao ngang thắt lưng."
+
+msgid "fractal sandstone"
+msgstr "Sa thạch hoa văn phân hình"
+
+msgid "A wall of yellowish brown sandstone, scored and pitting in repeating patterns.  The patterns reflect endlessly, smaller and smaller until they all blend together."
+msgstr "Một bức tường sa thạch nâu vàng, có những vết khía và lõm thành hoa văn lặp lại. Các hoa văn phản chiếu vô tận, nhỏ dần đến khi hòa vào nhau."
+
+msgid "futuristic rifle"
+msgid_plural "futuristic rifles"
+msgstr[0] "Súng trường tương lai"
+
+msgid "What was once, before time and the elements took their toll, some kind of high-tech ranged weapon.  There are a series of cracked displays facing the wielder and no place you can see that would accept a magazine or ammo of any kind, despite a familiar-looking grip and stock.  The barrel is long but fat, as big as a grown man's forearm, and ends in a flat black plate with several reddish discolorations on it.  Whatever battles this was once used in, it'll only serve you now as a club."
+msgstr "Từng là một loại vũ khí tầm xa công nghệ cao trước khi bị thời gian và môi trường tàn phá. Phía người cầm có một loạt màn hình nứt vỡ, không thấy chỗ lắp băng đạn hay đạn dược dù tay cầm và báng súng trông quen thuộc. Nòng dài và to bằng cẳng tay người trưởng thành, kết thúc bằng một tấm đen phẳng có vài vết ố đỏ. Dù từng được dùng trong trận chiến nào, giờ nó chỉ có thể dùng như một cây chùy."
+
+msgid "insignia"
+msgid_plural "insignias"
+msgstr[0] "Huy hiệu"
+
+msgid "Some kind of rank insignia or identifying badge, badly damaged by sand and time."
+msgstr "Một loại phù hiệu cấp bậc hoặc huy hiệu nhận dạng, đã bị cát và thời gian làm hư hại nặng."
+
+msgid "This one has three triangles that touch in the middle, with a wreathe of leaves around them."
+msgstr "Chiếc này có ba hình tam giác chạm nhau ở giữa, bao quanh là một vòng lá."
+
+msgid "This one is blue, with a planet surrounded by olive branches that looks very familiar until you realize that the planet has a single supercontinent."
+msgstr "Chiếc này màu xanh lam, có hình một hành tinh được bao quanh bởi cành ô liu. Trông rất quen thuộc cho đến khi bạn nhận ra hành tinh chỉ có một siêu lục địa."
+
+msgid "This one has a field of stars, in no obvious pattern."
+msgstr "Chiếc này có nhiều ngôi sao không theo hoa văn rõ ràng nào."
+
+msgid "This one has a pair of fangs dripping blood."
+msgstr "Chiếc này có hình một cặp răng nanh đang nhỏ máu."
+
+msgid "This one has letters in a language you've never seen before."
+msgstr "Chiếc này có chữ viết thuộc một ngôn ngữ bạn chưa từng thấy."
+
+msgid "This one has letters that look vaguely Arabic, but much more blocky."
+msgstr "Chiếc này có chữ trông hơi giống chữ Ả Rập, nhưng vuông vức hơn nhiều."
+
+msgid "This one has letters that remind you of Wingdings."
+msgstr "Chữ viết trên chiếc này khiến bạn liên tưởng đến bộ ký hiệu Wingdings."
+
+msgid "This one has a series of dots on it, almost like Braille."
+msgstr "Chiếc này có một loạt dấu chấm, gần giống chữ nổi Braille."
+
+msgid "This one has a flag of some kind, though it's no flag you've ever seen."
+msgstr "Chiếc này có hình một lá cờ mà bạn chưa từng thấy."
+
+msgid "humanoid skull"
+msgid_plural "humanoid skulls"
+msgstr[0] "Hộp sọ dạng người"
+
+msgid "A skull, longer and flatter than a human skull, with a prominent nose ridge, recessed chin, and thickened jaw."
+msgstr "Một hộp sọ dài và dẹt hơn sọ người, có sống mũi nhô rõ, cằm lẹm và hàm dày."
+
+msgid "A skull with extremely thick brow ridges and a flattened cranium."
+msgstr "Một hộp sọ có gờ trên hốc mắt cực dày và phần sọ dẹt."
+
+msgid "A skull with a slightly enlarged cranium and large eye sockets.  The jaw is thinner and narrower, and the teeth flatter, than a human."
+msgstr "Một hộp sọ có phần sọ hơi lớn và hốc mắt rộng. Hàm mỏng, hẹp hơn và răng phẳng hơn so với người."
+
+msgid "inhuman skull"
+msgid_plural "inhuman skulls"
+msgstr[0] "Hộp sọ phi nhân loại"
+
+msgid "A skull that looks almost exactly like a human skull, until you take a closer look and notice the lengthened canines and that it has carnassials instead of molars."
+msgstr "Một hộp sọ gần như giống hệt sọ người, cho đến khi nhìn kỹ bạn nhận thấy răng nanh dài và răng xé thịt thay cho răng hàm."
+
+msgid "A human skull, but with a third eye socket in the center of the forehead."
+msgstr "Một hộp sọ người, nhưng có hốc mắt thứ ba ở giữa trán."
+
+msgid "A human skull, but with a pair of small pointed horns above and offset from each eye."
+msgstr "Một hộp sọ người, nhưng có hai chiếc sừng nhỏ nhọn nằm chếch phía trên hai hốc mắt."
+
+msgid "A human skull, but greatly elongated.  The back part of the skull expands outward into a horizontal fan of bone, like a crest extending 25 cm away from the cranium."
+msgstr "Một hộp sọ người kéo dài bất thường. Phần sau sọ xòe ngang thành một quạt xương, giống chiếc mào nhô ra khoảng 25 cm."
+
+msgid "A human skull, but obsidian black in color."
+msgstr "Một hộp sọ người có màu đen như đá obsidian."
+
+msgid "A human-like skull, but with greatly enlarged eye sockets, a narrow, pointed jaw, and a small nasal cavity below a large cranium.  All of its teeth are flat."
+msgstr "Một hộp sọ giống người, nhưng hốc mắt rất lớn, hàm hẹp và nhọn, khoang mũi nhỏ bên dưới phần sọ lớn. Tất cả răng đều phẳng."
+
+msgid "corpse"
+msgstr "Thi thể"
+
+msgid "A dead wanderer."
+msgstr "Thi thể của một người lang thang."
+
+msgid "Patterns of sand float in the air here."
+msgstr "Những hoa văn cát lơ lửng trong không trung tại đây."
+
+msgid "sand fractal"
+msgstr "Vùng cát phân hình"
