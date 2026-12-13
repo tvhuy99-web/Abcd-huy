@@ -591,7 +591,11 @@
                     },
                     "then": [
                       { "set_terrain": "t_triffid_bark_wall", "location": { "context_val": "loc" }, "radius": 0 },
-                      { "set_terrain": "t_barkfloor_noroof", "location": { "context_val": "loc_plus_one" }, "radius": 0 },
+                      {
+                        "set_terrain": "t_barkfloor_noroof",
+                        "location": { "context_val": "loc_plus_one" },
+                        "radius": 0
+                      },
                       {
                         "u_message": "The roots of the door surge into motion, growing together thicker and more tangled until a bark-covered wall of solid wood is all that remains.",
                         "type": "good"
