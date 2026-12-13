@@ -8495,3 +8495,21 @@ msgstr "Thời gian phân hủy là <context_val:rot_val> giây."
 
 msgid "Rot timer is now <context_val:rot_val> seconds."
 msgstr "Thời gian phân hủy hiện là <context_val:rot_val> giây."
+
+msgid "The antifungal pills finally wipe the fungal infection from your body."
+msgstr "Thuốc kháng nấm cuối cùng đã loại bỏ tình trạng nhiễm nấm khỏi cơ thể bạn."
+
+msgid "The fungal infection is slightly quelled by the antifungal pills."
+msgstr "Thuốc kháng nấm làm tình trạng nhiễm nấm giảm nhẹ."
+
+msgid "The antifungal pill calms the fungal infection, but can't reduce it.  You'll need something intended to truly kill it; a vision of strange triffids briefly flash across your vision."
+msgstr "Thuốc kháng nấm kiềm chế tình trạng nhiễm nấm nhưng không thể giảm mức độ nhiễm.  Bạn cần một thứ có thể thực sự tiêu diệt nó; hình ảnh những cây triffid kỳ lạ thoáng hiện trước mắt bạn."
+
+msgid "The initial effect of the antifungal pills wipe the fungal infection from your body."
+msgstr "Tác dụng ban đầu của thuốc kháng nấm đã loại bỏ tình trạng nhiễm nấm khỏi cơ thể bạn."
+
+msgid "The fungal infection is slightly quelled by the initial effect of the antifungal pills."
+msgstr "Tác dụng ban đầu của thuốc kháng nấm làm tình trạng nhiễm nấm giảm nhẹ."
+
+msgid "The initial effect of the antifungal pills didn't work."
+msgstr "Tác dụng ban đầu của thuốc kháng nấm không hiệu quả."
