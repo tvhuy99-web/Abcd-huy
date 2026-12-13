@@ -89,7 +89,8 @@ class WoundBatchCompatibility(unittest.TestCase):
                 pressure = definitions["bleed_" + suffix + "_pressure_fix"]
                 self.assertEqual(wound["copy-from"], original)
                 self.assertEqual(wound["weight"], 0)
-                self.assertEqual(wound["progress_timer"]["id"], suffix)
+                self.assertEqual(len(wound["progress_timer"]), 1)
+                self.assertEqual(wound["progress_timer"][0]["to_wound"], suffix)
                 self.assertIn(suffix, definitions)
                 self.assertEqual(fix["wounds_removed"], [original])
                 self.assertEqual(fix["wounds_added"], [emergency])

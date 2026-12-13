@@ -206,10 +206,15 @@ std::string medical_ui::get_limb_wounds( const Character &you_ref, const bodypar
                 // Report the remaining wound HP damage via its public accessor.
                 // The original unhealed damage is intentionally private.
                 detail_str += string_format( "hp damage: %d\n", wd.get_hp_damage() );
-                if( wd.wound_progress_timer.has_value() ) {
-                    detail_str += string_format( "progresses into: %s, in %s\n", wd.wound_progress_timer->first.str(),
-                                                 to_string( wd.wound_progress_timer->second -
-                                                            time_duration::from_seconds( wd.get_healing_progress() ) ) );
+                if( !wd.progress_timer.empty() ) {
+                    detail_str += "progresses:\n";
+                    for( const wound_progress_timer &wpt : wd.progress_timer ) {
+                        const float seconds = to_seconds<float>( wpt.duration );
+                        const float percent = seconds > 0.f ? 100.f * std::clamp( wpt.progress / seconds, 0.f, 1.f ) : 0.f;
+                        detail_str += string_format( "%s: %s/%s (%.2f%%)\n", wpt.id,
+                                                 to_string( time_duration::from_seconds( wpt.progress ), true ),
+                                                 to_string( wpt.duration, true ), percent );
+                    }
                 }
                 for( const wound_mod_values &mv : wd.type->get_modify_values() ) {
                     detail_str += string_format( "mod_value: %s%s, %d every %s\n",
@@ -339,10 +344,15 @@ void medical_ui::print_debug_wound_info( const Character &you, const bodypart_id
             if( ImGui::IsItemHovered( ImGuiHoveredFlags_AllowWhenDisabled ) ) {
                 std::string tooltip;
 
-                if( wd.wound_progress_timer.has_value() ) {
-                    tooltip += string_format( "progresses into: %s, in %s\n", wd.wound_progress_timer->first.str(),
-                                              to_string( wd.wound_progress_timer->second -
-                                                         time_duration::from_seconds( wd.get_healing_progress() ), true ) );
+                if( !wd.progress_timer.empty() ) {
+                    tooltip += "progresses:\n";
+                    for( const wound_progress_timer &wpt : wd.progress_timer ) {
+                        const float seconds = to_seconds<float>( wpt.duration );
+                        const float percent = seconds > 0.f ? 100.f * std::clamp( wpt.progress / seconds, 0.f, 1.f ) : 0.f;
+                        tooltip += string_format( "%s: %s/%s (%.2f%%)\n", wpt.id,
+                                                 to_string( time_duration::from_seconds( wpt.progress ), true ),
+                                                 to_string( wpt.duration, true ), percent );
+                    }
                     tooltip += "-----\n";
                 }
 
