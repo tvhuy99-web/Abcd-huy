@@ -3514,10 +3514,8 @@ talk_effect_fun_t::func f_query_tile( const JsonObject &jo, std::string_view mem
 {
     std::string type = jo.get_string( member );
     var_info target_var = read_var_info( jo.get_object( "target_var" ) );
-    std::string message;
-    if( jo.has_member( "message" ) ) {
-        message = jo.get_string( "message" );
-    }
+    translation_or_var message;
+    optional( jo, false, "message", message );
     dbl_or_var range = get_dbl_or_var( jo, "range", false, 0 );
     bool z_level = jo.get_bool( "z_level", false );
     std::optional<var_info> center_var;
@@ -3539,19 +3537,20 @@ talk_effect_fun_t::func f_query_tile( const JsonObject &jo, std::string_view mem
         }
 
         if( ch && ch->as_avatar() ) {
+            const std::string prompt = message.evaluate( d ).translated();
             if( type == "anywhere" ) {
-                if( !message.empty() ) {
+                if( !prompt.empty() ) {
                     static_popup popup;
                     popup.on_top( true );
-                    popup.message( "%s", message );
+                    popup.message( "%s", prompt );
                 }
                 const look_around_params looka_params = { true, center, center, false, true, true, z_level };
                 loc = g->look_around( looka_params ).position;
             } else if( type == "line_of_sight" ) {
-                if( !message.empty() ) {
+                if( !prompt.empty() ) {
                     static_popup popup;
                     popup.on_top( true );
-                    popup.message( "%s", message );
+                    popup.message( "%s", prompt );
                 }
                 avatar dummy;
                 dummy.set_pos_abs_only( get_avatar().pos_abs() );

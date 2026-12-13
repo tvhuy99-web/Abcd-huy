@@ -8989,3 +8989,108 @@ msgstr "Một tấm giáp ngoài và hệ thống thủy lực được nó bả
 
 msgid "This part's base frame has been broken, almost completely disabling it.  The repairs required are significant, and you don't think you could do it yourself."
 msgstr "Khung chịu lực của bộ phận này đã gãy, khiến nó gần như không hoạt động được.  Việc sửa chữa rất phức tạp và bạn không nghĩ mình có thể tự làm."
+
+msgid "Select location"
+msgstr "Chọn vị trí"
+
+msgid "Remove Bark from the Wall"
+msgstr "Bóc vỏ cây khỏi tường"
+
+msgid "Regrow Bark on the Wall"
+msgstr "Mọc lại vỏ cây trên tường"
+
+msgid "Turn the Wall into a Door"
+msgstr "Biến tường thành cửa"
+
+msgid "Return the Wall to a Floor"
+msgstr "Biến tường trở lại thành sàn"
+
+msgid "Remove the bark from the wooden wall."
+msgstr "Bóc lớp vỏ cây khỏi tường gỗ."
+
+msgid "Add bark to the bare wooden wall."
+msgstr "Tạo lớp vỏ cây trên tường gỗ trần."
+
+msgid "Turn the wall into a tangled root door."
+msgstr "Biến tường thành cánh cửa bằng rễ cây đan xen."
+
+msgid "Return the wall to a bark-covered floor."
+msgstr "Biến tường trở lại thành sàn phủ vỏ cây."
+
+msgid "Grow Bark Wall"
+msgstr "Tạo tường phủ vỏ cây"
+
+msgid "Grow Roof Above"
+msgstr "Tạo mái phía trên"
+
+msgid "Grow Leafy Branches"
+msgstr "Tạo cành lá"
+
+msgid "Grow Glowbulb"
+msgstr "Tạo cây phát sáng"
+
+msgid "Grow a bark-covered wall of solid wood from the bark floor."
+msgstr "Tạo tường gỗ đặc phủ vỏ cây từ sàn vỏ cây."
+
+msgid "Grow a roof above the bark floor."
+msgstr "Tạo mái phía trên sàn vỏ cây."
+
+msgid "Grow branches and leaves from the bark floor."
+msgstr "Tạo cành và lá từ sàn vỏ cây."
+
+msgid "Grow a a softly-glowing plant from the bark floor."
+msgstr "Tạo một cây phát sáng dịu nhẹ từ sàn vỏ cây."
+
+msgid "Remove Branches and Leaves"
+msgstr "Loại bỏ cành và lá"
+
+msgid "Extend Branches and Leaves"
+msgstr "Mở rộng cành và lá"
+
+msgid "Remove the growth of branches and leaves."
+msgstr "Loại bỏ phần cành lá đã mọc."
+
+msgid "Extend the growth of the branches and leaves."
+msgstr "Cho cành lá mọc lan rộng thêm."
+
+msgid "The roots of the door surge into motion, growing together thicker and more tangled until a bark-covered wall of solid wood is all that remains."
+msgstr "Rễ cây của cánh cửa chuyển động, đan vào nhau ngày càng dày đặc cho đến khi chỉ còn một bức tường gỗ đặc phủ vỏ cây."
+
+msgid "The ground churns as bark-covered roots erupt from it and form into a solid bark-covered floor."
+msgstr "Mặt đất xáo động khi những rễ cây phủ vỏ trồi lên và tạo thành một sàn vỏ cây vững chắc."
+
+msgid "The tree twists like a snake, broadening and flattening into a solid wall of wood."
+msgstr "Cây uốn mình như rắn, nở rộng và dẹt ra thành một bức tường gỗ đặc."
+
+msgid "The branches wither and shrink as the leaves fall, leaving a bark-covered floor behind."
+msgstr "Cành cây héo và co lại khi lá rụng, để lại sàn phủ vỏ cây."
+
+msgid "Select tile for new growth."
+msgstr "Chọn ô để cây mọc thêm."
+
+msgid "The branches writhe like snakes as they grow, putting forth even more leaves"
+msgstr "Các cành cây uốn lượn như rắn khi mọc dài ra và đâm thêm nhiều lá"
+
+msgid "The bark grows upward and forms a wall, twisting and curving like the trunk of a tree."
+msgstr "Lớp vỏ cây mọc lên thành một bức tường, uốn cong như thân cây."
+
+msgid "Branches twine together and form a roof overhead."
+msgstr "Các cành cây đan vào nhau tạo thành mái phía trên."
+
+msgid "The ground shudders as thin branches sprout from it, leaves already growing and unfurling, and soon a thicket of dense leaves covers the area."
+msgstr "Mặt đất rung chuyển khi những cành mảnh đâm chồi, lá mọc và xòe ra, chẳng mấy chốc tán lá dày đặc đã phủ kín khu vực."
+
+msgid "A sprout with a faintly luminous bulb on the end grows from the bark and rises until it stands a meter high, glowing with a soft greenish light."
+msgstr "Một chồi cây mang bầu phát sáng mờ mọc từ lớp vỏ, vươn cao một mét và tỏa ánh sáng xanh dịu."
+
+msgid "The bark on the wall flakes off in sheets, leaving gnarled wood behind."
+msgstr "Vỏ cây trên tường bong ra từng mảng, để lại phần gỗ sần sùi."
+
+msgid "The wood of the wall grows a thick coating of bark."
+msgstr "Gỗ trên tường mọc thêm một lớp vỏ dày."
+
+msgid "The wall trembles and splits apart into a tangle of gnarled roots, waving in the air like monstrous tentacles.  They weave together into a sturdy door before ceasing their motion."
+msgstr "Bức tường rung lên và tách thành đám rễ ngoằn ngoèo, vung vẩy như xúc tu quái vật.  Chúng đan vào nhau thành một cánh cửa chắc chắn rồi ngừng chuyển động."
+
+msgid "The wall trembles and writhes as it slowly sinks back down into a floor of bark."
+msgstr "Bức tường rung động và vặn vẹo khi từ từ hạ xuống thành sàn vỏ cây."
