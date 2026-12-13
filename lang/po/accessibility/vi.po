@@ -8540,3 +8540,6 @@ msgstr "\"Đi địa hình\" là ước tính sơ bộ hiệu quả di chuyển 
 
 msgid "mobile hazardous environment weather station"
 msgstr "trạm khí tượng di động cho môi trường nguy hiểm"
+
+msgid "You turn the crank and the combustion chamber flashes, leaving behind naught but an acrid smell."
+msgstr "Bạn quay tay quay, buồng đốt lóe sáng và chỉ để lại một mùi khét."
