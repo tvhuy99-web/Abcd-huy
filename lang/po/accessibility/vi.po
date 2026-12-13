@@ -8468,3 +8468,30 @@ msgstr[0] "Bộ dụng cụ cầm máu"
 
 msgid "This plastic pouch contains a bleed control kit, a first aid kit specialized to deal with bleeding."
 msgstr "Túi nhựa này chứa bộ dụng cụ cầm máu, một bộ sơ cứu chuyên dùng để xử lý chảy máu."
+
+msgid "Gift of First Fruits"
+msgstr "Món quà của quả đầu mùa"
+
+msgid "While in the wild, fill a fruit or vegetable foodstuff with the verdant power of nature, restoring it to a point as though it were freshly picked from the ground."
+msgstr "Khi ở nơi hoang dã, truyền sức sống xanh tươi của thiên nhiên vào một loại trái cây hoặc rau củ, khôi phục độ tươi ngon như vừa thu hoạch."
+
+msgid "You must be surrounded by nature and away from civilization to cast First Fruits."
+msgstr "Bạn phải ở giữa thiên nhiên và cách xa nền văn minh mới có thể thi triển Món quà của quả đầu mùa."
+
+msgid "Eternally Blossoming"
+msgstr "Nở hoa vĩnh cửu"
+
+msgid "With the overflowing vitality of spring, you can return a fading or rotten item of food to pristine health, as though it were an apple freshly picked from the tree.  The glamour <color_red>cannot affect</color> junk food, and it <color_yellow>costs much more mana</color> in the fall."
+msgstr "Với sức sống dồi dào của mùa xuân, bạn có thể khôi phục thực phẩm đang héo úa hoặc đã ôi thiu về trạng thái tươi ngon như một quả táo vừa hái.  Phép thuật này <color_red>không có tác dụng</color> với đồ ăn vặt và <color_yellow>tốn nhiều năng lượng phép thuật hơn</color> vào mùa thu."
+
+msgid "A greenish glow surrounds the <npc_name> as all signs of rot are wiped away."
+msgstr "Ánh sáng xanh lục bao quanh <npc_name> khi mọi dấu hiệu ôi thiu biến mất."
+
+msgid "Ephemeral blossoms fall around your <npc_name> as all signs of rot are wiped away."
+msgstr "Những cánh hoa thoáng hiện rơi quanh <npc_name> của bạn khi mọi dấu hiệu ôi thiu biến mất."
+
+msgid "Rot timer is <context_val:rot_val> seconds."
+msgstr "Thời gian phân hủy là <context_val:rot_val> giây."
+
+msgid "Rot timer is now <context_val:rot_val> seconds."
+msgstr "Thời gian phân hủy hiện là <context_val:rot_val> giây."
