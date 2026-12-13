@@ -41,13 +41,41 @@ class WoundTimerMigrationTests(unittest.TestCase):
         source = (ROOT / "src/bodypart.cpp").read_text(encoding="utf-8")
         update = source.split("void bodypart::update_wounds(", 1)[1].split(
             "bool bodypart::is_within_wound_limit_for_bp(", 1)[0]
-        self.assertIn("new_wounds.emplace_back", update)
-        self.assertIn("if( !ret.message.empty() )", update)
-        self.assertIn("it = wounds.erase( it );", update)
-        self.assertLess(update.index("it = wounds.erase( it );"), update.index("add_wound( new_wd );"))
+        self.assertIn("for( size_t i = last; i > first; )", update)
+        self.assertIn("to_add.emplace_back", update)
+        self.assertIn("if( !res.update.message.empty() )", update)
+        self.assertIn("wounds.erase( wounds.begin() + i );", update)
+        self.assertLess(update.index("wounds.erase("), update.index("add_wound( new_wound );"))
 
     def test_both_medical_debug_views_use_array_without_exposing_debug_to_normal_play(self):
         ui = (ROOT / "src/medical_ui.cpp").read_text(encoding="utf-8")
         self.assertEqual(ui.count("for( const wound_progress_timer &wpt : wd.progress_timer )"), 2)
         self.assertNotIn("wd.wound_progress_timer", ui)
         self.assertIn("if( !debug_mode ) {", ui)
+
+    def test_fractional_hp_is_preserved_in_regen_treatment_and_reader(self):
+        source = (ROOT / "src/wound.cpp").read_text("utf-8")
+        self.assertIn("float wound::get_hp_damage() const", source)
+        self.assertIn("hp_damage * ( 1.f - ( 1.f - retained ) * fract )", source)
+        regen = (ROOT / "src/character_health.cpp").read_text("utf-8")
+        self.assertEqual(regen.count("std::lround( wound_dmg )"), 2)
+        actor = (ROOT / "src/activity_actor.cpp").read_text("utf-8")
+        self.assertIn("std::vector<float> treated_damage;", actor)
+        self.assertIn("for( const float damage : treated_damage )", actor)
+        ui = (ROOT / "src/medical_ui.cpp").read_text("utf-8")
+        self.assertIn('string_format( "hp damage: %.1f\\n", wd.get_hp_damage() )', ui)
+        self.assertIn('string_format( "%.1f (raw %.1f)"', ui)
+
+    def test_eoc_wound_timer_registration_and_stale_timer_guard(self):
+        npc = (ROOT / "src/npctalk.cpp").read_text("utf-8")
+        self.assertIn('"u_mod_wounds", "npc_mod_wounds"', npc)
+        self.assertIn('"u_remove_all_wounds", "npc_remove_all_wounds"', npc)
+        self.assertIn("bp->get_wounds().clear();", npc)
+        source = (ROOT / "src/wound.cpp").read_text("utf-8")
+        advance = source.split("wound_advance_result wound::advance_timers(", 1)[1].split(
+            "bool wound::treatable_by(", 1)[0]
+        self.assertIn("def == type->progress_timer.end()", advance)
+        self.assertIn("timer.duration <= 0_seconds", advance)
+        self.assertIn("is_passive && timer_type.has_flag( json_flag_NO_PASSIVE_PROGRESS )", advance)
+        self.assertIn("std::min( -step_dt, timer.progress )", advance)
+        self.assertIn("filter.matches_timer( timer_type )", advance)

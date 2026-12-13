@@ -11695,7 +11695,7 @@ void fix_wound_activity_actor::finish( player_activity &act, Character &who )
     // Wounds may have healed naturally while the activity was in progress.
     // Remember individual damage before mutating the vector; do not charge
     // for wounds that no longer exist or duplicate a single wound's damage.
-    std::vector<int> treated_damage;
+    std::vector<float> treated_damage;
     for( const wound &wd : bp->get_wounds() ) {
         if( static_cast<int>( treated_damage.size() ) >= amount ) {
             break;
@@ -11722,7 +11722,7 @@ void fix_wound_activity_actor::finish( player_activity &act, Character &who )
     }
     who.invalidate_crafting_inventory();
 
-    for( const int damage : treated_damage ) {
+    for( const float damage : treated_damage ) {
         for( const wound_type_id &id : fix.wounds_added ) {
             bp->add_wound( id, who, damage );
         }

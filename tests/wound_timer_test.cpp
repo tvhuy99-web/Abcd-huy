@@ -1,3 +1,6 @@
+#include <optional>
+#include <vector>
+
 #include "avatar.h"
 #include "bodypart.h"
 #include "calendar.h"
@@ -9,6 +12,8 @@
 
 static const wound_type_id wound_cut_medium( "cut_medium" );
 static const wound_type_id wound_emergency_cut_medium( "emergency_cut_medium" );
+static const flag_id json_flag_MAIN_TIMER( "MAIN_TIMER" );
+static const flag_id json_flag_NO_PASSIVE_PROGRESS( "NO_PASSIVE_PROGRESS" );
 
 TEST_CASE( "legacy_wound_timers_preserve_elapsed_progress", "[wound][save]" )
 {
@@ -66,5 +71,53 @@ TEST_CASE( "intermediate_healing_stage_does_not_erase_reserved_damage", "[wound]
                             R"({"type":"bruise_medium","healing_time":"infinite","healing_progress":600,"wound_progress_timer":["bruise_small",600],"pain":10,"hp_damage":20})" ) );
     REQUIRE( medium.get_main_timer() != nullptr );
     CHECK( medium.healing_percentage() == Approx( 1.f ) );
-    CHECK( medium.get_hp_damage() == 20 );
+    // Mean duration: medium 2.75 days, small 3 days.
+    CHECK( medium.get_hp_damage() == Approx( 20.f * 12.f / 23.f ) );
+}
+
+TEST_CASE( "explicit_wound_timer_changes_preserve_fractional_hp_and_filter", "[wound]" )
+{
+    clear_avatar();
+    avatar &you = get_avatar();
+    wound injury;
+    injury.deserialize( json_loader::from_string(
+                            R"({"type":"bruise_small","healing_time":600,"healing_progress":240,"pain":5,"hp_damage":20.5})" ) );
+    CHECK( injury.get_hp_damage() == Approx( 12.3f ) );
+    wound_timer_filter filter;
+    filter.whitelist_timer_flags = { json_flag_NO_PASSIVE_PROGRESS };
+    CHECK( injury.advance_timers( &you, 60.f, filter, false ).seconds_used == Approx( 0.f ) );
+    CHECK( injury.get_healing_progress() == Approx( 240.f ) );
+    filter.whitelist_timer_flags = { json_flag_MAIN_TIMER };
+    CHECK( injury.advance_timers( &you, 60.f, filter, false ).seconds_used == Approx( 60.f ) );
+    CHECK( injury.get_healing_progress() == Approx( 300.f ) );
+    CHECK( injury.get_hp_damage() == Approx( 10.25f ) );
+    CHECK( injury.advance_timers( &you, -500.f, filter, false ).seconds_used == Approx( 300.f ) );
+    CHECK( injury.get_healing_progress() == Approx( 0.f ) );
+    CHECK( injury.get_hp_damage() == Approx( 20.5f ) );
+}
+
+TEST_CASE( "wound_timer_target_limit_prioritizes_damage_and_respects_bodypart", "[wound]" )
+{
+    clear_avatar();
+    avatar &you = get_avatar();
+    you.remove_all_wounds();
+    bodypart *arm = you.get_part( body_part_arm_l.id() );
+    REQUIRE( arm != nullptr );
+    wound small;
+    small.deserialize( json_loader::from_string(
+                           R"({"type":"bruise_small","healing_time":600,"healing_progress":0,"pain":5,"hp_damage":10})" ) );
+    wound medium;
+    medium.deserialize( json_loader::from_string(
+                            R"({"type":"bruise_medium","healing_time":"infinite","healing_progress":0,"wound_progress_timer":["bruise_small",600],"pain":10,"hp_damage":30})" ) );
+    arm->add_wound( small );
+    arm->add_wound( medium );
+    wound_timer_filter filter;
+    filter.whitelist_timer_flags = { json_flag_MAIN_TIMER };
+    const std::optional<std::vector<bodypart_id>> other = std::vector<bodypart_id>{ body_part_arm_r.id() };
+    CHECK( you.mod_wounds( 60.f, filter, 1, other ) == Approx( 0.f ) );
+    const std::optional<std::vector<bodypart_id>> target = std::vector<bodypart_id>{ body_part_arm_l.id() };
+    CHECK( you.mod_wounds( 60.f, filter, 1, target ) == Approx( 60.f ) );
+    REQUIRE( arm->get_wounds().size() == 2 );
+    CHECK( arm->get_wounds()[0].get_healing_progress() == Approx( 0.f ) );
+    CHECK( arm->get_wounds()[1].get_healing_progress() == Approx( 60.f ) );
 }

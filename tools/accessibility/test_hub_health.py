@@ -68,7 +68,7 @@ class HealthHubTest(unittest.TestCase):
         self.assertIn('wd.get_wound_healing_modifier( you )', body)
         self.assertIn('wd.get_pain_raw()', body)
         self.assertIn('wd.get_hp_damage()', body)
-        self.assertIn('hp damage: %d', body)
+        self.assertIn('hp damage: %.1f', body)
         # Access the effective remaining damage through the public method;
         # wound::hp_damage is private and cannot be used from this UI.
         self.assertNotIn('wd.hp_damage', body)

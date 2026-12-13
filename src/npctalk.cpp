@@ -162,6 +162,7 @@
 #include "vpart_range.h"
 #include "weather.h"
 #include "weighted_list.h"
+#include "wound.h"
 
 class recipe_subset;
 
@@ -2494,6 +2495,89 @@ talk_effect_fun_t::func f_remove_wound( const JsonObject &jo, std::string_view m
             bp->remove_all_wounds_of_type( wd_id );
         }
 
+    };
+}
+
+talk_effect_fun_t::func f_remove_all_wounds( const JsonObject &jo, std::string_view member,
+        std::string_view, bool is_npc )
+{
+    str_or_var bodypart_var;
+    mandatory( jo, false, member, bodypart_var );
+
+    return [is_npc, bodypart_var]( dialogue & d ) {
+        Character *ch = d.actor( is_npc )->get_character();
+        const bodypart_str_id part_id( bodypart_var.evaluate( d ) );
+        if( !ch || !part_id.is_valid() ) {
+            return;
+        }
+        if( bodypart *bp = ch->get_part( part_id.id() ) ) {
+            bp->get_wounds().clear();
+        }
+    };
+}
+
+talk_effect_fun_t::func f_mod_wounds( const JsonObject &jo, std::string_view member,
+                                      std::string_view, bool is_npc )
+{
+    duration_or_var duration;
+    mandatory( jo, false, member, duration );
+
+    dbl_or_var max_targets;
+    optional( jo, false, "max_targets", max_targets, 0 );
+
+    wound_timer_filter filter;
+    optional( jo, false, "whitelist_timer_flags", filter.whitelist_timer_flags );
+    optional( jo, false, "excluded_wound_flags", filter.excluded_wound_flags );
+    optional( jo, false, "whitelist_bp_types", filter.whitelist_bp_types );
+    optional( jo, false, "blacklist_bp_types", filter.blacklist_bp_types );
+    optional( jo, false, "whitelist_bp_flags", filter.whitelist_bp_flags );
+    optional( jo, false, "blacklist_bp_flags", filter.blacklist_bp_flags );
+
+    std::optional<std::vector<str_or_var>> target_parts;
+    if( jo.has_array( "target_part" ) ) {
+        std::vector<str_or_var> parts;
+        for( const JsonValue jv : jo.get_array( "target_part" ) ) {
+            parts.emplace_back( get_str_or_var( jv, "target_part" ) );
+        }
+        target_parts = std::move( parts );
+    } else if( jo.has_member( "target_part" ) ) {
+        str_or_var tp;
+        mandatory( jo, false, "target_part", tp );
+        target_parts = std::vector<str_or_var> { std::move( tp ) };
+    }
+
+    std::optional<var_info> out_var;
+    if( jo.has_object( "out_var" ) ) {
+        out_var = read_var_info( jo.get_object( "out_var" ) );
+    }
+
+    return [duration, filter, max_targets, target_parts, out_var, is_npc]( dialogue & d ) {
+        const float dt_seconds = to_seconds<float>( duration.evaluate( d ) );
+        const double requested_targets = max_targets.evaluate( d );
+        if( !std::isfinite( requested_targets ) ) {
+            return;
+        }
+        const int targets = static_cast<int>( std::clamp( requested_targets, 0.0,
+                             static_cast<double>( INT_MAX ) ) );
+
+        std::optional<std::vector<bodypart_id>> bps;
+        if( target_parts.has_value() ) {
+            bps.emplace();
+            bps->reserve( target_parts->size() );
+            for( const str_or_var &tp : *target_parts ) {
+                const bodypart_str_id bp_str( tp.evaluate( d ) );
+                if( !bp_str.is_valid() ) {
+                    debugmsg( "u_mod_wounds: invalid bodypart/s id '%s'", bp_str.str() );
+                    continue;
+                }
+                bps->emplace_back( bp_str.id() );
+            }
+        }
+
+        const float used = d.actor( is_npc )->mod_wounds( dt_seconds, filter, targets, bps );
+        if( out_var.has_value() ) {
+            write_var_value( out_var->type, out_var->name, &d, static_cast<double>( used ) );
+        }
     };
 }
 
@@ -7262,6 +7346,8 @@ parsers = {
     { "u_pick_bodypart", "npc_pick_bodypart", jarg::member, &talk_effect_fun::f_pick_bodypart },
     { "u_add_wound", "npc_add_wound", jarg::member, &talk_effect_fun::f_add_wound },
     { "u_remove_wound", "npc_remove_wound", jarg::member, &talk_effect_fun::f_remove_wound },
+    { "u_remove_all_wounds", "npc_remove_all_wounds", jarg::member, &talk_effect_fun::f_remove_all_wounds },
+    { "u_mod_wounds", "npc_mod_wounds", jarg::member | jarg::array, &talk_effect_fun::f_mod_wounds },
     { "toggle_npc_rule", jarg::member, &talk_effect_fun::f_toggle_npc_rule },
     { "set_npc_rule", jarg::member, &talk_effect_fun::f_set_npc_rule },
     { "clear_npc_rule", jarg::member, &talk_effect_fun::f_clear_npc_rule },

@@ -205,7 +205,7 @@ std::string medical_ui::get_limb_wounds( const Character &you_ref, const bodypar
                                              wd.get_pain_raw() );
                 // Report the remaining wound HP damage via its public accessor.
                 // The original unhealed damage is intentionally private.
-                detail_str += string_format( "hp damage: %d\n", wd.get_hp_damage() );
+                detail_str += string_format( "hp damage: %.1f\n", wd.get_hp_damage() );
                 if( !wd.progress_timer.empty() ) {
                     detail_str += "progresses:\n";
                     for( const wound_progress_timer &wpt : wd.progress_timer ) {
@@ -337,7 +337,8 @@ void medical_ui::print_debug_wound_info( const Character &you, const bodypart_id
                                           wd.get_pain_raw() ) );
             ImGui::TableNextColumn();
             // damage
-            cataimgui::draw_colored_text( string_format( "%d (raw %d)", wd.get_hp_damage(), wd.hp_damage ) );
+            cataimgui::draw_colored_text( string_format( "%.1f (raw %.1f)", wd.get_hp_damage(),
+                                          wd.hp_damage ) );
             ImGui::TableNextColumn();
             // mics
             cataimgui::draw_colored_text( "[hover]" );
