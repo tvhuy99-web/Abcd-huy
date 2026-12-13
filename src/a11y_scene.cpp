@@ -319,7 +319,11 @@ void collect_tile( scan_results &result, map &here, const tripoint_bub_ms &p,
         result.dangers.push_back( { remove_color_tags( hazard.name() ), world } );
     }
     for( const auto &field_at : here.field_at( p ) ) {
-        result.dangers.push_back( { remove_color_tags( field_at.second.name() ), world } );
+        const std::string label = remove_color_tags( field_at.second.name() );
+        if( label.find_first_not_of( " \t\r\n" ) == std::string::npos ) {
+            continue;
+        }
+        result.dangers.push_back( { label, world } );
     }
     const optional_vpart_position vehicle_part = here.veh_at( p );
     if( vehicle_part ) {

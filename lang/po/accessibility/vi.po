@@ -8553,3 +8553,53 @@ msgstr "Có lẽ nếu đi theo ánh sáng mờ nhạt, bạn sẽ tìm được
 
 msgid "Far away, a large mass moves through the emptiness, and vanishes.  A faint glow remains in the point where it pierced through."
 msgstr "Ở đằng xa, một khối lớn di chuyển xuyên qua khoảng không rồi biến mất.  Một ánh sáng mờ nhạt còn lại tại điểm nó xuyên qua."
+
+msgid "Inhuman Migraine"
+msgstr "Đau nửa đầu do dị giới"
+
+msgid "Some alien mind reached out and touched yours with the finesse and gentleness of a sledgehammer.  Your head throbs like it'll explode, and it's hard to think."
+msgstr "Một ý thức xa lạ vươn tới và chạm vào tâm trí bạn thô bạo như một cú búa tạ.  Đầu bạn đau nhói như sắp nổ tung, khiến bạn khó suy nghĩ."
+
+msgid "You feel a sudden, violent sensation of vertigo as your head is flooded with noise."
+msgstr "Bạn đột nhiên chóng mặt dữ dội khi tiếng ồn tràn ngập tâm trí."
+
+msgid "crowned one's head"
+msgid_plural "crowned one heads"
+msgstr[0] "đầu của Kẻ Đội Vương Miện"
+
+msgid "A vaguely pyramidal monolith of smooth stone that was once the head of some abominable creature.  Its completely solid, with no indication it was attached to a living thing, and no clue as to how it functioned."
+msgstr "Một khối đá nhẵn có hình gần giống kim tự tháp, từng là đầu của một sinh vật ghê rợn.  Nó hoàn toàn đặc, không có dấu hiệu từng gắn với sinh vật sống và không rõ đã hoạt động như thế nào."
+
+msgid "wiry peritoneum"
+msgid_plural "wiry peritoneums"
+msgstr[0] "màng bụng dạng dây kim loại"
+
+msgid "Some unidentified internal tissue composed of fibrous silvery wires and stalks.  It appears inorganic, but naturally formed."
+msgstr "Một loại mô nội tạng chưa xác định, gồm những sợi và cuống màu bạc.  Nó có vẻ vô cơ nhưng lại hình thành tự nhiên."
+
+msgid "metallic stoma"
+msgid_plural "metallic stomata"
+msgstr[0] "lỗ mở kim loại"
+
+msgid "A ring of metal housing a partially organic valve or sphincter, which was once an opening for a bizarre digestive system."
+msgstr "Một vòng kim loại bao quanh van hoặc cơ thắt có một phần là mô hữu cơ, từng là lỗ mở của một hệ tiêu hóa kỳ dị."
+
+msgid "nerve thing"
+msgid_plural "nerve things"
+msgstr[0] "vật thể thần kinh"
+
+msgid "a fronded, almost parasitic looking strand of golden wiring that ran within something's spinal cord.  It gives off a foul odor."
+msgstr "Một bó dây vàng phân nhánh, trông gần như sinh vật ký sinh, từng chạy trong tủy sống của thứ gì đó.  Nó bốc mùi hôi thối."
+
+msgid "crowned one"
+msgid_plural "crowned ones"
+msgstr[0] "Kẻ Đội Vương Miện"
+
+msgid "A bipedal creature the size and build of an adult gorilla, walking on its knuckles and covered in a coat of silver fur.  Instead of a head, a massive trapezoidal obelisk of some sort of stone sits atop its shoulders, featureless apart from a circular indent on the front.  The air ripples slightly around the obelisk's edges."
+msgstr "Một sinh vật hai chân có kích thước và vóc dáng như khỉ đột trưởng thành, di chuyển bằng các đốt ngón tay và phủ lông bạc.  Thay cho đầu là một trụ đá hình thang đồ sộ nằm trên vai, không có đặc điểm nào ngoài một vết lõm hình tròn ở mặt trước.  Không khí gợn nhẹ quanh các cạnh của trụ đá."
+
+msgid "Crowned One Pack"
+msgstr "Đàn Kẻ Đội Vương Miện"
+
+msgid "A pack of crowned ones is here."
+msgstr "Có một đàn Kẻ Đội Vương Miện ở đây."

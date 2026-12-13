@@ -1656,7 +1656,11 @@ unrestricted_tile scan_unrestricted_tile( const tripoint_bub_ms &position )
     }
     tile.impassable = here.impassable( position );
     for( const auto &entry : here.field_at( position ) ) {
-        tile.fields.push_back( remove_color_tags( entry.second.name() ) );
+        const std::string label = remove_color_tags( entry.second.name() );
+        if( label.find_first_not_of( " \t\r\n" ) == std::string::npos ) {
+            continue;
+        }
+        tile.fields.push_back( label );
     }
     const trap &hazard = here.tr_at( position );
     if( !hazard.is_null() ) {

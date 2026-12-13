@@ -470,6 +470,10 @@ void update_automatic_radar( const tripoint_bub_ms &origin )
                 }
                 for( const auto &field : here.field_at( p ) ) {
                     const std::string label = field.second.name();
+                    // Invisible fields can use a whitespace-only placeholder name.
+                    if( label.find_first_not_of( " \t\r\n" ) == std::string::npos ) {
+                        continue;
+                    }
                     add( contacts, radar_hazards, "field:" + position_id + ":" + label,
                          label, delta );
                 }

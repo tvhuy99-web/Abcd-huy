@@ -206,6 +206,9 @@ tile_observation observe_tile( const tripoint_bub_ms &position )
         // the strength is explicit rather than implied by the name alone.
         const field_entry &field = entry.second;
         std::string field_name = field.name();
+        if( field_name.find_first_not_of( " \t\r\n" ) == std::string::npos ) {
+            continue;
+        }
         if( field.get_field_intensity() > 1 ) {
             field_name = string_format( _( "%1$s, intensity %2$d of %3$d" ), field_name,
                                         field.get_field_intensity(),
