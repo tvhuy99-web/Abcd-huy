@@ -9313,3 +9313,30 @@ msgstr "Cầm máu (nâng cao)"
 
 msgid "Practice staunching bleeding on different limbs and less accessible parts of your body using both hands and each of your hands alone."
 msgstr "Luyện cầm máu ở các chi và những vị trí khó tiếp cận trên cơ thể bằng cả hai tay hoặc từng tay riêng lẻ."
+
+msgid "tail sleeve"
+msgid_plural "tail sleeves"
+msgstr[0] "Ống bọc đuôi"
+
+msgid "A long cotton sleeve made to fit over a tail, if you have one.  It's tailored to your own particular anatomy, and will provide a modest amount of warmth."
+msgstr "Một ống bọc dài bằng vải cotton dành cho đuôi, nếu bạn có đuôi. Nó được may theo cấu tạo cơ thể riêng của bạn và giữ ấm ở mức vừa phải."
+
+msgid "leather tail sleeve"
+msgid_plural "leather tail sleeves"
+msgstr[0] "Ống bọc đuôi bằng da"
+
+msgid "A long sleeve made out of leather.  Will protect your tail from scrapes, but the stiffness of the material greatly restricts the tail's natural range of motion, more so with thinner tails."
+msgstr "Một ống bọc dài bằng da. Nó bảo vệ đuôi khỏi trầy xước, nhưng độ cứng của da hạn chế đáng kể tầm cử động tự nhiên của đuôi, đặc biệt là đuôi mảnh."
+
+msgid "cut-resistant tail sleeve"
+msgid_plural "cut-resistant tail sleeves"
+msgstr[0] "Ống bọc đuôi chống cắt"
+
+msgid "A long sleeve made out of cut-resistant fabric.  Will protect your tail from scrapes, but restricts its ability to move somewhat, more so if you have a thinner tail."
+msgstr "Một ống bọc dài bằng vải chống cắt. Nó bảo vệ đuôi khỏi trầy xước, nhưng phần nào hạn chế cử động, đặc biệt nếu đuôi của bạn mảnh."
+
+msgid "tail sleeves"
+msgstr "Ống bọc đuôi"
+
+msgid "Recipes related to tailoring tail sleeves, for mutated anatomy"
+msgstr "Các công thức may ống bọc đuôi dành cho cơ thể đã đột biến."
