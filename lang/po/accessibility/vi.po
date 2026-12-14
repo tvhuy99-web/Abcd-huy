@@ -9340,3 +9340,18 @@ msgstr "Ống bọc đuôi"
 
 msgid "Recipes related to tailoring tail sleeves, for mutated anatomy"
 msgstr "Các công thức may ống bọc đuôi dành cho cơ thể đã đột biến."
+
+msgid "You shrug off a brief moment of disorientation.  You're somewhere else."
+msgstr "Bạn nhanh chóng vượt qua cảm giác mất phương hướng thoáng qua. Bạn đã đến một nơi khác."
+
+msgid "Something assaults your senses and they prickle.  You feel partially protected from it, but something is still off."
+msgstr "Có thứ gì đó tác động mạnh lên các giác quan, khiến bạn thấy nhức nhối. Bạn được bảo vệ phần nào, nhưng vẫn cảm thấy có điều bất thường."
+
+msgid "All of your senses prickle.  Something is wrong."
+msgstr "Mọi giác quan của bạn đều nhức nhối. Có điều gì đó không ổn."
+
+msgid "You shrug off a brief wave of nausea."
+msgstr "Bạn nhanh chóng vượt qua một cơn buồn nôn thoáng qua."
+
+msgid "You feel nauseated."
+msgstr "Bạn cảm thấy buồn nôn."
