@@ -60,13 +60,44 @@ class WoundTimerMigrationTests(unittest.TestCase):
         self.assertIn("float wound::get_hp_damage() const", source)
         self.assertIn("hp_damage * ( 1.f - ( 1.f - retained ) * fract )", source)
         regen = (ROOT / "src/character_health.cpp").read_text("utf-8")
-        self.assertEqual(regen.count("std::lround( wound_dmg )"), 2)
+        self.assertEqual(regen.count("->get_wound_hp_damage()"), 2)
+        bodypart = (ROOT / "src/bodypart.cpp").read_text("utf-8")
+        total = bodypart.split("int bodypart::get_wound_hp_damage() const", 1)[1].split("\n}", 1)[0]
+        self.assertIn("float total = 0.f;", total)
+        self.assertIn("total += wd.get_hp_damage();", total)
+        self.assertIn("std::lround( total )", total)
         actor = (ROOT / "src/activity_actor.cpp").read_text("utf-8")
         self.assertIn("std::vector<float> treated_damage;", actor)
         self.assertIn("for( const float damage : treated_damage )", actor)
         ui = (ROOT / "src/medical_ui.cpp").read_text("utf-8")
         self.assertIn('string_format( "hp damage: %.1f\\n", wd.get_hp_damage() )', ui)
         self.assertIn('string_format( "%.1f (raw %.1f)"', ui)
+
+    def test_active_wound_healing_restores_only_unlocked_hp(self):
+        source = (ROOT / "src/bodypart.cpp").read_text("utf-8")
+        body = source.split("float bodypart::advance_wounds(", 1)[1].split("\n}", 1)[0]
+        self.assertIn("!is_passive && dt_seconds > 0.f", body)
+        self.assertIn("total_used > 0.f && get_hp_cur() > 0", body)
+        self.assertIn("dmg_before - dmg_after", body)
+        self.assertIn("get_hp_max() - dmg_after", body)
+        self.assertIn("set_hp_cur( std::min( cap, get_hp_cur() + unlocked ) )", body)
+
+    def test_nanobot_and_ra21e_wound_effects(self):
+        data = ROOT / "data/json"
+        implants = json.loads((data / "bionics.json").read_text("utf-8"))
+        nanobots = next(row for row in implants if row["id"] == "bio_nanobots")
+        self.assertEqual(nanobots["processed_eocs"], ["EOC_bio_nanobots"])
+        effects = json.loads((data / "effects.json").read_text("utf-8"))
+        self.assertTrue({"ra21e_healing", "ra21e_overdose"} <= {row["id"] for row in effects})
+        wounds = json.loads((data / "wounds/bash_wounds.json").read_text("utf-8"))
+        self.assertEqual(sum("BONE_WOUND" in row.get("flags", []) for row in wounds), 2)
+        med = json.loads((data / "effects_on_condition/medicine_eocs/regen_serum_eoc.json").read_text("utf-8"))
+        tick = next(row for row in med if row["id"] == "EOC_ra21e_healing_tick")
+        self.assertIn("BONE_WOUND", tick["effect"][0]["excluded_wound_flags"])
+        iuse = (ROOT / "src/iuse.cpp").read_text("utf-8")
+        body = iuse.split("std::optional<int> iuse::jet_injector(", 1)[1].split("\n}", 1)[0]
+        self.assertIn("effect_on_condition_EOC_jet_injector_use->activate( d );", body)
+        self.assertNotIn("healall(", body)
 
     def test_eoc_wound_timer_registration_and_stale_timer_guard(self):
         npc = (ROOT / "src/npctalk.cpp").read_text("utf-8")

@@ -9367,3 +9367,36 @@ msgstr "Đóng hộp thực phẩm tại nhà"
 
 msgid "Whether it was something practiced in your family or something you took up to extend the shelf life of your groceries, you know how to preserve produce and meat in cans or mason jars.  With the electricity down and refrigerators dead, saying your skills could come in handy is an understatement."
 msgstr "Dù là truyền thống gia đình hay kỹ năng bạn học để kéo dài thời hạn bảo quản thực phẩm, bạn biết cách bảo quản rau quả và thịt trong hộp hoặc lọ thủy tinh. Khi điện đã mất và tủ lạnh ngừng hoạt động, kỹ năng của bạn sẽ vô cùng hữu ích."
+
+msgid "RA21E active"
+msgstr "RA21E đang có tác dụng"
+
+msgid "The cellular repair compounds are actively healing your wounds."
+msgstr "Các hợp chất phục hồi tế bào đang chữa lành vết thương của bạn."
+
+msgid "RA21E overdose"
+msgstr "Quá liều RA21E"
+
+msgid "Severe RA21E overdose"
+msgstr "Quá liều RA21E nghiêm trọng"
+
+msgid "Severe cardiovascular strain and feverish tremors are sapping your strength."
+msgstr "Tim mạch chịu áp lực nặng nề và những cơn run do sốt đang làm bạn suy yếu."
+
+msgid "Your whole body is screaming in pain from the chemical overload!"
+msgstr "Toàn thân bạn đau đớn dữ dội vì quá tải hóa chất!"
+
+msgid "An injury to a bone"
+msgstr "Tổn thương xương"
+
+msgid "You inject yourself with the jet injector."
+msgstr "Bạn tự tiêm bằng ống tiêm phản lực."
+
+msgid "Your heart skips a few beats, and there's a metallic taste in your mouth.  You've hit the safe daily limit for RA21E."
+msgstr "Tim bạn lỡ vài nhịp và miệng có vị kim loại. Bạn đã đạt giới hạn RA21E an toàn trong ngày."
+
+msgid "Your heart is beating alarmingly fast!!"
+msgstr "Tim bạn đang đập nhanh đến mức đáng báo động!"
+
+msgid "Your chest seizes in agony the second the injector fires!"
+msgstr "Ngực bạn đau thắt dữ dội ngay khi ống tiêm hoạt động!"
