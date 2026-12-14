@@ -9493,3 +9493,18 @@ msgstr "Nọc độc thấm vào vết thương"
 
 msgid "You inject venom into %s"
 msgstr "Bạn tiêm nọc độc vào %s"
+
+msgid "Stun 2 turns, crit only, min 4 melee"
+msgstr "Làm choáng 2 lượt, chỉ khi chí mạng, cận chiến tối thiểu cấp 4"
+
+msgid "Offhand Strike"
+msgstr "Đòn tay còn lại"
+
+msgid "A quick, basic punch while your weapon is wrapped around the enemy."
+msgstr "Một cú đấm nhanh, cơ bản bằng tay còn lại khi vũ khí của bạn đang quấn quanh kẻ địch."
+
+msgid "You punch %s with your free hand"
+msgstr "Bạn đấm %s bằng tay còn lại"
+
+msgid "<npcname> punches %s with their free hand"
+msgstr "<npcname> đấm %s bằng tay còn lại"
