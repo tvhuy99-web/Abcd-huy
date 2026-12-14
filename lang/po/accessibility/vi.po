@@ -9400,3 +9400,96 @@ msgstr "Tim bạn đang đập nhanh đến mức đáng báo động!"
 
 msgid "Your chest seizes in agony the second the injector fires!"
 msgstr "Ngực bạn đau thắt dữ dội ngay khi ống tiêm hoạt động!"
+
+msgid "Sculpted tail"
+msgstr "Đuôi được tạo hình"
+
+msgid "A base trait for tail mutations."
+msgstr "Đặc điểm cơ sở cho các đột biến đuôi."
+
+msgid "Stubby Tail"
+msgstr "Đuôi cụt"
+
+msgid "You have a short, stubby tail, like a rabbit's."
+msgstr "Bạn có chiếc đuôi ngắn và cụt như đuôi thỏ."
+
+msgid "Long Tail"
+msgstr "Đuôi dài"
+
+msgid "You have a long, graceful tail, like that of a big cat.  Prevents wearing non-fabric pants."
+msgstr "Bạn có chiếc đuôi dài, uyển chuyển như đuôi mèo lớn. Không thể mặc quần làm từ vật liệu không phải vải."
+
+msgid "Cattle Tail"
+msgstr "Đuôi bò"
+
+msgid "You have a long tail with a tuft on the end.  Prevents wearing non-fabric pants."
+msgstr "Bạn có chiếc đuôi dài với một túm lông ở đầu. Không thể mặc quần làm từ vật liệu không phải vải."
+
+msgid "Rodent Tail"
+msgstr "Đuôi loài gặm nhấm"
+
+msgid "You have a long but hairless tail.  Prevents wearing non-fabric pants."
+msgstr "Bạn có chiếc đuôi dài nhưng không có lông. Không thể mặc quần làm từ vật liệu không phải vải."
+
+msgid "Thick Tail"
+msgstr "Đuôi dày"
+
+msgid "You have a long, thick, lizardlike tail.  Prevents wearing non-fabric pants."
+msgstr "Bạn có chiếc đuôi dài, dày như đuôi thằn lằn. Không thể mặc quần làm từ vật liệu không phải vải."
+
+msgid "Fluffy Tail"
+msgstr "Đuôi xù"
+
+msgid "You have a long, fluffy-furred tail.  Prevents wearing non-fabric pants."
+msgstr "Bạn có chiếc đuôi dài phủ đầy lông xù. Không thể mặc quần làm từ vật liệu không phải vải."
+
+msgid "Tail Spike"
+msgstr "Gai đuôi"
+
+msgid "Your tail ends in a sharp, retractable blade."
+msgstr "Đuôi của bạn có một lưỡi sắc có thể thu vào ở đầu."
+
+msgid "Theriiform"
+msgstr "Dạng thú (Theriiform)"
+
+msgid "You have a peaceful vision of the primordial gardens of Earth."
+msgstr "Bạn thấy một viễn cảnh yên bình về những khu vườn nguyên thủy của Trái Đất."
+
+msgid "Millions of years of Earth based evolution express themselves across your body in all their varied glories."
+msgstr "Hàng triệu năm tiến hóa trên Trái Đất biểu hiện trên cơ thể bạn với muôn hình muôn vẻ."
+
+msgid "You thwap %s with your tail."
+msgstr "Bạn quất đuôi vào %s."
+
+msgid "Tail Slash"
+msgstr "Chém bằng đuôi"
+
+msgid "Tail Stab"
+msgstr "Đâm bằng đuôi"
+
+msgid "You slash %s with your tail"
+msgstr "Bạn chém %s bằng đuôi"
+
+msgid "<npcname> slashes %s with their tail"
+msgstr "<npcname> chém %s bằng đuôi"
+
+msgid "You slash and setup a stab on %s using your tail"
+msgstr "Bạn chém %s và chuẩn bị đâm tiếp bằng đuôi"
+
+msgid "<npcname> slashes and stabs %s with their tail"
+msgstr "<npcname> chém và đâm %s bằng đuôi"
+
+msgid "You drive your tail into %s"
+msgstr "Bạn đâm đuôi vào %s"
+
+msgid "<npcname> stabs %s with their tail"
+msgstr "<npcname> đâm %s bằng đuôi"
+
+msgid "You drive your tail deep into %s"
+msgstr "Bạn đâm đuôi sâu vào %s"
+
+msgid "Venom seeps into the wound"
+msgstr "Nọc độc thấm vào vết thương"
+
+msgid "You inject venom into %s"
+msgstr "Bạn tiêm nọc độc vào %s"
