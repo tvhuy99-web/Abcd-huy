@@ -1643,12 +1643,12 @@ void Item_factory::finalize()
 #if defined(__ANDROID__)
     const auto item_post_ready = std::chrono::steady_clock::now();
     DebugLog( D_INFO, D_MAIN ) << "A11Y_LOAD_DETAIL phase=items repairs_index_ms=" <<
-                              std::chrono::duration_cast<std::chrono::milliseconds>(
-                                  repair_index_ready - finalize_started ).count() <<
-                              " finalize_post_ms=" <<
-                              std::chrono::duration_cast<std::chrono::milliseconds>(
-                                  item_post_ready - repair_index_ready ).count() <<
-                              " repair_tools=" << repair_tools.size();
+                               std::chrono::duration_cast<std::chrono::milliseconds>(
+                                   repair_index_ready - finalize_started ).count() <<
+                               " finalize_post_ms=" <<
+                               std::chrono::duration_cast<std::chrono::milliseconds>(
+                                   item_post_ready - repair_index_ready ).count() <<
+                               " repair_tools=" << repair_tools.size();
 #endif
 
     // We may actually have some runtimes here - ones loaded from saved game

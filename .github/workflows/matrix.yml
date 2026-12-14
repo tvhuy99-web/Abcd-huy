@@ -289,7 +289,11 @@ jobs:
       if: ${{ env.SKIP == 'false' && runner.os == 'macOS' && matrix.tiles == 1 }}
       run: |
           HOMEBREW_NO_AUTO_UPDATE=yes HOMEBREW_NO_INSTALL_CLEANUP=yes \
-              brew install pkgconf sdl3 sdl3_image sdl3_ttf sdl3_mixer
+              brew install pkgconf sdl3 sdl3_image sdl3_ttf sdl3_mixer readline
+          # SDL3_mixer pulls in FluidSynth, whose readline dependency is keg-only on macOS.
+          export PKG_CONFIG_PATH="$(brew --prefix readline)/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+          pkg-config --cflags --libs sdl3-mixer
+          echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH" >> "$GITHUB_ENV"
     - name: prepare
       if: ${{ env.SKIP == 'false' }}
       run: bash ./build-scripts/requirements.sh

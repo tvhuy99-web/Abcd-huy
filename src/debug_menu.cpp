@@ -5079,7 +5079,7 @@ void execute_action( debug_menu_index action )
         return;
     }
     if( a11y::enabled() && !query_yn( _( "Run this debug command? It may permanently "
-                                          "change your character or world. Continue?" ) ) ) {
+                                         "change your character or world. Continue?" ) ) ) {
         return;
     }
     achievements_tracker &achievements = get_achievements();

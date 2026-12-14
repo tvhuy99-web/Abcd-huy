@@ -29,7 +29,8 @@ public class UnitSpeechTest {
         Locale vi = Locale.forLanguageTag("vi-VN");
         String units = "20°C; 68°F; 60 km/h; 2 mSv/h; 5 kJ; 90 kcal; 100 mL";
         eq(ReaderSpokenText.expandVietnameseUnits(units, vi),
-           "20 độ C; 68 độ F; 60 ki lô mét trên giờ; 2 mi li si vớt trên giờ; 5 ki lô jun; 90 ki lô ca lo; 100 mi li lít");
+           "20 độ C; 68 độ F; 60 ki lô mét trên giờ; 2 mi li si vớt trên giờ; "
+           + "5 ki lô jun; 90 ki lô ca lo; 100 mi li lít");
         eq(ReaderSpokenText.expandVietnameseUnits(units, Locale.ENGLISH), units);
         eq(ReaderSpokenText.expandVietnameseUnits(units, null), units);
         eq(ReaderSpokenText.clean(units), units);

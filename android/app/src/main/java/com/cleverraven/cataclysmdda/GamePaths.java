@@ -105,6 +105,72 @@ public final class GamePaths {
         }
     }
 
+    // Capture both the intended action and the exact paths at confirmation time.
+    // Mount changes must not turn a relink into a copy or vice versa.
+    static final class Recovery {
+        final String previous;
+        final File legacy;
+        final File target;
+        final boolean copyLegacy;
+
+        private Recovery(String previous, File legacy, File target) {
+            this.previous = previous;
+            this.legacy = legacy;
+            this.target = target;
+            copyLegacy = !target.exists();
+        }
+    }
+
+    static Recovery recoveryOption(Context context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !isUserDirMigrated(context)) {
+            return null;
+        }
+        File legacy = installRoot(context);
+        File target = userRoot(context);
+        if (legacy == null || target == null || activeUserRoot(context) != null) { return null; }
+        if (target.exists() && (!target.isDirectory() || !target.canRead() || !target.canWrite())) {
+            return null;
+        }
+        return new Recovery(migratedPath(context), legacy, target);
+    }
+
+    static synchronized boolean recoverUserDir(Context context, Recovery approved) {
+        migrating = true;
+        try {
+            Recovery current = recoveryOption(context);
+            if (current == null || !current.previous.equals(approved.previous)
+                    || !current.target.equals(approved.target) || !current.legacy.equals(approved.legacy)
+                    || current.copyLegacy != approved.copyLegacy) {
+                throw new IOException("Storage changed since confirmation");
+            }
+            if (approved.copyLegacy) {
+                String[] bundled = context.getAssets().list("gfx");
+                if (bundled == null) { throw new IOException("Cannot list bundled tilesets"); }
+                UserDataMigration.recoverMissing(approved.legacy, approved.target,
+                        new HashSet<>(Arrays.asList(bundled)));
+            } else {
+                UserDataMigration.verifyPlayerData(approved.target);
+            }
+            if (!approved.target.equals(userRoot(context)) || !approved.target.canWrite()) {
+                throw new IOException("Recovered storage unavailable");
+            }
+            String path = approved.target.getAbsolutePath();
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+            if (!path.equals(approved.previous)
+                    && !prefs.edit().putString(MIGRATED_TO_PREFERENCE, path).commit()) {
+                // Never clear this key: doing so implicitly selects the old copy.
+                prefs.edit().putString(MIGRATED_TO_PREFERENCE, approved.previous).commit();
+                throw new IOException("Cannot persist recovered location");
+            }
+            return activeUserRoot(context) != null;
+        } catch (IOException | RuntimeException e) {
+            Log.e(TAG, "Player folder recovery failed; originals retained", e);
+            return false;
+        } finally {
+            migrating = false;
+        }
+    }
+
     private static String volumeOf(File path) {
         String absolute = path.getAbsolutePath();
         int android = absolute.indexOf(File.separator + "Android" + File.separator);

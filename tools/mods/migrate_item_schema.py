@@ -156,6 +156,7 @@ def normalize_text_style(value):
         parts.append((True, token.group()))
         end = token.end()
     parts.append((False, value[end:]))
+
     def fix(text):
         text = text.replace("loại !!VUI NHẤT!!", "loại VUI NHẤT!!")
         text = text.replace("...", "…")
@@ -315,8 +316,9 @@ def migrate_mods(target, folders=FOLDERS, check=False):
         overlay_kind = next((k for k, v in OVERLAYS.items() if v["folder"] == name), None)
         overlay = load_overlay(overlay_kind) if overlay_kind else {}
         for path in sorted(folder.rglob("*.json")):
-            if path.is_symlink() or any(p.is_symlink() for p in path.parents
-                                       if p != target and target in p.parents):
+            if path.is_symlink() or any(
+                p.is_symlink() for p in path.parents if p != target and target in p.parents
+            ):
                 raise ValueError(f"Refusing symbolic link: {path}")
             try:
                 original = json.loads(path.read_text(encoding="utf-8-sig"))

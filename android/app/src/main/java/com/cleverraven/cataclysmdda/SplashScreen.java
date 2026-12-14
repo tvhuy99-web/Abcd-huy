@@ -57,6 +57,7 @@ public class SplashScreen extends Activity {
     private boolean installationRunning;
     private boolean migrationRunning;
     private ProgressDialog migrationDialog;
+    private AlertDialog recoveryDialog;
     // The game Activity is launched exactly once per SplashScreen instance:
     // repeated triggers (resume, dialog buttons, the Start button) and a
     // queued delayed start must not stack a second launch (R03.2).
@@ -406,6 +407,7 @@ public class SplashScreen extends Activity {
         if (soundpackInstaller != null) { soundpackInstaller.cancel(); }
         if (soundpackDialog != null) { soundpackDialog.dismiss(); }
         if (migrationDialog != null) { migrationDialog.dismiss(); migrationDialog = null; }
+        if (recoveryDialog != null) { recoveryDialog.dismiss(); }
         if (bootstrapSpeech != null) { bootstrapSpeech.close(); }
         super.onDestroy();
     }
@@ -444,7 +446,8 @@ public class SplashScreen extends Activity {
     
     protected void installOrRun() {
         Log.e(TAG, "onCreate()");
-        if (installationRunning || migrationRunning || gameStartLaunched) { return; }
+        if (installationRunning || migrationRunning || gameStartLaunched
+                || (recoveryDialog != null && recoveryDialog.isShowing())) { return; }
         accessibilityServicesAlert.dismiss();
         // No external storage, no game data and no install target: report
         // it with a way back instead of crashing on a null path.
@@ -463,7 +466,7 @@ public class SplashScreen extends Activity {
             // Show an alert box if the game crashed last time
             File userRoot = GamePaths.activeUserRoot(this);
             if (userRoot == null) {
-                showExternalStorageUnavailable(this::installOrRun);
+                showPlayerStorageUnavailable(this::installOrRun);
                 return;
             }
             File crashAlertPrompt = new File(userRoot, "config/crash.log.prompt");
@@ -815,7 +818,7 @@ public class SplashScreen extends Activity {
             }
             File playerRoot = GamePaths.activeUserRoot(SplashScreen.this);
             if (playerRoot == null) {
-                showExternalStorageUnavailable(() -> startGameActivity(false));
+                showPlayerStorageUnavailable(() -> startGameActivity(false));
                 return;
             }
             ReaderBackupArchive backupArchive = new ReaderBackupArchive(playerRoot,
@@ -901,10 +904,54 @@ public class SplashScreen extends Activity {
         showGameStartRestoreBusy();
     }
 
+    private void showPlayerStorageUnavailable(Runnable retry) {
+        GamePaths.Recovery option = GamePaths.recoveryOption(this);
+        if (option == null) {
+            showExternalStorageUnavailable(retry);
+            return;
+        }
+        String message = getString(option.copyLegacy ? R.string.recoverLegacyPrompt
+                : R.string.relinkPlayerPrompt, option.target.getAbsolutePath());
+        int confirm = option.copyLegacy ? R.string.recoverLegacy : R.string.relinkPlayer;
+        Runnable recover = () -> {
+            if (migrationRunning || gameStartLaunched || isFinishing() || isDestroyed()) { return; }
+            if (!ReaderGameSession.beginRestore()) {
+                retryGameStartWhenBusy();
+                return;
+            }
+            migrationRunning = true;
+            new MigrateUserDirTask(option).execute();
+        };
+        if (shouldSelfVoiceBootstrap()) {
+            showBootstrapMessage(R.string.recoverPlayerTitle, message,
+                    new int[] { R.string.retryPlayerStorage, confirm, R.string.a11yBootstrapExit },
+                    new Runnable[] { retry, recover, this::finish });
+            speakBootstrap(message);
+        } else {
+            recoveryDialog = new AlertDialog.Builder(this)
+                    .setTitle(R.string.recoverPlayerTitle)
+                    .setMessage(message)
+                    .setPositiveButton(R.string.retryPlayerStorage, (d, w) -> {
+                        d.dismiss();
+                        retry.run();
+                    })
+                    .setNeutralButton(confirm, (d, w) -> recover.run())
+                    .setNegativeButton(R.string.a11yBootstrapExit, (d, w) -> finish())
+                    .setCancelable(false).show();
+        }
+    }
+
     private class MigrateUserDirTask extends AsyncTask<Void, Void, Boolean> {
+        private final GamePaths.Recovery recovery;
+
+        MigrateUserDirTask() { this(null); }
+
+        MigrateUserDirTask(GamePaths.Recovery recovery) { this.recovery = recovery; }
+
         @Override
         protected void onPreExecute() {
-            String message = getString(R.string.migratingUserDataMessage);
+            String message = getString(recovery == null ? R.string.migratingUserDataMessage
+                    : R.string.recoverPlayerProgress);
             if (shouldSelfVoiceBootstrap()) {
                 showBootstrapMessage(R.string.migratingUserData, message, null, null);
                 speakBootstrap(message);
@@ -921,6 +968,13 @@ public class SplashScreen extends Activity {
         @Override
         protected Boolean doInBackground(Void... params) {
             try {
+                if (recovery != null) {
+                    // Never replay another folder's pending swap against a new root.
+                    return !new File(getFilesDir(), BACKUP_JOURNAL_FILE).exists()
+                            && !ReaderGameSession.hasDeferredRestore(recovery.legacy)
+                            && !ReaderGameSession.hasDeferredRestore(recovery.target)
+                            && GamePaths.recoverUserDir(getApplicationContext(), recovery);
+                }
                 return GamePaths.migrateUserDir(getApplicationContext());
             } finally {
                 ReaderGameSession.endRestore();
@@ -936,15 +990,20 @@ public class SplashScreen extends Activity {
             }
             if (isFinishing() || isDestroyed()) { return; }
             if (success) {
+                if (recovery != null) {
+                    installOrRun();
+                    return;
+                }
                 new StartGameRunnable().run();
                 return;
             }
-            showMigrationFailure();
+            showMigrationFailure(recovery != null);
         }
     }
 
-    private void showMigrationFailure() {
-        String message = getString(R.string.migrationFailedMessage);
+    private void showMigrationFailure(boolean recovering) {
+        String message = getString(recovering ? R.string.recoverPlayerFailed
+                : R.string.migrationFailedMessage);
         if (shouldSelfVoiceBootstrap()) {
             showBootstrapMessage(R.string.migrationFailedTitle, message,
                     new int[] { R.string.migrationRetry, R.string.a11yBootstrapExit },

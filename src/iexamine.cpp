@@ -1199,7 +1199,8 @@ void iexamine::vending( Character &you, const tripoint_bub_ms &examp )
 
     a11y::screen_scope vend_reader( &ctxt, "vending-machine",
     [&]( const a11y::semantic_intent & intent ) -> std::optional<std::string> {
-        for( std::size_t i = 0; i < item_list.size(); ++i ) {
+        for( std::size_t i = 0; i < item_list.size(); ++i )
+        {
             if( intent.node != "vend:item:" + std::to_string( i ) ) {
                 continue;
             }

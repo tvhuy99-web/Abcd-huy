@@ -84,6 +84,9 @@ class CombatHubTest(unittest.TestCase):
     def test_upstream_combined_defense_feedback_is_localized(self):
         import re
 
+        def placeholders(text):
+            return sorted(re.findall(r"%(?:\d+\$)?[sdif]", text))
+
         catalog = (SRC.parent / "lang/po/accessibility/vi.po").read_text(
             encoding="utf-8")
         melee = (SRC / "melee.cpp").read_text("utf-8")
@@ -112,8 +115,7 @@ class CombatHubTest(unittest.TestCase):
                 self.assertIn(entry, catalog)
                 translated = catalog.split(entry, 1)[1].split('"', 1)[0]
                 self.assertTrue(translated.strip())
-                placeholders = lambda text: sorted(
-                    re.findall(r"%(?:\d+\$)?[sdif]", text))
+
                 self.assertEqual(placeholders(message), placeholders(translated))
 
     def test_throw_wielded_never_gets_an_extra_confirmation(self):

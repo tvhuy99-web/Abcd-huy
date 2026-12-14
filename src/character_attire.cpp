@@ -1928,7 +1928,7 @@ void outfit::sort()
 {
     // Stable sorting retains all existing item_locations while placing
     // integrated armor first and otherwise ordering by innermost layer.
-    worn.sort( []( const item &left, const item &right ) {
+    worn.sort( []( const item & left, const item & right ) {
         if( left.has_flag( flag_INTEGRATED ) != right.has_flag( flag_INTEGRATED ) ) {
             return left.has_flag( flag_INTEGRATED );
         }
@@ -2831,14 +2831,29 @@ std::string clothing_layer( const item &worn_item )
     std::vector<std::string> names;
     for( const layer_level layer : worn_item.get_layer() ) {
         switch( layer ) {
-            case layer_level::PERSONAL: names.emplace_back( _( "Personal" ) ); break;
-            case layer_level::SKINTIGHT: names.emplace_back( _( "Close to skin" ) ); break;
-            case layer_level::NORMAL: names.emplace_back( _( "Normal" ) ); break;
-            case layer_level::WAIST: names.emplace_back( _( "Waist" ) ); break;
-            case layer_level::OUTER: names.emplace_back( _( "Outer" ) ); break;
-            case layer_level::BELTED: names.emplace_back( _( "Strapped" ) ); break;
-            case layer_level::AURA: names.emplace_back( _( "Aura" ) ); break;
-            case layer_level::NUM_LAYER_LEVELS: break;
+            case layer_level::PERSONAL:
+                names.emplace_back( _( "Personal" ) );
+                break;
+            case layer_level::SKINTIGHT:
+                names.emplace_back( _( "Close to skin" ) );
+                break;
+            case layer_level::NORMAL:
+                names.emplace_back( _( "Normal" ) );
+                break;
+            case layer_level::WAIST:
+                names.emplace_back( _( "Waist" ) );
+                break;
+            case layer_level::OUTER:
+                names.emplace_back( _( "Outer" ) );
+                break;
+            case layer_level::BELTED:
+                names.emplace_back( _( "Strapped" ) );
+                break;
+            case layer_level::AURA:
+                names.emplace_back( _( "Aura" ) );
+                break;
+            case layer_level::NUM_LAYER_LEVELS:
+                break;
         }
     }
     std::string result = _( "Layer: " );

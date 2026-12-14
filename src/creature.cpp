@@ -1746,9 +1746,9 @@ void Creature::deal_projectile_attack( map *here, Creature *source, dealt_projec
         // low-damage ammunition and armor without changing ballistics.
         a11y::android::diagnostic_event( "COMBAT_BALLISTIC",
                                          string_format( "target_monster=%d aim=%.3f hit_multiplier=%.3f raw=%.1f after_accuracy=%.1f post_armor=%d hp_after=%d",
-                                                        is_monster() ? 1 : 0, goodhit, hit_selection.damage_mult,
-                                                        static_cast<double>( proj.impact.total_damage() ),
-                                                        impact_after_accuracy, total_dam, get_hp() ) );
+                                                 is_monster() ? 1 : 0, goodhit, hit_selection.damage_mult,
+                                                 static_cast<double>( proj.impact.total_damage() ),
+                                                 impact_after_accuracy, total_dam, get_hp() ) );
     }
 
     if( print_messages ) {
@@ -1948,7 +1948,8 @@ bool Creature::stumble_invis( const Creature &player, const bool stumblemsg )
     }
     if( stumblemsg ) {
         const bool player_sees = player.sees( here, *this );
-        add_msg( m_bad, _( "%s stumbles into you!" ), player_sees ? this->disp_name( true ) : _( "Something" ) );
+        add_msg( m_bad, _( "%s stumbles into you!" ),
+                 player_sees ? this->disp_name( true ) : _( "Something" ) );
     }
     add_effect( effect_stumbled_into_invisible, 6_seconds );
     // Mark last known location, or extend duration if exists

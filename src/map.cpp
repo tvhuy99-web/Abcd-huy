@@ -980,7 +980,7 @@ void map::shift( const point_rel_sm &sp )
     }
 #if defined(__ANDROID__)
     const auto unloaded_at = shift_profile ? std::chrono::steady_clock::now() :
-                              std::chrono::steady_clock::time_point{};
+                             std::chrono::steady_clock::time_point{};
 #endif
     set_abs_sub( abs + sp );
 
@@ -1098,14 +1098,14 @@ void map::shift( const point_rel_sm &sp )
             return std::chrono::duration_cast<std::chrono::milliseconds>( to - from ).count();
         };
         a11y::android::diagnostic_event( "WORLD_SUBMAP_SHIFT_PHASE",
-                "unload_ms=" + std::to_string( ms( shift_begin, unloaded_at ) ) +
-                " grid_cache_ms=" + std::to_string( ms( unloaded_at, caches_shifted_at ) ) +
-                " copy_and_load_ms=" + std::to_string( ms( caches_shifted_at, loaded_at ) ) +
-                " new_submaps_ms=" + std::to_string( load_new_grids_ms ) +
-                " loaded_columns=" + std::to_string( newly_loaded_columns ) +
-                " vehicles_ms=" + std::to_string( ms( loaded_at, vehicles_at ) ) +
-                " actualize_ms=" + std::to_string( ms( vehicles_at, actualized_at ) ) +
-                " reconcile_ms=" + std::to_string( ms( actualized_at, done ) ) );
+                                         "unload_ms=" + std::to_string( ms( shift_begin, unloaded_at ) ) +
+                                         " grid_cache_ms=" + std::to_string( ms( unloaded_at, caches_shifted_at ) ) +
+                                         " copy_and_load_ms=" + std::to_string( ms( caches_shifted_at, loaded_at ) ) +
+                                         " new_submaps_ms=" + std::to_string( load_new_grids_ms ) +
+                                         " loaded_columns=" + std::to_string( newly_loaded_columns ) +
+                                         " vehicles_ms=" + std::to_string( ms( loaded_at, vehicles_at ) ) +
+                                         " actualize_ms=" + std::to_string( ms( vehicles_at, actualized_at ) ) +
+                                         " reconcile_ms=" + std::to_string( ms( actualized_at, done ) ) );
     }
 #endif
 }
@@ -1256,8 +1256,8 @@ void map::loadn( const point_bub_sm &grid, bool update_vehicles )
             const auto generation_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
                                            std::chrono::steady_clock::now() - generation_started ).count();
             a11y::android::diagnostic_event( "WORLD_MAPGEN_PHASE",
-                    "generate_ms=" + std::to_string( generation_ms ) +
-                    " omt=" + grid_abs_omt.to_string() );
+                                             "generate_ms=" + std::to_string( generation_ms ) +
+                                             " omt=" + grid_abs_omt.to_string() );
         }
 #endif
 

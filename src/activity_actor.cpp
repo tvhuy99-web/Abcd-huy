@@ -22,17 +22,16 @@
 #include <utility>
 #include <vector>
 
-#include "action.h"
-#include "activity_actor_definitions.h"
-#include "basecamp.h"
-#include "activity_handlers.h"
-#include "activity_item_handling.h"
 #include "a11y_android.h"
 #include "a11y_runtime.h"
-#include "a11y_world.h"
+#include "action.h"
+#include "activity_actor_definitions.h"
+#include "activity_handlers.h"
+#include "activity_item_handling.h"
 #include "advanced_inv.h"
 #include "avatar.h"
 #include "avatar_action.h"
+#include "basecamp.h"
 #include "bionics.h"
 #include "bodypart.h"
 #include "butchery.h"
@@ -824,11 +823,10 @@ static int reader_distance_to_place( const tripoint_abs_ms &pos,
     // One overmap tile contains 24 local map tiles, matching the places UI.
     constexpr int tiles_per_omt = 24;
     const tripoint_abs_ms top_left = project_to<coords::ms>( destination );
-    const int dx = std::max( 0, std::max( top_left.x() - pos.x(),
-                             pos.x() - ( top_left.x() + tiles_per_omt - 1 ) ) );
-    const int dy = std::max( 0, std::max( top_left.y() - pos.y(),
-                             pos.y() - ( top_left.y() + tiles_per_omt - 1 ) ) );
-    return std::max( dx, dy );
+    return std::max( { 0, top_left.x() - pos.x(), top_left.y() - pos.y(),
+                       pos.x() - ( top_left.x() + tiles_per_omt - 1 ),
+                       pos.y() - ( top_left.y() + tiles_per_omt - 1 )
+                     } );
 }
 
 void autodrive_activity_actor::reader_report( Character &who, const char *event,
@@ -846,7 +844,7 @@ void autodrive_activity_actor::reader_report( Character &who, const char *event,
                                " z=" + std::to_string( pos.z() ) +
                                " position_source=" + ( player_vehicle ? "vehicle" : "avatar" ) +
                                " velocity=" + ( player_vehicle ? std::to_string( player_vehicle->velocity ) :
-                                                "unknown" ) +
+                                       "unknown" ) +
                                " distance_tiles=" + std::to_string( remaining ) +
                                " reachable_goal=" + ( reader_nearby_goal ? "true" : "false" );
     a11y::android::diagnostic_event( "AUTODRIVE_STATE", detail );
@@ -1586,7 +1584,8 @@ static void tool_out_of_charges( Character &who, const std::string &tool_name )
     if( who.is_avatar() ) {
         who.add_msg_if_player( m_bad, _( "Your %1$s ran out of charges." ), tool_name );
     } else { // who.is_npc()
-        add_msg_if_player_sees( who.pos_bub(), _( "%1$s %2$s ran out of charges." ), who.disp_name( true ), tool_name );
+        add_msg_if_player_sees( who.pos_bub(), _( "%1$s %2$s ran out of charges." ), who.disp_name( true ),
+                                tool_name );
     }
     who.cancel_activity();
 }
@@ -3355,9 +3354,9 @@ void pickup_activity_actor::do_turn( player_activity &, Character &who )
                     ++info.a11y_failure_count;
                     if( info.a11y_failures.size() < 24 ) {
                         info.a11y_failures.push_back( leftover ?
-                            string_format( _( "%s: Pickup stopped before this item." ),
-                                           leftover->display_name() ) :
-                            _( "A selected item is no longer available." ) );
+                                                      string_format( _( "%s: Pickup stopped before this item." ),
+                                                              leftover->display_name() ) :
+                                                      _( "A selected item is no longer available." ) );
                     }
                 }
             }
@@ -3365,8 +3364,8 @@ void pickup_activity_actor::do_turn( player_activity &, Character &who )
             const int collected = info.a11y_success_count;
             if( failed > 0 || collected > 0 || !stash_successful ) {
                 std::string result = string_format(
-                    _( "Pickup finished. Collected %1$d item groups; failed %2$d item groups." ),
-                    collected, failed );
+                                         _( "Pickup finished. Collected %1$d item groups; failed %2$d item groups." ),
+                                         collected, failed );
                 if( !info.a11y_successes.empty() ) {
                     result += " " + std::string( _( "Collected:" ) );
                     for( const std::string &name : info.a11y_successes ) {
@@ -4047,39 +4046,71 @@ template<>
 std::string enum_to_string<do_activity_reason>( do_activity_reason reason )
 {
     switch( reason ) {
-        case do_activity_reason::CAN_DO_CONSTRUCTION: return "CAN_DO_CONSTRUCTION";
-        case do_activity_reason::CAN_DO_FETCH: return "CAN_DO_FETCH";
-        case do_activity_reason::NO_COMPONENTS: return "NO_COMPONENTS";
-        case do_activity_reason::DONT_HAVE_SKILL: return "DONT_HAVE_SKILL";
-        case do_activity_reason::NO_ZONE: return "NO_ZONE";
-        case do_activity_reason::NO_VEHICLE: return "NO_VEHICLE";
-        case do_activity_reason::ALREADY_DONE: return "ALREADY_DONE";
-        case do_activity_reason::UNKNOWN_ACTIVITY: return "UNKNOWN_ACTIVITY";
-        case do_activity_reason::NEEDS_CLEARING: return "NEEDS_CLEARING";
-        case do_activity_reason::NEEDS_HARVESTING: return "NEEDS_HARVESTING";
-        case do_activity_reason::NEEDS_PLANTING: return "NEEDS_PLANTING";
-        case do_activity_reason::NEEDS_TILLING: return "NEEDS_TILLING";
-        case do_activity_reason::NEEDS_FERTILIZING: return "NEEDS_FERTILIZING";
-        case do_activity_reason::BLOCKING_TILE: return "BLOCKING_TILE";
-        case do_activity_reason::NEEDS_BOOK_TO_LEARN: return "NEEDS_BOOK_TO_LEARN";
-        case do_activity_reason::NEEDS_CHOPPING: return "NEEDS_CHOPPING";
-        case do_activity_reason::NEEDS_TREE_CHOPPING: return "NEEDS_TREE_CHOPPING";
-        case do_activity_reason::NEEDS_BIG_BUTCHERING: return "NEEDS_BIG_BUTCHERING";
-        case do_activity_reason::NEEDS_BUTCHERING: return "NEEDS_BUTCHERING";
-        case do_activity_reason::NEEDS_DISSECTING: return "NEEDS_DISSECTING";
-        case do_activity_reason::NEEDS_CUT_HARVESTING: return "NEEDS_CUT_HARVESTING";
-        case do_activity_reason::ALREADY_WORKING: return "ALREADY_WORKING";
-        case do_activity_reason::NEEDS_VEH_DECONST: return "NEEDS_VEH_DECONST";
-        case do_activity_reason::NEEDS_VEH_REPAIR: return "NEEDS_VEH_REPAIR";
-        case do_activity_reason::WOULD_PREVENT_VEH_FLYING: return "WOULD_PREVENT_VEH_FLYING";
-        case do_activity_reason::NEEDS_MINING: return "NEEDS_MINING";
-        case do_activity_reason::NEEDS_MOP: return "NEEDS_MOP";
-        case do_activity_reason::NEEDS_FISHING: return "NEEDS_FISHING";
-        case do_activity_reason::NEEDS_CRAFT: return "NEEDS_CRAFT";
-        case do_activity_reason::NEEDS_DISASSEMBLE: return "NEEDS_DISASSEMBLE";
-        case do_activity_reason::REFUSES_THIS_WORK: return "REFUSES_THIS_WORK";
+        case do_activity_reason::CAN_DO_CONSTRUCTION:
+            return _( "The construction can be performed." );
+        case do_activity_reason::CAN_DO_FETCH:
+            return _( "The needed items are being fetched." );
+        case do_activity_reason::NO_COMPONENTS:
+            return _( "The required components or tools are missing." );
+        case do_activity_reason::DONT_HAVE_SKILL:
+            return _( "The required skill is missing." );
+        case do_activity_reason::NO_ZONE:
+            return _( "The required zone could not be found." );
+        case do_activity_reason::NO_VEHICLE:
+            return _( "No accessible vehicle was found at this location." );
+        case do_activity_reason::ALREADY_DONE:
+            return _( "The work has already been completed." );
+        case do_activity_reason::UNKNOWN_ACTIVITY:
+            return _( "The activity could not be identified." );
+        case do_activity_reason::NEEDS_CLEARING:
+            return _( "This tile can be cleared." );
+        case do_activity_reason::NEEDS_HARVESTING:
+            return _( "This tile can be harvested." );
+        case do_activity_reason::NEEDS_PLANTING:
+            return _( "This tile can be planted." );
+        case do_activity_reason::NEEDS_TILLING:
+            return _( "This tile can be tilled." );
+        case do_activity_reason::NEEDS_FERTILIZING:
+            return _( "This tile can be fertilized." );
+        case do_activity_reason::BLOCKING_TILE:
+            return _( "Something is blocking this tile." );
+        case do_activity_reason::NEEDS_BOOK_TO_LEARN:
+            return _( "There is a book here to learn from." );
+        case do_activity_reason::NEEDS_CHOPPING:
+            return _( "There is wood here to chop." );
+        case do_activity_reason::NEEDS_TREE_CHOPPING:
+            return _( "There is a tree here to chop." );
+        case do_activity_reason::NEEDS_BIG_BUTCHERING:
+            return _( "There is a large corpse here to butcher." );
+        case do_activity_reason::NEEDS_BUTCHERING:
+            return _( "There is a corpse here to butcher." );
+        case do_activity_reason::NEEDS_DISSECTING:
+            return _( "There is a corpse here to dissect." );
+        case do_activity_reason::NEEDS_CUT_HARVESTING:
+            return _( "This plant needs a grass-cutting tool to harvest." );
+        case do_activity_reason::ALREADY_WORKING:
+            return _( "Someone is already working here." );
+        case do_activity_reason::NEEDS_VEH_DECONST:
+            return _( "There is a vehicle part here to deconstruct." );
+        case do_activity_reason::NEEDS_VEH_REPAIR:
+            return _( "There is a vehicle part here to repair." );
+        case do_activity_reason::WOULD_PREVENT_VEH_FLYING:
+            return _( "This work would prevent the vehicle from flying." );
+        case do_activity_reason::NEEDS_MINING:
+            return _( "This spot can be mined with the right tool." );
+        case do_activity_reason::NEEDS_MOP:
+            return _( "This spot can be mopped." );
+        case do_activity_reason::NEEDS_FISHING:
+            return _( "This spot can be fished with the right tool." );
+        case do_activity_reason::NEEDS_CRAFT:
+            return _( "There is at least one item to craft." );
+        case do_activity_reason::NEEDS_DISASSEMBLE:
+            return _( "There is at least one item to disassemble." );
+        case do_activity_reason::REFUSES_THIS_WORK:
+            return _( "The character refuses to do this work." );
+        default:
+            cata_fatal( "Invalid do_activity_reason in enum_to_string" );
     }
-    cata_fatal( "Invalid do_activity_reason in enum_to_string" );
 }
 
 template<>
@@ -5669,6 +5700,8 @@ bool multi_zone_activity_actor::simulate_turn( player_activity &act, Character &
         tripoint_abs_ms origin;
         character_id who;
         unsigned int zone_count = 0;
+        // one report per scan, not per site lacking the same items
+        bool missing_items_reported = false;
     };
     static source_cache cache;
 
@@ -5694,10 +5727,20 @@ bool multi_zone_activity_actor::simulate_turn( player_activity &act, Character &
             cache.origin = abspos;
             cache.who = you.getID();
             cache.zone_count = cur_zone_count;
+            cache.missing_items_reported = false;
         }
     }
 
     std::vector<tripoint_abs_ms> src_sorted = get_sorted_tiles_by_distance( abspos, src_set );
+    if( current_activity == ACT_MULTIPLE_CONSTRUCTION ) {
+        // joins another builder's site only once no free site can be worked
+        const std::unordered_set<tripoint_abs_ms> occupied =
+            multi_activity_actor::occupied_construction_sites( you );
+        std::stable_partition( src_sorted.begin(), src_sorted.end(),
+        [&occupied]( const tripoint_abs_ms & site ) {
+            return occupied.count( site ) == 0;
+        } );
+    }
     // now loop through the work-spot tiles and judge whether its worth traveling to it yet
     // or if we need to fetch something first.
 
@@ -5705,16 +5748,28 @@ bool multi_zone_activity_actor::simulate_turn( player_activity &act, Character &
     // may cause infinite loop if something goes wrong
     // TODO: this could be moved to a multi_zone_activity_actor virtual function for post-location checking
     if( current_activity == ACT_FETCH_REQUIRED && src_sorted.empty() ) {
-        // remind what you failed to fetch
+        fetch_required_activity_actor *as_fetch = static_cast<fetch_required_activity_actor *>( this );
         if( !check_only ) {
-            fetch_required_activity_actor *as_fetch = static_cast<fetch_required_activity_actor *>( this );
+            // remind what you failed to fetch
             as_fetch->set_npc_fetch_history( you );
+        }
+        if( !check_only &&
+            as_fetch->last_plan == fetch_required_activity_actor::fetch_plan::cannot_supply ) {
+            // task asks for same fetch every turn if left alone
+            add_msg_if_player_sees( you, m_info,
+                                    _( "%1$s can't bring what the \"%2$s\" task still needs." ),
+                                    you.disp_name( true ), you.backlog.front().id().obj().verb().translated() );
+            multi_activity_actor::call_off_fetch_and_task( you );
+            return false;
         }
         act.set_to_null();
         return true;
     }
 
     requirement_failure_reasons req_fail_reason;
+    bool uncached_missing_items_reported = false;
+    bool &missing_items_reported = use_cache ? cache.missing_items_reported :
+                                   uncached_missing_items_reported;
 
     for( const tripoint_abs_ms &src : src_sorted ) {
         const tripoint_bub_ms &src_bub = here.get_bub( src );
@@ -5743,7 +5798,7 @@ bool multi_zone_activity_actor::simulate_turn( player_activity &act, Character &
         // see activity_handlers.h enum for requirement_check_result
         req_fail_reason = requirement_failure_reasons();
         const requirement_check_result req_res = check_requirements( you, act_info, src, src_bub, src_set,
-                check_only );
+                missing_items_reported, check_only );
         if( req_res == requirement_check_result::RETURN_EARLY || !you.activity ) {
             // Fetch dispatched -- prune so we don't re-trigger it.
             if( use_cache ) {
@@ -5772,6 +5827,11 @@ bool multi_zone_activity_actor::simulate_turn( player_activity &act, Character &
         // can_resume_with_internal() in Character::assign_activity()
         std::optional<bool> route_result = multi_activity_actor::route(
                                                you, current_act_copy, src_bub, req_fail_reason, check_only );
+        if( !you.activity ) {
+            debugmsg( "%s lost its \"%s\" activity while routing to a work spot", you.disp_name(),
+                      current_activity.str() );
+            return false;
+        }
         if( !route_result ) {
             if( use_cache ) {
                 cache.sources.erase( src );
@@ -5792,8 +5852,8 @@ bool multi_zone_activity_actor::simulate_turn( player_activity &act, Character &
         if( !multi_activity_actor::can_do_in_dark( current_activity ) &&
             you.fine_detail_vision_mod( you.pos_bub() ) > LIGHT_AMBIENT_DIM ) {
             you.add_msg_player_or_npc( m_info, _( "It is too dark to work here." ),
-                                       _( "%s aborts the %s activity because it's too dark to continue." ), you.disp_name(),
-                                       current_activity.c_str() );
+                                       _( "%s aborts the \"%s\" activity because it's too dark to continue." ), you.disp_name(),
+                                       current_activity.obj().verb().translated() );
             return false;
         }
 
@@ -5804,6 +5864,11 @@ bool multi_zone_activity_actor::simulate_turn( player_activity &act, Character &
                 // then a new activity was assigned
                 // and the multi-act is now in the backlog
                 return true;
+            }
+            if( !you.activity ) {
+                debugmsg( "%s lost its \"%s\" activity in a work step that went on scanning",
+                          you.disp_name(), current_activity.str() );
+                return false;
             }
         } else {
             return true;
@@ -5831,7 +5896,7 @@ bool multi_zone_activity_actor::simulate_turn( player_activity &act, Character &
 requirement_check_result multi_zone_activity_actor::check_requirements( Character &you,
         activity_reason_info &act_info,
         const tripoint_abs_ms &src, const tripoint_bub_ms &src_loc,
-        const std::unordered_set<tripoint_abs_ms> &src_set,
+        const std::unordered_set<tripoint_abs_ms> &src_set, bool &missing_items_reported,
         bool check_only )
 {
     map &here = get_map();
@@ -5870,15 +5935,17 @@ requirement_check_result multi_zone_activity_actor::check_requirements( Characte
     } else if( multi_activity_actor::activity_reason_continue( reason ) ) {
         // we can do it, but we need to fetch some stuff first
         // before we set the task to fetch components - is it even worth it? are the components anywhere?
-        if( you.is_npc() ) {
+        if( you.is_npc() && !missing_items_reported ) {
             if( zone ) {
                 add_msg_if_player_sees( you, m_info,
-                                        _( "%s is trying to find necessary items to do the %s job on zone %s, reason %s" ),
-                                        you.disp_name(), act_id.c_str(), zone->get_name(), io::enum_to_string( reason ) );
+                                        _( "%1$s is trying to find necessary items for \"%2$s\" in zone %3$s. %4$s" ),
+                                        you.disp_name(), act_id.obj().verb().translated(), zone->get_name(),
+                                        io::enum_to_string( reason ) );
             } else {
                 add_msg_if_player_sees( you, m_info,
-                                        _( "%s is trying to find necessary items to do the %s job, reason %s" ),
-                                        you.disp_name(), act_id.c_str(), io::enum_to_string( reason ) );
+                                        _( "%1$s is trying to find necessary items for \"%2$s\". %3$s" ),
+                                        you.disp_name(), act_id.obj().verb().translated(),
+                                        io::enum_to_string( reason ) );
             }
         }
 
@@ -5915,15 +5982,16 @@ requirement_check_result multi_zone_activity_actor::check_requirements( Characte
         if( !multi_activity_actor::are_requirements_nearby( tool_pickup ? loot_zone_spots : combined_spots,
                 what_we_need, you, act_id, tool_pickup, src_loc ) ) {
             const tripoint_bub_ms you_pos_bub = you.pos_bub();
-            if( zone ) {
+            if( !missing_items_reported && zone ) {
                 add_msg_if_player_sees( you_pos_bub, m_info, string_format(
-                                            _( "The required items are not available to complete the %s task at zone %s." ),
-                                            act_id.c_str(), zone->get_name() ) );
-            } else {
+                                            _( "The required items are not available to complete the \"%1$s\" task at zone %2$s." ),
+                                            act_id.obj().verb().translated(), zone->get_name() ) );
+            } else if( !missing_items_reported ) {
                 add_msg_if_player_sees( you_pos_bub, m_info, string_format(
-                                            _( "The required items are not available to complete the %s task." ),
-                                            act_id.c_str() ) );
+                                            _( "The required items are not available to complete the \"%s\" task." ),
+                                            act_id.obj().verb().translated() ) );
             }
+            missing_items_reported = true;
             //TODO: this is hacky, move it
             if( reason == do_activity_reason::NEEDS_VEH_DECONST ||
                 reason == do_activity_reason::NEEDS_VEH_REPAIR ) {
@@ -6523,7 +6591,7 @@ void consume_activity_actor::start( player_activity &act, Character &guy )
 {
     int moves = 0;
     // NPCs must evaluate their own diet, not the avatar's.
-    auto consumer_will_eat = [this, &moves, &guy]( const item &it ) {
+    auto consumer_will_eat = [this, &moves, &guy]( const item & it ) {
         const ret_val<edible_rating> ret = guy.will_eat( it, guy.is_avatar() );
         if( !ret.success() ) {
             was_canceled = true;
@@ -6557,6 +6625,10 @@ void consume_activity_actor::finish( player_activity &act, Character &who )
 
     item_location consume_loc = consume_location;
 
+    // food that changed hands, was claimed or serves no need is left uneaten
+    if( !was_canceled && consume_loc && who.is_npc() && !who.as_npc()->may_eat_from( consume_loc ) ) {
+        was_canceled = true;
+    }
     if( !was_canceled ) {
         if( consume_loc ) {
             who.consume( consume_loc, /*force=*/true );
@@ -7322,6 +7394,8 @@ void craft_activity_actor::do_turn( player_activity &act, Character &crafter )
                     return;
                 }
             } else if( crafter.is_npc() ) {
+                add_msg_if_player_sees( crafter, _( "%s stops practicing." ),
+                                        crafter.disp_name( true ) );
                 crafter.cancel_activity();
                 return;
             }
@@ -9254,7 +9328,8 @@ void shearing_activity_actor::start( player_activity &act, Character &who )
         return;
     }
 
-    std::string pet_name_capitalized = mon->unique_name.empty() ? mon->disp_name( true ) : mon->unique_name;
+    std::string pet_name_capitalized = mon->unique_name.empty() ? mon->disp_name(
+                                           true ) : mon->unique_name;
 
     if( !mon->shearable() ) {
         add_msg( _( "%1$s has nothing %2$s could shear." ), pet_name_capitalized, who.disp_name() );
@@ -9799,11 +9874,39 @@ std::unique_ptr<activity_actor> tent_deconstruct_activity_actor::deserialize( Js
     return actor.clone();
 }
 
+// tile shows what the construction makes, so whoever else worked on it completed it
+static bool construction_done_at( const construction_id &built, const tripoint_bub_ms &p )
+{
+    if( !built.is_valid() || built->post_terrain.empty() ) {
+        return false;
+    }
+    const map &here = get_map();
+    if( built->post_is_furniture ) {
+        return here.furn( p ).id() == furn_str_id( built->post_terrain );
+    }
+    return here.ter( p ).id() == ter_str_id( built->post_terrain );
+}
+
+void build_construction_activity_actor::start( player_activity &act, Character & )
+{
+    // other builders try the tile a builder's activity is placed on last
+    act.placement = construction_location;
+    map &here = get_map();
+    if( const partial_con *pc = here.partial_con_at( here.get_bub( construction_location ) ) ) {
+        building = pc->id;
+    }
+}
+
 void build_construction_activity_actor::do_turn( player_activity &act, Character &you )
 {
     map &here = get_map();
     const tripoint_bub_ms construction_bub = here.get_bub( construction_location );
     partial_con *pc = here.partial_con_at( construction_bub );
+    if( !pc && construction_done_at( building, construction_bub ) ) {
+        // another builder finished it; a multi-activity in the backlog goes on
+        act.set_to_null();
+        return;
+    }
     // Maybe the player and the NPC are working on the same construction at the same time
     if( !pc ) {
         if( you.is_npc() ) {
@@ -9817,6 +9920,7 @@ void build_construction_activity_actor::do_turn( player_activity &act, Character
                  you.disp_name() );
         return;
     }
+    building = pc->id;
     you.set_activity_level( pc->id->activity_level );
     // if you ( or NPC ) are finishing someone else's started construction...
     const construction &built = pc->id.obj();
@@ -10539,6 +10643,9 @@ std::unique_ptr<activity_actor> haircut_activity_actor::deserialize( JsonValue &
 
 static bool check_stealing( Character &who, item &it )
 {
+    if( !who.is_avatar() ) {
+        return true;
+    }
     if( !it.is_owned_by( who, true ) ) {
         const std::string thief_mode = who.get_value( "THIEF_MODE" ).str();
         if( thief_mode == "THIEF_HONEST" ) {
@@ -11750,7 +11857,9 @@ void fix_wound_activity_actor::finish( player_activity &act, Character &who )
 
     // A tourniquet on the main limb may also control bleeding at another
     // body part. Do not remove it until every covered wound has stopped.
-    for( const bodypart_str_id &location : { healed_bp.id(), healed_bp->main_part } ) {
+    for( const bodypart_str_id &location : {
+             healed_bp.id(), healed_bp->main_part
+         } ) {
         if( !who.has_tourniquet_worn( location ) ) {
             continue;
         }
@@ -13378,6 +13487,15 @@ void fire_start_activity_actor::finish( player_activity &act, Character &who )
                                      ( use_fun->get_actor_ptr() );
     if( actor == nullptr ) {
         debugmsg( "iuse_actor type descriptor and actual type mismatch" );
+        act.set_to_null();
+        return;
+    }
+
+    // hearth may have changed during lighting
+    const npc *guy = who.as_npc();
+    if( guy != nullptr && !guy->check_fire_spot( here.get_bub( fire_placement ) ).usable() ) {
+        //~ %s: NPC name
+        add_msg_if_player_sees( who, m_info, _( "%s can't light a fire there." ), who.get_name() );
         act.set_to_null();
         return;
     }

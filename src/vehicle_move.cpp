@@ -11,10 +11,12 @@
 #include <ostream>
 #include <set>
 #include <tuple>
+#include <vector>
 
 #include "avatar.h"
 #include "bodypart.h"
 #include "cata_assert.h"
+#include "cata_scope_helpers.h"
 #include "cata_utility.h"
 #include "character.h"
 #include "creature.h"
@@ -732,7 +734,7 @@ void vehicle::turn( units::angle deg )
 }
 
 bool vehicle::a11y_rotate_in_place( map &here, const int steering_steps,
-                                   const bool preview_only )
+                                    const bool preview_only )
 {
     // A stationary accessibility pivot is an explicit alternative to native
     // steering. Never pretend a stopped vehicle has rotated just because the
@@ -742,8 +744,8 @@ bool vehicle::a11y_rotate_in_place( map &here, const int steering_steps,
     }
     // Diagnostic-only data: do not announce failures during a preview.
     // Capture both the first blocked footprint tile and WHY it was blocked.
-    const auto record_block = [&]( const char *kind, const tripoint_bub_ms &tile,
-                                   const int intermediate, const units::angle heading ) {
+    const auto record_block = [&]( const char *kind, const tripoint_bub_ms & tile,
+    const int intermediate, const units::angle heading ) {
         if( !a11y::android::enabled() ) {
             return;
         }
@@ -772,14 +774,14 @@ bool vehicle::a11y_rotate_in_place( map &here, const int steering_steps,
             }
         }
         a11y::android::diagnostic_event( "AUTODRIVE_PIVOT_BLOCK",
-                "preview=" + std::string( preview_only ? "true" : "false" ) +
-                " turn_steps=" + std::to_string( steering_steps ) +
-                " intermediate=" + std::to_string( intermediate ) +
-                " heading_deg=" + std::to_string( units::to_degrees( heading ) ) +
-                " tile=" + tile.to_string() +
-                " kind=" + kind +
-                " terrain_name=" + terrain_name +
-                " blocker_name=" + obstacle_name );
+                                         "preview=" + std::string( preview_only ? "true" : "false" ) +
+                                         " turn_steps=" + std::to_string( steering_steps ) +
+                                         " intermediate=" + std::to_string( intermediate ) +
+                                         " heading_deg=" + std::to_string( units::to_degrees( heading ) ) +
+                                         " tile=" + tile.to_string() +
+                                         " kind=" + kind +
+                                         " terrain_name=" + terrain_name +
+                                         " blocker_name=" + obstacle_name );
     };
     const auto blocker_kind = []( const vehicle_autodrive::tile_blocker kind ) {
         switch( kind ) {
@@ -803,39 +805,39 @@ bool vehicle::a11y_rotate_in_place( map &here, const int steering_steps,
     if( velocity != 0 ) {
         record_block( "vehicle_moving", pos_bub( here ), 0, face.dir() );
         if( !preview_only ) {
-                    add_msg( m_warning, _( "Cannot turn in place while moving. Brake to a stop first." ) );
-                }
+            add_msg( m_warning, _( "Cannot turn in place while moving. Brake to a stop first." ) );
+        }
         return false;
     }
     if( skidding || is_on_ramp || is_rotorcraft( here ) || is_towed() || is_towing() ) {
         record_block( "vehicle_state", pos_bub( here ), 0, face.dir() );
         if( !preview_only ) {
-                    add_msg( m_warning, _( "Cannot turn in place in the current vehicle state." ) );
-                }
+            add_msg( m_warning, _( "Cannot turn in place in the current vehicle state." ) );
+        }
         return false;
     }
     const float steering = steering_effectiveness( here );
     if( steering == -2.0f ) {
         record_block( "no_animal_harness", pos_bub( here ), 0, face.dir() );
         if( !preview_only ) {
-                    add_msg( m_warning,
-                 _( "You cannot steer an animal-drawn vehicle with no animal harnessed." ) );
-                }
+            add_msg( m_warning,
+                     _( "You cannot steer an animal-drawn vehicle with no animal harnessed." ) );
+        }
         return false;
     }
     if( steering < 0.0f ) {
         record_block( "no_steering", pos_bub( here ), 0, face.dir() );
         if( !preview_only ) {
-                    add_msg( m_warning,
-                 _( "This vehicle has no steering system installed, you can't turn it." ) );
-                }
+            add_msg( m_warning,
+                     _( "This vehicle has no steering system installed, you can't turn it." ) );
+        }
         return false;
     }
     if( steering == 0.0f || !valid_wheel_config( here ) ) {
         record_block( "broken_steering_or_wheels", pos_bub( here ), 0, face.dir() );
         if( !preview_only ) {
-                    add_msg( m_warning, _( "Cannot turn in place: steering or wheels are broken." ) );
-                }
+            add_msg( m_warning, _( "Cannot turn in place: steering or wheels are broken." ) );
+        }
         return false;
     }
 
@@ -848,22 +850,49 @@ bool vehicle::a11y_rotate_in_place( map &here, const int steering_steps,
     };
     const int sign = steering_steps > 0 ? 1 : -1;
     const int count = std::min( std::abs( steering_steps ), 12 );
+
+    // Borrow the normal turn projection, but leave a pending move intact if
+    // this is only a route probe or any intermediate heading is blocked.
+    const point_rel_ms saved_anchor = pivot_anchor[1];
+    const units::angle saved_rotation = pivot_rotation[1];
+    struct pending_part {
+        tripoint_rel_ms offset;
+        bool active_fake;
+    };
+    std::vector<pending_part> pending;
+    pending.reserve( parts.size() );
+    for( const vehicle_part &part : parts ) {
+        pending.push_back( { part.precalc[1], part.is_active_fake_next } );
+    }
+    on_out_of_scope restore_projection( [&]() {
+        pivot_anchor[1] = saved_anchor;
+        pivot_rotation[1] = saved_rotation;
+        for( size_t i = 0; i < parts.size(); ++i ) {
+            parts[i].precalc[1] = pending[i].offset;
+            parts[i].is_active_fake_next = pending[i].active_fake;
+        }
+    } );
+
+    // A stationary turn never inherits a pending move's vertical offset.
+    for( vehicle_part &part : parts ) {
+        part.precalc[1].z() = part.precalc[0].z();
+    }
     // Check every intermediate 15-degree footprint, not just the final
     // position. Large vehicles must not rotate through walls, bushes,
     // other vehicles or independent creatures.
     for( int step = 1; step <= count; ++step ) {
         const units::angle heading =
             normalize( face.dir() + vehicles::steer_increment * sign * step );
-        for( int index = 0; index < part_count(); ++index ) {
-            const vehicle_part &part = parts[index];
-            if( part.removed || part.is_fake ||
-                part.info().location != vpart_location_structure ) {
+        precalc_mounts( 1, heading, pivot );
+        update_projected_active_fakes();
+        for( const vehicle_part &part : parts ) {
+            // Gap fillers may become solid only at this heading. As in
+            // collision(), the structural filter applies only to real parts.
+            if( part.removed || !part.is_real_or_projected_active_fake() ||
+                ( !part.is_fake && part.info().location != vpart_location_structure ) ) {
                 continue;
             }
-            tripoint_rel_ms offset;
-            coord_translate( heading, pivot, part.mount, offset );
-            offset.z() = part.precalc[0].z();
-            const tripoint_bub_ms tile = origin + offset;
+            const tripoint_bub_ms tile = origin + part.precalc[1];
             if( !here.inbounds( tile ) ) {
                 record_block( "map_boundary", tile, step, heading );
                 if( !preview_only ) {
@@ -906,7 +935,7 @@ bool vehicle::a11y_rotate_in_place( map &here, const int steering_steps,
                 record_block( "creature", tile, step, heading );
                 if( !preview_only ) {
                     add_msg( m_warning, _( "Cannot turn in place: %s is in the way." ),
-                         creature->disp_name() );
+                             creature->disp_name() );
                 }
                 return false;
             }
@@ -918,17 +947,15 @@ bool vehicle::a11y_rotate_in_place( map &here, const int steering_steps,
     if( preview_only ) {
         return true;
     }
-    const units::angle target = normalize(
-        face.dir() + vehicles::steer_increment * sign * count );
-    precalc_mounts( 1, target, pivot );
+    const units::angle target = pivot_rotation[1];
     // map::displace_vehicle handles riders, vehicle caches and map geometry;
     // unlike map::move_vehicle it also permits a zero-tile displacement.
     // Collisions have already been checked on the complete swept footprint.
     if( !here.displace_vehicle( *this, tripoint_rel_ms::zero ) ) {
-        precalc_mounts( 1, face.dir(), pivot );
         add_msg( m_warning, _( "Cannot turn in place: vehicle position could not be updated." ) );
         return false;
     }
+    restore_projection.cancel();
     face.init( target );
     move.init( target );
     turn_dir = target;
@@ -1232,7 +1259,7 @@ veh_collision vehicle::part_collision( map &here, int part, const tripoint_abs_m
     if( is_autodriving && a11y::android::enabled() &&
         get_driver( here ) == &get_player_character() ) {
         a11y::android::diagnostic_event( "AUTODRIVE_STOP",
-                "reason=physical_collision velocity=" + std::to_string( velocity ) );
+                                         "reason=physical_collision velocity=" + std::to_string( velocity ) );
     }
     stop_autodriving();
     // Calculate mass AFTER checking for collision

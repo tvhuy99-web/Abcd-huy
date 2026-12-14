@@ -2218,8 +2218,9 @@ void basecamp::worker_assignment_ui()
     // and the original loop performs the assignment itself through
     // talk_function::assign_camp, so browsing can never assign anyone.
     a11y::screen_scope reader( &ctxt, "faction-camp-workers",
-    [&]( const a11y::semantic_intent &intent ) -> std::optional<std::string> {
-        for( size_t i = 0; i < followers.size(); i++ ) {
+    [&]( const a11y::semantic_intent & intent ) -> std::optional<std::string> {
+        for( size_t i = 0; i < followers.size(); i++ )
+        {
             npc *guy = followers[i];
             if( guy == nullptr ||
                 intent.node != "camp-worker:" + std::to_string( guy->getID().get_value() ) ) {
@@ -2236,7 +2237,8 @@ void basecamp::worker_assignment_ui()
             return intent.action == "activate" ? std::optional<std::string>( "CONFIRM" ) :
                    std::optional<std::string>( "TIMEOUT" );
         }
-        if( intent.node == "camp-workers:empty" ) {
+        if( intent.node == "camp-workers:empty" )
+        {
             return intent.action == "focus" ? std::optional<std::string>( "TIMEOUT" ) :
                    std::nullopt;
         }
@@ -2254,7 +2256,8 @@ void basecamp::worker_assignment_ui()
         // screen; say the same on the command nodes.
         for( a11y::semantic_node &command : commands ) {
             if( command.id == "CONFIRM" ) {
-                command.detail = _( "Assign this follower to this camp.  This opens the job priority screen for that follower." );
+                command.detail =
+                    _( "Assign this follower to this camp.  This opens the job priority screen for that follower." );
             } else if( command.id == "INSPECT_NPC" ) {
                 command.detail = _( "Inspect this follower." );
             }
@@ -2401,8 +2404,9 @@ void basecamp::job_assignment_ui()
     // returns CONFIRM and the original loop opens its priority menu, so
     // browsing can never change a priority.
     a11y::screen_scope reader( &ctxt, "faction-camp-jobs",
-    [&]( const a11y::semantic_intent &intent ) -> std::optional<std::string> {
-        for( size_t i = 0; i < stationed_npcs.size(); i++ ) {
+    [&]( const a11y::semantic_intent & intent ) -> std::optional<std::string> {
+        for( size_t i = 0; i < stationed_npcs.size(); i++ )
+        {
             npc *guy = stationed_npcs[i];
             if( guy == nullptr ||
                 intent.node != "camp-job-worker:" + std::to_string( guy->getID().get_value() ) ) {
@@ -2419,7 +2423,8 @@ void basecamp::job_assignment_ui()
             return intent.action == "activate" ? std::optional<std::string>( "CONFIRM" ) :
                    std::optional<std::string>( "TIMEOUT" );
         }
-        if( intent.node == "camp-jobs:empty" ) {
+        if( intent.node == "camp-jobs:empty" )
+        {
             return intent.action == "focus" ? std::optional<std::string>( "TIMEOUT" ) :
                    std::nullopt;
         }

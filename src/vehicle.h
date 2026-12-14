@@ -1108,7 +1108,7 @@ class vehicle
         bool handle_potential_theft( Character const &you, bool check_only = false, bool prompt = true );
         // project a tileray forward to predict obstacles
         std::set<point_abs_ms> immediate_path( map *here, const units::angle &rotate = 0_degrees,
-                                                int requested_distance = 0, bool reverse = false );
+                                               int requested_distance = 0, bool reverse = false );
         std::set<point_abs_ms> collision_check_points; // NOLINT(cata-serialize)
         // A spoken warning is emitted once for a continuing braking event,
         // not on every physics update while a vehicle is still moving.

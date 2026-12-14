@@ -68,7 +68,7 @@ class UpstreamCombinedBlockMergeTest(unittest.TestCase):
         self.assertIn("dealt_dam.fully_blocked = true;", self.creature)
         self.assertIn("} else if( !dealt_dam.fully_blocked ) {", self.monster)
         self.assertIn("} else if( dealt_dam.fully_blocked ) {", self.melee)
-        self.assertIn("dealt_damage.fully_blocked = blockable && pre_block_damage", self.special)
+        self.assertIn("dealt_damage.fully_blocked = blockable && pre_block_damage", " ".join(self.special.split()))
         self.assertIn("} else if( !dealt_damage.fully_blocked ) {", self.special)
 
     def test_unseen_armor_feedback_remains_reachable(self):

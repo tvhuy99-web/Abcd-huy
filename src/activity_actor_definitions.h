@@ -187,7 +187,8 @@ class multi_zone_activity_actor : public activity_actor
         /** Check whether activity can be done immediately if it has requirements */
         requirement_check_result check_requirements( Character &you, activity_reason_info &act_info,
                 const tripoint_abs_ms &src, const tripoint_bub_ms &src_loc,
-                const std::unordered_set<tripoint_abs_ms> &src_set, bool check_only = false );
+                const std::unordered_set<tripoint_abs_ms> &src_set, bool &missing_items_reported,
+                bool check_only = false );
         // assigns fetch activity to find provided requirements
         requirement_check_result fetch_requirements( Character &you, requirement_id what_we_need,
                 activity_reason_info &act_info, const tripoint_abs_ms &src, const tripoint_bub_ms &src_loc,
@@ -558,6 +559,7 @@ class fetch_required_activity_actor : public multi_zone_activity_actor
         void set_npc_fetch_history( Character &you );
         std::vector<std::tuple<tripoint_bub_ms, itype_id, int>> requirements_map( Character &you,
                 int distance = MAX_VIEW_DISTANCE );
+        // true when this turn's fetch step is over: item moved or task called off
         bool fetch_activity( Character &you, const tripoint_bub_ms &src_loc,
                              const activity_id &activity_to_restore, int distance = MAX_VIEW_DISTANCE );
         // is the front of the activity backlog a multi-activity?
@@ -2955,7 +2957,7 @@ class build_construction_activity_actor : public activity_actor
             return ACT_BUILD;
         }
 
-        void start( player_activity &, Character & ) override {};
+        void start( player_activity &act, Character & ) override;
         void do_turn( player_activity &act, Character &you ) override;
         void finish( player_activity &, Character & ) override {};
 
@@ -2971,6 +2973,8 @@ class build_construction_activity_actor : public activity_actor
 
     private:
         tripoint_abs_ms construction_location;
+        // not saved; the first turn after loading sets it again
+        construction_id building = construction_id( -1 ); // NOLINT(cata-serialize)
 
 };
 

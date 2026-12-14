@@ -6,6 +6,7 @@ on:
     paths:
       - 'Makefile'
       - '.astylerc'
+      - 'build-scripts/check-pr-style.py'
       - '.github/workflows/linter.yml'
       - '**.json'
       - '**.cpp'
@@ -28,45 +29,25 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
-        ref: '${{ github.event.pull_request.head.sha }}'
+        fetch-depth: 2
         persist-credentials: false
 
-    - name: determine changed files
-      if: ${{ github.event_name == 'pull_request' }}
-      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
-      with:
-        script: |
-          var fs = require('fs');
-          const response = await github.paginate(github.rest.pulls.listFiles,
-            {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: context.issue.number,
-            }
-          );
-          const files = response.map(x => x.filename);
-          for (const path of files) {
-            console.log(path);
-          }
-          fs.writeFileSync("files_changed", files.join('\n') + '\n');
+    # The PR merge commit has both immutable inputs, even on a shallow checkout.
+    # Format the head for accurate review suggestions and compare with the base.
+    - name: Check out PR head
+      run: git switch --detach "$GITHUB_SHA^2"
 
-    - run: sudo apt-get install astyle
+    - run: bash tools/accessibility/install_ci_packages.sh astyle
 
-    - run: make -k astyle-fast style-all-json-parallel; git diff --quiet
+    - name: Check C++ and JSON formatting
+      run: |
+        make -k astyle-fast style-all-json-parallel
+        python3 build-scripts/check-pr-style.py "$GITHUB_SHA^1" --suggestions suggestions/diff.txt
 
     - name: Create pr comment artifacts
-      if: ${{ failure() }}
+      if: failure()
       run: |
-        set +e
-        cat files_changed | while read f; do
-          git add $f
-        done
-        git checkout .
-        git reset
-        git diff --exit-code
-        if [ $? -ne 0 ]; then
-          mkdir -p suggestions
-          git diff -U1 > suggestions/diff.txt
+        if [ -s suggestions/diff.txt ]; then
           echo ${{ github.event.pull_request.number }} > suggestions/pr_number
           echo ${{ github.event.pull_request.head.sha }} > suggestions/commit_sha
           echo '[JSON & C++ formatters](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/doc/c++/DEVELOPER_TOOLING.md)' > suggestions/comment.txt

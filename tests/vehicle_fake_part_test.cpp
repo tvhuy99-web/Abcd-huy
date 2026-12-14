@@ -789,3 +789,62 @@ TEST_CASE( "move_vehicle_does_not_phase_zombie_into_newly_activated_fake_obstacl
         CHECK( num_active_fake_parts( *veh ) == 0 );
     }
 }
+
+TEST_CASE( "stationary_pivot_checks_only_projected_active_fake_parts",
+           "[vehicle][vehicle_fake][a11y]" )
+{
+    clear_avatar();
+    really_clear_map_without_vision();
+    map &here = get_map();
+    const tripoint_bub_ms origin( 30, 30, 0 );
+    vehicle *veh = here.add_vehicle( vehicle_prototype_test_van, origin, 0_degrees, 100,
+                                     veh_spawn_status::UNDAMAGED );
+    REQUIRE( veh != nullptr );
+    for( const vpart_reference &vp : veh->get_avail_parts( "OPENABLE" ) ) {
+        veh->close( here, vp.part_index() );
+    }
+    REQUIRE( veh->a11y_rotate_in_place( here, 1, true ) );
+
+    // A stationary pivot does not translate the vehicle origin.
+    veh->precalc_mounts( 1, 15_degrees, veh->pivot_point( here ) );
+    veh->part_project_points( tripoint_rel_ms::zero );
+    const std::set<tripoint_abs_ms> active_only =
+        find_newly_activating_fake_only_tiles( *veh, tripoint_rel_ms::zero );
+    REQUIRE_FALSE( active_only.empty() );
+
+    SECTION( "a wall on a newly occupied gap stops preview and execution" ) {
+        here.ter_set( here.get_bub( *active_only.begin() ), ter_t_concrete_wall );
+        // Neither a preview nor a blocked turn may disturb a pending move.
+        veh->precalc_mounts( 1, 90_degrees, point_rel_ms::zero );
+        veh->part_project_points( tripoint_rel_ms::zero );
+        const tripoint_rel_ms saved_offset = veh->part( veh->fake_parts.front() ).precalc[1];
+        CHECK_FALSE( veh->a11y_rotate_in_place( here, 1, true ) );
+        CHECK_FALSE( veh->a11y_rotate_in_place( here, 1 ) );
+        CHECK( veh->pos_bub( here ) == origin );
+        CHECK( veh->face.dir() == 0_degrees );
+        CHECK( num_active_fake_parts( *veh ) == 0 );
+        CHECK( num_projected_active_fake_parts( *veh ) == 0 );
+        CHECK( veh->pivot_rotation[1] == 90_degrees );
+        CHECK( veh->pivot_anchor[1] == point_rel_ms::zero );
+        CHECK( veh->part( veh->fake_parts.front() ).precalc[1] == saved_offset );
+    }
+
+    SECTION( "an inactive gap outside the new footprint is not an obstacle" ) {
+        const std::set<tripoint_abs_ms> projected = veh->get_projected_part_points();
+        std::set<tripoint_abs_ms> empty_tiles;
+        for( const int index : veh->fake_parts ) {
+            const vehicle_part &part = veh->part( index );
+            const tripoint_abs_ms tile = veh->pos_abs() + part.precalc[1];
+            if( !part.removed && !part.is_active_fake_next && !veh->get_points().count( tile ) &&
+                !projected.count( tile ) ) {
+                empty_tiles.insert( tile );
+            }
+        }
+        REQUIRE_FALSE( empty_tiles.empty() );
+        here.ter_set( here.get_bub( *empty_tiles.begin() ), ter_t_concrete_wall );
+        CHECK( veh->a11y_rotate_in_place( here, 1, true ) );
+        CHECK( veh->a11y_rotate_in_place( here, 1 ) );
+        CHECK( veh->face.dir() == 15_degrees );
+        CHECK( num_active_fake_parts( *veh ) > 0 );
+    }
+}

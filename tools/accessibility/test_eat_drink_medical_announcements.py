@@ -167,8 +167,7 @@ class UpstreamMealAndWoundCompatibility(unittest.TestCase):
         source = (SRC / "medical_ui.cpp").read_text("utf-8")
         self.assertIn("for( const wound_skill &req : fix_id->skills )",
                       source)
-        self.assertIn("fix.skills.end(), [&]( const wound_skill &sk )",
-                      source)
+        self.assertRegex(source, r"fix\.skills\.end\(\), \[&\]\( const wound_skill &\s*sk \)")
         self.assertIn("sk.is_mandatory ? c_red : c_light_gray",
                       source)
         self.assertNotIn("const std::pair<skill_id, int> &sk", source)

@@ -112,7 +112,7 @@ jobs:
     - name: Install ccache
       id: install-ccache
       run: |
-        unzip ccache-4.6.1-windows-x86_64.zip
+        Expand-Archive -LiteralPath ccache-4.6.1-windows-x86_64.zip -DestinationPath .
         cp ccache-4.6.1-windows-x86_64/ccache.exe ccache-4.6.1-windows-x86_64/cl.exe
         cp ccache-4.6.1-windows-x86_64/ccache.exe ccache-4.6.1-windows-x86_64/clang-cl.exe
         mv ccache-4.6.1-windows-x86_64 $env:CDDA_CCACHE_PATH
@@ -180,9 +180,14 @@ jobs:
       if: failure()
       run: |
         echo =================================================
-        Get-ChildItem "$env:RUNNER_WORKSPACE/Cataclysm-DDA/msvc-full-features/vcpkg_installed" -Recurse
+        $installed = Join-Path $env:GITHUB_WORKSPACE 'msvc-full-features/vcpkg_installed'
+        if (Test-Path -LiteralPath $installed) {
+            Get-ChildItem -LiteralPath $installed -Recurse
+        }
         echo =================================================
-        Get-ChildItem "$env:RUNNER_WORKSPACE/b/vcpkg/buildtrees" |
+        $trees = Join-Path $env:RUNNER_WORKSPACE 'b/vcpkg/buildtrees'
+        if (-not (Test-Path -LiteralPath $trees)) { return }
+        Get-ChildItem -LiteralPath $trees |
         Foreach-Object {
             Get-ChildItem $_.FullName -Filter *.log |
             Foreach-Object {

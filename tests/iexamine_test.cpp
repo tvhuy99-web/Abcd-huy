@@ -4,6 +4,7 @@
 #include <sstream>
 #include <string>
 
+#include "activity_actor.h"
 #include "activity_actor_definitions.h"
 #include "avatar.h"
 #include "calendar.h"
@@ -12,7 +13,6 @@
 #include "coordinates.h"
 #include "flexbuffer_json.h"
 #include "iexamine.h"
-#include "item_location.h"
 #include "json.h"
 #include "json_loader.h"
 #include "map.h"

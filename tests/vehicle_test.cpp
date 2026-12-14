@@ -59,6 +59,9 @@ static const itype_id itype_test_power_cord( "test_power_cord" );
 static const itype_id itype_test_squishy_fruit( "test_squishy_fruit" );
 static const itype_id itype_test_standing_lamp( "test_standing_lamp" );
 
+static const ter_str_id ter_t_pavement( "t_pavement" );
+static const ter_str_id ter_t_wall( "t_wall" );
+
 static const vpart_id vpart_ap_test_standing_lamp( "ap_test_standing_lamp" );
 static const vpart_id vpart_bike_rack( "bike_rack" );
 static const vpart_id vpart_programmable_autopilot( "programmable_autopilot" );
@@ -1079,7 +1082,7 @@ TEST_CASE( "accessible_vehicle_collision_classifier_ignores_loose_ground_items",
     Character &driver = get_player_character();
     const tripoint_bub_ms tile( 65, 65, 0 );
     const tripoint_bub_ms car_pos( 60, 60, 0 );
-    here.ter_set( tile, ter_str_id( "t_pavement" ).id() );
+    here.ter_set( tile, ter_t_pavement.id() );
     here.furn_set( tile, furn_str_id::NULL_ID().id() );
     here.i_clear( tile );
     vehicle *car = here.add_vehicle( vehicle_prototype_car, car_pos, 0_degrees, 0,
@@ -1096,7 +1099,7 @@ TEST_CASE( "accessible_vehicle_collision_classifier_ignores_loose_ground_items",
            vehicle_autodrive::tile_blocker::none );
 
     // Genuine impassable terrain still stops every accessible driving mode.
-    here.ter_set( tile, ter_str_id( "t_wall" ).id() );
+    here.ter_set( tile, ter_t_wall.id() );
     CHECK( vehicle_autodrive::classify_tile( *car, here, tile, driver, wheels ) ==
            vehicle_autodrive::tile_blocker::terrain );
     here.i_clear( tile );

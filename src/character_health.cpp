@@ -455,13 +455,15 @@ void Character::conduct_blood_analysis()
     std::string focused = effect_descriptions.empty() ? "blood:empty" : "blood:effect:0";
     a11y::screen_scope reader( &ctxt, "blood-test-results",
     [&]( const a11y::semantic_intent & intent ) -> std::optional<std::string> {
-        if( intent.action == "focus" ) {
+        if( intent.action == "focus" )
+        {
             if( !intent.node.empty() ) {
                 focused = intent.node;
             }
             return std::string( "TIMEOUT" );
         }
-        if( intent.action == "activate" ) {
+        if( intent.action == "activate" )
+        {
             return std::string( "CONFIRM" );
         }
         return a11y::registered_intent( ctxt, intent );

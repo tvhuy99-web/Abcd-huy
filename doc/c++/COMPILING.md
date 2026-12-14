@@ -565,7 +565,12 @@ For Homebrew:
 
 with sound:
 
-    brew install sdl3_mixer libvorbis libogg
+    brew install sdl3_mixer libvorbis libogg readline
+    export PKG_CONFIG_PATH="$(brew --prefix readline)/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+    pkg-config --cflags --libs sdl3-mixer
+
+Run the export in the shell used for the build. Homebrew's FluidSynth depends on
+keg-only readline, so otherwise pkg-config may omit the SDL3_mixer linker flags.
 
 For MacPorts:
 

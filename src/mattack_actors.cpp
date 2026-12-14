@@ -1053,7 +1053,8 @@ bool melee_actor::call( monster &z ) const
 
     dealt_damage_instance dealt_damage;
     // This path blocks directly, without Creature::deal_melee_hit setting the flag.
-    dealt_damage.fully_blocked = blockable && pre_block_damage > std::numeric_limits<float>::epsilon() &&
+    dealt_damage.fully_blocked = blockable &&
+                                 pre_block_damage > std::numeric_limits<float>::epsilon() &&
                                  damage.total_damage() <= std::numeric_limits<float>::epsilon();
     for( bodypart_id &bp_id : bodyparts_hit ) {
         // Take damage

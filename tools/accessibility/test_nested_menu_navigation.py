@@ -27,12 +27,10 @@ class NestedMenuNavigationTests(unittest.TestCase):
         self.assertIn("reader_submenu_open = false;", src)
 
     def test_submenus_only_accept_own_items_and_back_one_level(self):
-        src = self.native
-        self.assertIn('if( !reader_submenu_open ) {\n'
-                      '            return std::nullopt;', src)
+        src = " ".join(self.native.split())
+        self.assertIn('if( !reader_submenu_open ) { return std::nullopt;', src)
         self.assertIn('if( intent.action == "cancel" ) {', src)
-        self.assertIn('reader_submenu_open = false;\n'
-                      '                return "TIMEOUT";', src)
+        self.assertIn('reader_submenu_open = false; return "TIMEOUT";', src)
         self.assertIn("sel2 = 0;", src)
         self.assertIn("vNewGameSubItems.size()", src)
 

@@ -1,5 +1,9 @@
+#include <string>
+#include <vector>
+
 #include "bodypart.h"
 #include "cata_catch.h"
+#include "flexbuffer_json.h"
 #include "json_loader.h"
 #include "type_id.h"
 #include "wound.h"

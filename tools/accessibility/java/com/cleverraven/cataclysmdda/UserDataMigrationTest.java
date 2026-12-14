@@ -34,9 +34,61 @@ public final class UserDataMigrationTest {
         }
     }
 
+    private static void expectRecoveryFailure(Path legacy, Path target) {
+        try {
+            UserDataMigration.recoverMissing(legacy.toFile(), target.toFile(), Collections.emptySet());
+            throw new AssertionError("Unexpected successful recovery");
+        } catch (IOException expected) {
+            checks++;
+        }
+    }
+
+    private static void checkRecovery(Path base) throws IOException {
+        Path old = base.resolve("old");
+        Path target = base.resolve("media/files");
+        Path stage = target.resolveSibling(".cdda-recovery");
+        put(old.resolve("data/not-player-data"), "bundled");
+        expectRecoveryFailure(old, target);
+        check(!Files.exists(target), "do not publish an empty player root");
+        put(old.resolve("save/World/test.sav"), "old progress");
+        put(old.resolve("mods/pack/item"), "item");
+        put(stage.resolve("save/World/test.sav"), "another snapshot");
+        expectRecoveryFailure(old, target);
+        check(!Files.exists(target), "failed recovery is not considered migrated");
+        check(Files.readString(stage.resolve("save/World/test.sav")).equals("another snapshot"),
+                "retain conflicting stage");
+        put(stage.resolve("save/World/test.sav"), "old progress");
+        Path link = old.resolve("mods/link");
+        Files.createSymbolicLink(link, base);
+        expectRecoveryFailure(old, target);
+        check(!Files.exists(target), "partially copied save is not live");
+        Files.delete(link);
+        UserDataMigration.recoverMissing(old.toFile(), target.toFile(), Collections.emptySet());
+        check(!Files.exists(stage), "successful recovery published by directory rename");
+        check(Files.readString(target.resolve("mods/pack/item")).equals("item"), "all files copied");
+        check(Files.readString(old.resolve("save/World/test.sav")).equals("old progress"),
+                "retained original");
+        put(target.resolve("save/World/test.sav"), "new progress");
+        expectRecoveryFailure(old, target);
+        UserDataMigration.verifyPlayerData(target.toFile());
+        check(Files.readString(target.resolve("save/World/test.sav")).equals("new progress"),
+                "relink does not replace newer data");
+        Path config = base.resolve("relinked");
+        put(config.resolve("config/options.json"), "{}");
+        UserDataMigration.verifyPlayerData(config.toFile());
+        check(Files.readString(config.resolve("config/options.json")).equals("{}"),
+                "settings-only profile can be relinked");
+        Path empty = base.resolve("empty");
+        put(empty.resolve("save/World/empty.sav"), "");
+        expectRecoveryFailure(empty, base.resolve("other/files"));
+        Files.createSymbolicLink(empty.resolve("config"), config.resolve("config"));
+        expectRecoveryFailure(empty, base.resolve("other/files"));
+    }
+
     public static void main(String[] args) throws Exception {
         Path base = Files.createTempDirectory("cdda-migration-");
         try {
+            checkRecovery(base.resolve("recovery"));
             Path old = base.resolve("legacy");
             Path target = base.resolve("media/files");
             put(old.resolve("save/world/hero.sav"), "original save");

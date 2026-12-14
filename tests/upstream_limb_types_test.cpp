@@ -1,3 +1,5 @@
+#include <vector>
+
 #include "avatar.h"
 #include "bodypart.h"
 #include "cata_catch.h"

@@ -4,8 +4,8 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <cstdlib>
 #include <initializer_list>
-#include <stdlib.h>
 #include <map>
 #include <optional>
 #include <set>
@@ -60,7 +60,7 @@ extent overmap_envelope( const int west_omt, const int north_omt,
 {
     constexpr int size = coords::map_squares_per( coords::scale::overmap_terrain );
     return { west_omt * size, north_omt * size,
-             ( east_omt + 1 ) * size - 1, ( south_omt + 1 ) * size - 1 };
+             ( east_omt + 1 ) *size - 1, ( south_omt + 1 ) *size - 1 };
 }
 
 extent loaded_envelope( const int west, const int north, const int width, const int height )
@@ -73,7 +73,7 @@ std::vector<point> representative_tiles( const std::vector<point> &tiles,
 {
     std::set<point> remaining( tiles.begin(), tiles.end() );
     std::vector<point> representatives;
-    const auto distance = [&player]( const point &p ) {
+    const auto distance = [&player]( const point & p ) {
         return std::max( std::abs( p.x - player.x ), std::abs( p.y - player.y ) );
     };
     while( !remaining.empty() ) {
@@ -89,8 +89,10 @@ std::vector<point> representative_tiles( const std::vector<point> &tiles,
             }
             // Only orthogonal neighbors: diagonally touching windows are
             // distinct, and different terrain names are grouped separately.
-            for( const point &step : { point::north, point::east, point::south, point::west } ) {
-                const point neighbor( current.x + step.x, current.y + step.y );
+            for( const point &step : {
+                     point::north, point::east, point::south, point::west
+                 } ) {
+                const point neighbor = current + step;
                 if( remaining.erase( neighbor ) != 0 ) {
                     queue.push_back( neighbor );
                 }
@@ -220,10 +222,11 @@ site_region find_site( const tripoint_abs_omt &where )
     if( !is_survey_road( owner.om->ter( owner.local ) ) ) {
         return result;
     }
-    const auto road_at = [z = where.z()]( const point &p ) -> std::optional<bool> {
+    const auto road_at = [z = where.z()]( const point & p ) -> std::optional<bool> {
         const overmap_with_local_coords probe = overmap_buffer.get_existing_om_global(
-                    tripoint_abs_omt( p.x, p.y, z ) );
-        if( !probe.om ) {
+            tripoint_abs_omt( p.x, p.y, z ) );
+        if( !probe.om )
+        {
             return std::nullopt;
         }
         return is_survey_road( probe.om->ter( probe.local ) );
@@ -256,10 +259,14 @@ struct grouped_entry {
 std::string sector_name( const int index )
 {
     switch( index ) {
-        case 0: return _( "north" );
-        case 1: return _( "east" );
-        case 2: return _( "south" );
-        default: return _( "west" );
+        case 0:
+            return _( "north" );
+        case 1:
+            return _( "east" );
+        case 2:
+            return _( "south" );
+        default:
+            return _( "west" );
     }
 }
 
@@ -357,14 +364,30 @@ std::string position_in_site( const tripoint_abs_ms &where,
     const bool south = from_top * 3 >= height * 2;
     const bool west = from_left * 3 < width;
     const bool east = from_left * 3 >= width * 2;
-    if( north && west ) { return _( "near the northwest" ); }
-    if( north && east ) { return _( "near the northeast" ); }
-    if( south && west ) { return _( "near the southwest" ); }
-    if( south && east ) { return _( "near the southeast" ); }
-    if( north ) { return _( "toward the north" ); }
-    if( south ) { return _( "toward the south" ); }
-    if( west ) { return _( "toward the west" ); }
-    if( east ) { return _( "toward the east" ); }
+    if( north && west ) {
+        return _( "near the northwest" );
+    }
+    if( north && east ) {
+        return _( "near the northeast" );
+    }
+    if( south && west ) {
+        return _( "near the southwest" );
+    }
+    if( south && east ) {
+        return _( "near the southeast" );
+    }
+    if( north ) {
+        return _( "toward the north" );
+    }
+    if( south ) {
+        return _( "toward the south" );
+    }
+    if( west ) {
+        return _( "toward the west" );
+    }
+    if( east ) {
+        return _( "toward the east" );
+    }
     return _( "near the center" );
 }
 
@@ -411,7 +434,7 @@ void append_features( std::string &report, const std::string &title,
     std::vector<located_entry> listed = group_adjacent ?
                                         grouped_features( features, player ) : features;
     std::stable_sort( listed.begin(), listed.end(),
-    [&player]( const located_entry &a, const located_entry &b ) {
+    [&player]( const located_entry & a, const located_entry & b ) {
         const int da = std::max( std::abs( a.position.x() - player.x() ),
                                  std::abs( a.position.y() - player.y() ) );
         const int db = std::max( std::abs( b.position.x() - player.x() ),
@@ -426,7 +449,7 @@ void append_features( std::string &report, const std::string &title,
     }
     if( listed.size() > maximum ) {
         report += "\n" + string_format( _( "%d more locations." ),
-                                       static_cast<int>( listed.size() - maximum ) );
+                                        static_cast<int>( listed.size() - maximum ) );
     }
 }
 
@@ -441,8 +464,8 @@ void append_groups( std::string &report, const std::string &title,
     }
     std::vector<std::pair<std::string, grouped_entry>> ordered( groups.begin(), groups.end() );
     std::stable_sort( ordered.begin(), ordered.end(),
-    [&player]( const auto &a, const auto &b ) {
-        const auto distance = [&player]( const tripoint_abs_ms &at ) {
+    [&player]( const auto & a, const auto & b ) {
+        const auto distance = [&player]( const tripoint_abs_ms & at ) {
             return std::max( std::abs( at.x() - player.x() ),
                              std::abs( at.y() - player.y() ) );
         };
@@ -455,7 +478,7 @@ void append_groups( std::string &report, const std::string &title,
     }
     if( ordered.size() > maximum ) {
         report += "\n" + string_format( _( "%d more types." ),
-                                       static_cast<int>( ordered.size() - maximum ) );
+                                        static_cast<int>( ordered.size() - maximum ) );
     }
 }
 
@@ -500,13 +523,13 @@ void append_adjacent_places( std::string &report, const site_region &site,
                                       neighbor->get_name( om_vision_level::full ) );
         const std::string direction = string_format( _( "to the %s" ), sector_name( side ) );
         const auto found = std::find_if( neighbors.begin(), neighbors.end(),
-        [&place]( const auto &entry ) {
+        [&place]( const auto & entry ) {
             return entry.first == place;
         } );
         if( found != neighbors.end() ) {
             found->second.push_back( direction );
         } else {
-            neighbors.emplace_back( place, std::vector<std::string>{ direction } );
+            neighbors.emplace_back( place, std::vector<std::string> { direction } );
         }
     }
     if( neighbors.empty() ) {
@@ -581,11 +604,12 @@ std::string build_survey()
     const scene_detail::extent bounds = site.identified ? site.envelope : loaded_bounds;
 
     if( bounded_site ) {
-        report += "\n" + string_format( _( "Area width %1$d east-west tiles, length %2$d north-south tiles." ),
-                                       bounds.width(), bounds.height() );
+        report += "\n" + string_format(
+                      _( "Area width %1$d east-west tiles, length %2$d north-south tiles." ),
+                      bounds.width(), bounds.height() );
         if( site.floors.size() > 1 ) {
             report += "\n" + string_format( _( "Map levels: %d." ),
-                                           static_cast<int>( site.floors.size() ) );
+                                            static_cast<int>( site.floors.size() ) );
         }
     }
     if( local && bounded_site ) {
@@ -594,10 +618,10 @@ std::string build_survey()
                       local->x, local->y, position_in_site( player, bounds ) );
     } else if( local ) {
         report += "\n" + string_format( _( "You are at local X %1$d, Y %2$d." ),
-                                       local->x, local->y );
+                                        local->x, local->y );
     } else {
         report += "\n" + string_format( _( "You are at world X %1$d, Y %2$d, Z %3$d." ),
-                                       player.x(), player.y(), player.z() );
+                                        player.x(), player.y(), player.z() );
     }
 
     // Only read the location's structural features. Ground items belong to
@@ -626,7 +650,9 @@ std::string build_survey()
     }
 
     report += "\n" + std::string( _( "Paths:" ) );
-    for( const point &dir : { point::north, point::east, point::south, point::west } ) {
+    for( const point &dir : {
+             point::north, point::east, point::south, point::west
+         } ) {
         report += "\n" + straight_route( here, center, dir );
     }
     append_features( report, _( "Entrances" ), found.doors, player, landmark_local, 32, true );

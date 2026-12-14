@@ -198,7 +198,7 @@ class ConstructionDetailScreenTest(unittest.TestCase):
     def test_back_closes_detail_and_confirm_builds(self):
         handler = _region(CONSTRUCTION, 'a11y::screen_scope reader( &ctxt, "construction",',
                           "    std::string reader_detail_key;")
-        back = _region(handler, 'if( reader_detail_open ) {',
+        back = _region(" ".join(handler.split()), 'if( reader_detail_open ) {',
                        'intent.node == "construction:detail:confirm"')
         self.assertIn('intent.action == "cancel"', back)
         self.assertIn('intent.node == "QUIT"', back)

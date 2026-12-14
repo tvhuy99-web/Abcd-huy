@@ -17,6 +17,50 @@ final class UserDataMigration {
 
     private UserDataMigration() { }
 
+    // Recovery is opt-in, never an automatic fallback to a stale APK directory.
+    // A mounted volume or an empty directory alone is not proof of player data.
+    static void verifyPlayerData(File root) throws IOException {
+        rejectLink(root);
+        File config = new File(root, "config");
+        File save = new File(root, "save");
+        rejectLink(config);
+        rejectLink(save);
+        File options = new File(config, "options.json");
+        rejectLink(options);
+        if (options.isFile() && options.canRead() && options.length() > 0) { return; }
+        if (save.isDirectory()) {
+            for (File world : children(save)) {
+                rejectLink(world);
+                if (!world.isDirectory()) { continue; }
+                for (File file : children(world)) {
+                    rejectLink(file);
+                    if ((file.getName().endsWith(".sav") || file.getName().equals("worldoptions.json"))
+                            && file.isFile() && file.canRead() && file.length() > 0) {
+                        return;
+                    }
+                }
+            }
+        }
+        throw new IOException("No recognizable save or settings to recover");
+    }
+
+    static void recoverMissing(File legacy, File target, Set<String> bundledTilesets) throws IOException {
+        rejectLink(target);
+        if (target.exists()) { throw new IOException("Player folder already exists"); }
+        verifyPlayerData(legacy);
+        // The recorded preference might ALREADY point at target. Copying straight
+        // into it would make an interrupted copy look live on the next launch.
+        File stage = new File(target.getParentFile(), ".cdda-recovery");
+        rejectLink(stage);
+        if (stage.exists()) {
+            // Resume only our own matching partial data, never mix snapshots.
+            verifySubset(legacy, stage);
+        }
+        copy(legacy, stage, bundledTilesets);
+        verifyPlayerData(stage);
+        Files.move(stage.toPath(), target.toPath()); // sibling rename, no replacement
+    }
+
     static void copy(File legacy, File destination, Set<String> bundledTilesets) throws IOException {
         rejectLink(legacy);
         rejectLink(destination);
