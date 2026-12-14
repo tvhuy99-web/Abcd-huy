@@ -22,7 +22,7 @@ class NativeJsonAuditTests(unittest.TestCase):
         load = text("src/activity_actor.cpp").split(
             "camp_meal_activity_actor::deserialize(", 1)[1].split("return actor.clone();", 1)[0]
         for upstream, old, field in (("camp", "camp_position", "camp_position"),
-                                      ("kcal", "meal_kcals", "meal_kcals")):
+                                     ("kcal", "meal_kcals", "meal_kcals")):
             self.assertLess(load.index(f'data.read( "{upstream}", actor.{field} )'),
                             load.index(f'data.read( "{old}", actor.{field} )'))
 
@@ -100,7 +100,6 @@ class NativeJsonAuditTests(unittest.TestCase):
                         workflow.index("--check-mods dda dda_tutorial"))
         tutorial = json.loads(text("data/mods/dda_tutorial/modinfo.json"))[0]
         self.assertIn("dda", tutorial["dependencies"])
-
 
     def test_special_placement_does_not_recreate_an_existing_camp(self):
         for path in ("src/overmap_special_fixed.cpp",

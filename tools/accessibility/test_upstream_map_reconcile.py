@@ -9,10 +9,19 @@ SRC = Path(__file__).resolve().parents[2] / "src"
 class MapLoadedItemReconciliationTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        text = (SRC / "map.cpp").read_text(encoding="utf-8")
+        cls.core = (SRC / "map.cpp").read_text(encoding="utf-8")
+        text = (SRC / "map_items.cpp").read_text(encoding="utf-8")
         begin = text.index("void map::reconcile_loaded_items(")
-        end = text.index("void map::shift_traps(", begin)
+        # The following map member may move to another translation unit.
+        # A top-level closing brace terminates this function independently of
+        # the names/order of surrounding methods.
+        end = text.index("\n}\n", begin) + len("\n}")
         cls.method = text[begin:end]
+
+    def test_reconciliation_definition_relocated_but_still_called(self):
+        self.assertNotIn("void map::reconcile_loaded_items(", self.core)
+        self.assertIn("reconcile_loaded_items( reconcile_scope::additive )", self.core)
+        self.assertIn("void map::reconcile_loaded_items(", self.method)
 
     def test_visit_nested_map_items_without_recursing_into_tinymaps(self):
         self.assertIn("item_location( cur, &it ).visit_items( reconcile_recursive );",

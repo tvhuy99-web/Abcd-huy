@@ -11,9 +11,11 @@ class RemainingScreensCoverageTest(unittest.TestCase):
         checks = [
             ("npctalk_rules.cpp", 'a11y::screen_scope reader( &ctxt, "follower-rules"', "follower:rule:engagement"),
             ("iexamine.cpp", 'a11y::screen_scope vend_reader( &ctxt, "vending-machine"', 'node.id = "vend:item:"'),
-            ("ui_extended_description.cpp", 'a11y::screen_scope reader( &ctxt, "extended-description"', 'node.id = "ext:tab:"'),
+            ("ui_extended_description.cpp", 'a11y::screen_scope reader( &ctxt, "extended-description"',
+             'node.id = "ext:tab:"'),
             ("martialarts.cpp", 'a11y::screen_scope reader( &ctxt, "martial-art-details"', "ma:section:general"),
-            ("character_health.cpp", 'a11y::screen_scope reader( &ctxt, "blood-test-results"', 'node.id = "blood:effect:"'),
+            ("character_health.cpp", 'a11y::screen_scope reader( &ctxt, "blood-test-results"',
+             'node.id = "blood:effect:"'),
         ]
         for filename, scope_token, node_token in checks:
             with self.subTest(file=filename):
@@ -48,8 +50,6 @@ class RemainingScreensCoverageTest(unittest.TestCase):
         for phrase in ("Máy bán hàng tự động", "Mô tả mở rộng", "Chi tiết môn võ thuật",
                        "Tình trạng y tế", "Sắp xếp giáp", "Đổi hình dạng bộ phận phương tiện"):
             self.assertIn(phrase, vi)
-
-
 
     def test_final_audit_ux_fixes_are_present(self):
         body = (SRC / "body_status_ui.cpp").read_text("utf-8")

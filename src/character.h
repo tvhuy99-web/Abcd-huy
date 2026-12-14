@@ -59,6 +59,7 @@
 #include "visitable.h"
 #include "weakpoint.h"
 #include "weighted_list.h"
+#include "wound.h"
 
 class JsonObject;
 class JsonOut;
@@ -84,7 +85,6 @@ class spell;
 class ui_adaptor;
 class vehicle;
 class vpart_reference;
-class wound;
 
 enum scaling_stat : int;
 
@@ -987,9 +987,10 @@ class Character : public Creature, public visitable
         void update_cached_mutations();
         /** Adds this specific wound to bodypart. 'force' bypasses all conditional checks and applies the wound directly */
         void apply_wound( bodypart_id bp, wound_type_id wd, dealt_damage_instance &ddi );
-        void apply_wound( bodypart_id bp, wound wd, dealt_damage_instance &ddi );
+        void apply_wound( bodypart_id bp, const wound &wd, dealt_damage_instance &ddi );
         /** Updates the status of wounds character has, and applies variety of effects they cause*/
         void update_wounds( time_duration time_passed );
+        void remove_all_wounds();
         /** Returns true if bodypart in question has any bleeding wound */
         bool is_bleeding( bodypart_id bp ) const;
         /** Returns true if character needs food, false if character is an NPC with NO_NPC_FOOD set */
@@ -1288,7 +1289,9 @@ class Character : public Creature, public visitable
         void calc_all_parts_hp( float hp_mod = 0.0, float hp_adjust = 0.0, int str_max = 0,
                                 int dex_max = 0, int per_max = 0, int int_max = 0, int healthy_mod = 0,
                                 int fat_to_max_hp = 0 );
-
+        float mod_wounds( float dt_seconds, const wound_timer_filter &filter,
+                          int max_targets = 0,
+                          const std::optional<std::vector<bodypart_id>> &bp = std::nullopt );
         /** Returns true if the player has stealthy movement */
         bool is_stealthy() const;
         /** Returns true if the current martial art works with the player's current weapon */
@@ -2425,6 +2428,8 @@ class Character : public Creature, public visitable
                                      bool ignore_pkt_settings = true, bool ignore_non_container_pocket = false ) const;
         bool can_pickWeight( const item &it, bool safe = true ) const;
         bool can_pickWeight_partial( const item &it, bool safe = true ) const;
+        // can and *need* to wear tourniquet
+        bool can_wear_tourniquet( const bodypart_id &bp ) const;
 
         /**
           * What is the best pocket to put @it into?
@@ -3625,8 +3630,17 @@ class Character : public Creature, public visitable
         /** Returns true if the worn item is visible (based on layering and coverage) */
         bool is_worn_item_visible( std::list<item>::const_iterator ) const;
 
+        // return true if tourniquet is applied either on this bodypart
+        // or at this bodypart parent
+        bool has_tourniquet_applied( const bodypart_str_id &bp ) const;
+
+        // return true if tourniquet is applied on this bodypart
+        bool has_tourniquet_worn( const bodypart_str_id &bp ) const;
+
         /** Returns all worn items visible to an outside observer */
         std::list<item_location> get_visible_worn_items() const;
+
+        item_location get_tourniquet_at_bp( const bodypart_str_id &bp ) const;
 
         /** Swap side on which item is worn; returns false on fail. If interactive is false, don't alert player or drain moves */
         bool change_side( item &it, bool interactive = true );
@@ -4251,6 +4265,7 @@ class Character : public Creature, public visitable
 
         void store( JsonOut &json ) const;
         void load( const JsonObject &data );
+        void migrate_legacy_armored_bionics();
 
         // --------------- Values ---------------
         pimpl<SkillLevelMap> _skills;
@@ -4292,6 +4307,8 @@ class Character : public Creature, public visitable
         bool has_wound( wound_type_id wd, const bodypart_str_id &part ) const;
 
         bool has_bleeding_wound( const bodypart_str_id &part ) const;
+        bool has_fixable_wounds( const bodypart_str_id &part ) const;
+        std::optional<wound_severity> get_bleeding_wound_severity( const bodypart_str_id &part ) const;
 
         bool has_wounds( const bodypart_str_id &part ) const;
 

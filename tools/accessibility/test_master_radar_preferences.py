@@ -14,7 +14,8 @@ RADAR = (
 
 class MasterRadarPreferences(unittest.TestCase):
     def test_radar_opt_in_and_independent_channel_settings(self):
-        src = (ANDROID / "src/main/java/com/cleverraven/cataclysmdda/ReaderPreferences.java").read_text(encoding="utf-8")
+        src = (ANDROID / "src/main/java/com/cleverraven/cataclysmdda/ReaderPreferences.java").read_text(
+            encoding="utf-8")
         self.assertIn('values.getBoolean(RADAR_MASTER, false)', src)
         self.assertIn("RADAR_CHANNEL_ALL = (1 << 8) - 1", src)
         self.assertIn("activeRadarMask()", src)

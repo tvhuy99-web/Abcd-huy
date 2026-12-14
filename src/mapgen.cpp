@@ -661,10 +661,10 @@ class mapgen_factory
                 }
                 if( now - last_progress >= std::chrono::seconds( 15 ) ) {
                     DebugLog( D_INFO, D_MAIN ) << "A11Y_LOAD_DETAIL phase=mapgen" <<
-                                              " step=oter_setup_progress done=" << completed <<
-                                              " total=" << total << " elapsed_ms=" <<
-                                              std::chrono::duration_cast<std::chrono::milliseconds>(
-                                                  now - started ).count();
+                                               " step=oter_setup_progress done=" << completed <<
+                                               " total=" << total << " elapsed_ms=" <<
+                                               std::chrono::duration_cast<std::chrono::milliseconds>(
+                                                   now - started ).count();
                     last_progress = now;
                 }
 #endif
@@ -674,12 +674,12 @@ class mapgen_factory
             mapgens_.erase( "null" );
 #if defined(__ANDROID__)
             DebugLog( D_INFO, D_MAIN ) << "A11Y_LOAD_DETAIL phase=mapgen step=oter_setup" <<
-                                      " groups=" << completed << " elapsed_ms=" <<
-                                      std::chrono::duration_cast<std::chrono::milliseconds>(
-                                          clock::now() - started ).count() <<
-                                      " slowest_group=" << slowest_key << " slowest_ms=" <<
-                                      std::chrono::duration_cast<std::chrono::milliseconds>(
-                                          slowest ).count();
+                                       " groups=" << completed << " elapsed_ms=" <<
+                                       std::chrono::duration_cast<std::chrono::milliseconds>(
+                                           clock::now() - started ).count() <<
+                                       " slowest_group=" << slowest_key << " slowest_ms=" <<
+                                       std::chrono::duration_cast<std::chrono::milliseconds>(
+                                           slowest ).count();
 #endif
         }
         void finalize_parameters() {
@@ -706,12 +706,12 @@ class mapgen_factory
             }
 #if defined(__ANDROID__)
             DebugLog( D_INFO, D_MAIN ) << "A11Y_LOAD_DETAIL phase=mapgen step=oter_parameters" <<
-                                      " groups=" << completed << " elapsed_ms=" <<
-                                      std::chrono::duration_cast<std::chrono::milliseconds>(
-                                          clock::now() - started ).count() <<
-                                      " slowest_group=" << slowest_key << " slowest_ms=" <<
-                                      std::chrono::duration_cast<std::chrono::milliseconds>(
-                                          slowest ).count();
+                                       " groups=" << completed << " elapsed_ms=" <<
+                                       std::chrono::duration_cast<std::chrono::milliseconds>(
+                                           clock::now() - started ).count() <<
+                                       " slowest_group=" << slowest_key << " slowest_ms=" <<
+                                       std::chrono::duration_cast<std::chrono::milliseconds>(
+                                           slowest ).count();
 #endif
         }
         void check_consistency() const {
@@ -839,7 +839,7 @@ void calculate_mapgen_weights()   // TODO: rename as it runs jsonfunction setup 
 #endif
     // Measure nested and update mapgens by group, with a bounded slowest-group
     // report. The existing setup/finalize order and event pumping are unchanged.
-    const auto profile_groups = [&]( const char *step, auto &groups, auto &&run ) {
+    const auto profile_groups = [&]( const char *step, auto & groups, auto &&run ) {
 #if defined(__ANDROID__)
         const auto phase_started = clock::now();
         std::size_t groups_processed = 0;
@@ -871,13 +871,13 @@ void calculate_mapgen_weights()   // TODO: rename as it runs jsonfunction setup 
         }
 #if defined(__ANDROID__)
         DebugLog( D_INFO, D_MAIN ) << "A11Y_LOAD_DETAIL phase=mapgen step=" << step <<
-                                  " groups=" << groups_processed <<
-                                  " functions=" << functions_processed << " elapsed_ms=" <<
-                                  std::chrono::duration_cast<std::chrono::milliseconds>(
-                                      clock::now() - phase_started ).count() <<
-                                  " slowest_group=" << slowest_group << " slowest_ms=" <<
-                                  std::chrono::duration_cast<std::chrono::milliseconds>(
-                                      slowest ).count();
+                                   " groups=" << groups_processed <<
+                                   " functions=" << functions_processed << " elapsed_ms=" <<
+                                   std::chrono::duration_cast<std::chrono::milliseconds>(
+                                       clock::now() - phase_started ).count() <<
+                                   " slowest_group=" << slowest_group << " slowest_ms=" <<
+                                   std::chrono::duration_cast<std::chrono::milliseconds>(
+                                       slowest ).count();
 #endif
     };
 
@@ -890,10 +890,10 @@ void calculate_mapgen_weights()   // TODO: rename as it runs jsonfunction setup 
 #else
     oter_mapgen.setup();
 #endif
-    profile_groups( "nested_setup", nested_mapgens, []( const auto &ptr ) {
+    profile_groups( "nested_setup", nested_mapgens, []( const auto & ptr ) {
         ptr.first->setup();
     } );
-    profile_groups( "update_setup", update_mapgens, []( const auto &ptr ) {
+    profile_groups( "update_setup", update_mapgens, []( const auto & ptr ) {
         ptr->setup();
     } );
 
@@ -907,16 +907,16 @@ void calculate_mapgen_weights()   // TODO: rename as it runs jsonfunction setup 
 #else
     oter_mapgen.finalize_parameters();
 #endif
-    profile_groups( "nested_parameters", nested_mapgens, []( const auto &ptr ) {
+    profile_groups( "nested_parameters", nested_mapgens, []( const auto & ptr ) {
         ptr.first->finalize_parameters();
     } );
-    profile_groups( "update_parameters", update_mapgens, []( const auto &ptr ) {
+    profile_groups( "update_parameters", update_mapgens, []( const auto & ptr ) {
         ptr->finalize_parameters();
     } );
 #if defined(__ANDROID__)
     DebugLog( D_INFO, D_MAIN ) << "A11Y_LOAD_DETAIL phase=mapgen step=total elapsed_ms=" <<
-                              std::chrono::duration_cast<std::chrono::milliseconds>(
-                                  clock::now() - started ).count();
+                               std::chrono::duration_cast<std::chrono::milliseconds>(
+                                   clock::now() - started ).count();
 #endif
 }
 
@@ -991,13 +991,15 @@ load_mapgen_function( const JsonObject &jio, const std::string &id_base,
             total );
 }
 
-void load_and_add_mapgen_function( const JsonObject &jio, const std::string &id_base,
-                                   const point_rel_omt &offset, const point_rel_omt &total )
+std::shared_ptr<mapgen_function> load_and_add_mapgen_function(
+    const JsonObject &jio, const std::string &id_base,
+    const point_rel_omt &offset, const point_rel_omt &total )
 {
     std::shared_ptr<mapgen_function> f = load_mapgen_function( jio, id_base, offset, total );
     if( f ) {
         oter_mapgen.add( id_base, f );
     }
+    return f;
 }
 
 static void load_nested_mapgen( JsonObject &&jio, const nested_mapgen_id &id_base )
@@ -1034,6 +1036,7 @@ void load_mapgen( const JsonObject &jo )
 {
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     static constexpr point_rel_omt point_one( 1, 1 );
+    std::shared_ptr<mapgen_function> single_mapgen_func;
 
     if( jo.has_array( "om_terrain" ) ) {
         JsonArray ja = jo.get_array( "om_terrain" );
@@ -1049,6 +1052,8 @@ void load_mapgen( const JsonObject &jo )
                 offset.x() = 0;
             }
         } else {
+            // Older imported mods may still use a flat list of terrain IDs.
+            // Keep the original shared-mapgen behavior for that legacy syntax.
             std::vector<std::string> mapgenid_list;
             for( const std::string line : ja ) {
                 mapgenid_list.push_back( line );
@@ -1064,7 +1069,8 @@ void load_mapgen( const JsonObject &jo )
             }
         }
     } else if( jo.has_string( "om_terrain" ) ) {
-        load_and_add_mapgen_function( jo, jo.get_string( "om_terrain" ), point_rel_omt::zero, point_one );
+        single_mapgen_func = load_and_add_mapgen_function( jo, jo.get_string( "om_terrain" ),
+                             point_rel_omt::zero, point_one );
     } else if( jo.has_string( "nested_mapgen_id" ) ) {
         std::string id_base = jo.get_string( "nested_mapgen_id" );
         JsonObject jo_copy = jo;
@@ -1080,6 +1086,16 @@ void load_mapgen( const JsonObject &jo )
     } else {
         debugmsg( "mapgen entry requires \"om_terrain\" or \"nested_mapgen_id\"(string, array of strings, or array of array of strings)\n%s\n",
                   jo.str() );
+        return;
+    }
+    // if we've loaded a single mapgen function, it can also be copied to other OMTs
+    if( jo.has_array( "copy_to_om_terrain" ) ) {
+        if( single_mapgen_func ) {
+            JsonArray ja = jo.get_array( "copy_to_om_terrain" );
+            for( const JsonValue &omt_entry : ja ) {
+                oter_mapgen.add( omt_entry.get_string(), single_mapgen_func );
+            }
+        }
     }
 }
 

@@ -35,7 +35,11 @@ class mute_combat_speech
         mute_combat_speech( const mute_combat_speech & ) = delete;
         mute_combat_speech &operator=( const mute_combat_speech & ) = delete;
     private:
-        [[maybe_unused]] bool muted;
+        // Clang also checks this header in isolation; GCC 9 rejects the attribute.
+#if defined(__clang__)
+        [[maybe_unused]]
+#endif
+        bool muted;
 };
 
 std::vector<std::pair<std::string, std::string>> recent_messages( size_t count );

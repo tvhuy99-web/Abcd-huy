@@ -1594,8 +1594,6 @@ ret_val<void> firestarter_actor::can_use( const Character &p, const item_locatio
     return ret_val<void>::make_failure( n_gettext( "You need a tool with %s.",
                                         "You need tools with %s.",
                                         unmet_reqs.size() ), unmet_reqs_string );
-
-    return ret_val<void>::make_success();
 }
 
 float firestarter_actor::light_mod( map *here, const tripoint_bub_ms &pos ) const
@@ -4793,7 +4791,7 @@ std::optional<int> modify_gunmods_actor::use( Character *p, item_location &it,
 {
 
     std::vector<item_location> mods;
-    it.visit_contents( [&mods]( const item_location &node ) {
+    it.visit_contents( [&mods]( const item_location & node ) {
         if( node->is_gunmod() && node->is_transformable() ) {
             mods.emplace_back( node );
         }

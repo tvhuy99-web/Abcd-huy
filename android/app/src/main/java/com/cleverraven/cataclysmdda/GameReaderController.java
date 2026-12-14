@@ -373,7 +373,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
 
             @Override
             public void onVoiceRecovered() {
-                if (closed) { return; }
+                if (closed || !foreground || !windowFocused || !preferences.isEnabled()) { return; }
                 status.setText(R.string.a11yReaderVoiceRecoveredDefault);
                 announceAccessibility(
                         activity.getString(R.string.a11yReaderVoiceRecoveredDefault));
@@ -448,6 +448,9 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
         if (closed) { return; }
         ReaderDiagnostics.get().event("speech_" + state.name().toLowerCase(Locale.ROOT));
         updateNativeState(false);
+        // A delayed engine callback may still update native availability,
+        // but must not restart narration over another window.
+        if (!foreground || !windowFocused || !preferences.isEnabled()) { return; }
         if (state == AndroidSpeech.State.READY && !usesTouchExploration()) {
             if (announceTtsSavedAfterInit && preferences.isEnabled()) {
                 announceTtsSavedAfterInit = false;
@@ -555,7 +558,13 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
 
     public void onWindowFocusChanged(boolean focused) {
         if (closed) { return; }
-        windowFocused = focused;
+        // Fence both edges. A native event can be posted before blur or
+        // while a dialog is on top, then run after focus has returned.
+        // Duplicate focus notifications must not invalidate live gestures.
+        if (windowFocused != focused) {
+            windowFocused = focused;
+            presentationEpoch++;
+        }
         if (!focused) {
             sonar.setWorldActive(false);
             root.cancelGesture();
@@ -565,6 +574,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
             // when focus returns; the republished snapshot speaks fresh.
             speech.clearForLifecycle();
             pendingGameMessages.clear();
+            lastLoadingStatus = "";
         }
         updateNativeState(false);
     }
@@ -611,12 +621,19 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
         }
     }
 
+    // Only the volatile epoch is captured on the game thread. All other
+    // lifecycle state is checked on the UI thread at delivery time.
+    private boolean canPresent(long owner) {
+        return owner == presentationEpoch && !closed && foreground && windowFocused
+                && preferences.isEnabled();
+    }
+
     public void receive(String json) {
         final long owner = presentationEpoch;
         final long receivedAt = SessionDebugLog.isRecording()
                 ? SystemClock.elapsedRealtime() : 0L;
         handler.post(() -> {
-            if (closed || !foreground || !preferences.isEnabled() || owner != presentationEpoch) {
+            if (!canPresent(owner)) {
                 return;
             }
             final long dispatchedAt = receivedAt != 0L
@@ -888,6 +905,10 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
                         && !snapshot.nodes.isEmpty() && !next.nodes.isEmpty()
                         && (snapshot.nodes.get(0).id.startsWith("tab:")
                                 != next.nodes.get(0).id.startsWith("tab:"));
+                // The return focus belongs to the native screen beneath the
+                // command palette. Keep the actual reader focus separately so
+                // a background snapshot cannot look like a user focus change.
+                final String previousReaderFocus = focus;
                 String previous = commandPaletteOpen && !commandPaletteReturnFocus.isEmpty()
                         ? commandPaletteReturnFocus : focus;
                 ReaderSnapshot previousSnapshot = snapshot;
@@ -946,6 +967,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
                     vehicleReleasePending = false;
                     if (finishedVehicleRelease && !vehicleMode && !combatMode) {
                         handler.post(() -> {
+                            if (!canPresent(owner)) { return; }
                             if (!vehicleReleasePending && !vehicleMode && !combatMode
                                     && directWorldGesturesEnabled()) {
                                 feedback(activity.getString(R.string.a11yMapMode));
@@ -987,6 +1009,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
                         vehicleHeadingBeforeCommand = "";
                         final String report = heading.detail;
                         handler.post(() -> {
+                            if (!canPresent(owner)) { return; }
                             if (vehicleMode && directWorldGesturesEnabled()) {
                                 feedback(report);
                             }
@@ -1351,7 +1374,10 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
                         feedback(menuEntrySpeech(introduction,
                                 nodeText(next.find(focus), false)));
                     }
-                } else if (selectionChanged) {
+                } else if (selectionChanged
+                        && (!commandPaletteOpen || focus.equals(selectedItemFocus))) {
+                    // A native selection update (e.g. the overmap cursor or
+                    // route) must not re-read an unrelated palette command.
                     if (!shortInventoryMark.isEmpty()) {
                         feedback(shortInventoryMark);
                     } else {
@@ -1364,7 +1390,8 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
                     // level wins keep their own C++ announces, which say
                     // something different and arrive first.
                     feedback(next.summary.trim());
-                } else if (!usesTouchExploration() && (changedContext || !previous.equals(focus))) {
+                } else if (!usesTouchExploration()
+                        && (changedContext || !previousReaderFocus.equals(focus))) {
                     readCurrent();
                 }
                 // A requested linked document must match the selection on
@@ -1400,6 +1427,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
     }
 
     private void announceGameMessage(String text, int priority, boolean immediate) {
+        final long owner = presentationEpoch;
         if (text != null && (text.startsWith(RADAR_ALERT_PREFIX)
                 || text.startsWith(RADAR_DANGER_PREFIX))) {
             final boolean urgent = text.startsWith(RADAR_DANGER_PREFIX);
@@ -1408,9 +1436,8 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
             // Never interrupt requested speech with ordinary entries; serious
             // hazards retain the established urgent warning priority.
             handler.post(() -> {
-                if (closed || !foreground || !windowFocused || !preferences.isEnabled()
-                        || !preferences.isRadarEnabled() || comprehensiveMenu || placeSurveyOpen
-                        || detailViewerOpen
+                if (!canPresent(owner) || !preferences.isRadarEnabled() || comprehensiveMenu
+                        || placeSurveyOpen || detailViewerOpen
                         || snapshot == null || snapshot.find("world:here") == null
                         || vehicleMode || autonomousDriveTrip || spoken.isEmpty()) { return; }
                 speech.say("radar-entry:" + ANNOUNCEMENT_SEQUENCE.incrementAndGet(),
@@ -1469,7 +1496,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
                 SessionDebugLog.event("GAME_MESSAGE_STALE", "superseded_by_user_action");
                 return;
             }
-            if (closed || !foreground || !windowFocused || !preferences.isEnabled()) {
+            if (!canPresent(owner)) {
                 return;
             }
             // A moving car must be as quiet as walking on an empty floor,
@@ -1605,12 +1632,12 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
 
     /** Per-ray native callback; only the UI looper touches SoundPool. */
     public void onDirectionalSonarTargets(int[] creatures, int[] items) {
+        final long owner = presentationEpoch;
         handler.post(() -> {
-            if (closed) {
+            if (!canPresent(owner)) {
                 return;
             }
-            boolean active = foreground && windowFocused && preferences.isEnabled()
-                    && snapshot != null && snapshot.find("world:here") != null
+            boolean active = snapshot != null && snapshot.find("world:here") != null
                     && !comprehensiveMenu && !placeSurveyOpen && !detailViewerOpen && debugReport == null;
             sonar.setWorldActive(active);
             if (active) {
@@ -1635,8 +1662,9 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
         if (name == null) {
             return;
         }
+        final long owner = presentationEpoch;
         handler.post(() -> {
-            if (closed || !foreground || !preferences.isEnabled()) {
+            if (!canPresent(owner)) {
                 return;
             }
             ReaderDiagnostics.get().count("cue_" + name);
@@ -6045,7 +6073,7 @@ public final class GameReaderController implements AutoCloseable, ReaderGestureS
     }
 
     private void feedback(String text) {
-        if (!foreground || closed) { return; }
+        if (!foreground || !windowFocused || closed) { return; }
         text = ReaderSpokenText.clean(text);
         if (text.isEmpty()) { return; }
         if (usesTouchExploration()) {

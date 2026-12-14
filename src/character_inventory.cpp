@@ -2038,13 +2038,19 @@ bool Character::can_use_pockets() const
 // If the player's head is not encumbered, check if hood can be put up
 bool Character::can_use_hood() const
 {
-    return encumb( body_part_head ) < 10;
+    const std::vector<bodypart_id> parts = get_all_body_parts_of_type( bp_type::head );
+    return !parts.empty() && std::all_of( parts.begin(), parts.end(), [this]( const bodypart_id & bp ) {
+        return encumb( bp ) < 10;
+    } );
 }
 
 // If the player's mouth is not encumbered, check if collar can be put up
 bool Character::can_use_collar() const
 {
-    return encumb( body_part_mouth ) < 10;
+    const std::vector<bodypart_id> parts = get_all_body_parts_of_type( bp_type::mouth );
+    return !parts.empty() && std::all_of( parts.begin(), parts.end(), [this]( const bodypart_id & bp ) {
+        return encumb( bp ) < 10;
+    } );
 }
 
 void Character::cache_visit_items_with( const itype_id &type,

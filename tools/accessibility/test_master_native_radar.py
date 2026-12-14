@@ -32,7 +32,6 @@ class MasterNativeRadar(unittest.TestCase):
         self.assertIn("class entry_tracker", header)
         self.assertIn("class change_tracker", header)
 
-
     def test_radar_events_are_saved_to_existing_game_messages_without_duplicate_tts(self):
         radar = (SRC / "a11y_radar.cpp").read_text(encoding="utf-8")
         messages = (SRC / "messages.cpp").read_text(encoding="utf-8")

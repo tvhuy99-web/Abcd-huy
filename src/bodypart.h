@@ -220,8 +220,6 @@ struct body_part_type {
 
     public:
         bodypart_str_id id;
-        // Legacy "string id"
-        std::string legacy_id;
         // "Parent" of this part for damage purposes - main parts are their own "parents"
         bodypart_str_id main_part;
         // "Parent" of this part for connectedness - should be next part towards head.
@@ -391,6 +389,8 @@ struct body_part_type {
                 &covered );
 
         std::vector<bodypart_str_id> get_all_combined_similar_bodyparts() const;
+        bool can_bleed() const;
+        bool support_using_tourniquet() const;
 };
 
 struct layer_details {
@@ -478,6 +478,8 @@ class bodypart
             mut_drench() {}
 
         bodypart_id get_id() const;
+        // Save migration only: change the identity without resetting limb state.
+        void migrate_id( const bodypart_str_id &replacement );
 
         void set_hp_to_max();
         bool is_at_max_hp() const;
@@ -510,18 +512,26 @@ class bodypart
 
         void add_or_worsen_wound( wound_type_id wd, const Character *who, dealt_damage_instance &ddi );
         void add_or_worsen_wound( const wound &wd, const Character *who, dealt_damage_instance &ddi );
-
+        int get_wound_hp_damage() const;
         void add_wound( const wound &wd );
-        void add_wound( wound_type_id wd, const Character &who, int damage );
+        void add_wound( wound_type_id wd, const Character &who, float damage );
         void add_wound( wound_type_id wd, const Character &who, dealt_damage_instance &ddi );
         bool has_wounds() const;
         bool has_wound( wound_type_id wd ) const;
         bool has_bleeding_wound() const;
+        // returns the highest severity of any bleeding wound on the limb, nullopt is no bleeding wounds
+        std::optional<wound_severity> get_bleeding_wound_severity() const;
+        bool has_fixable_wound() const;
         wound *get_wound( wound_type_id wd_id );
-        void remove_wound( wound wd );
+        void remove_wound( const wound &wd );
         void remove_wound( wound_type_id wd );
+        void remove_all_wounds();
         void remove_all_wounds_of_type( wound_type_id wd );
         void update_wounds( const Character &who, time_duration time_passed );
+
+        float advance_wounds( const Character &who, float dt_seconds,
+                              const wound_timer_filter &filter, std::optional<size_t> wound_idx = std::nullopt,
+                              bool is_passive = false );
 
         // checks if amount of specific wounds on bodypart is not higher than `limit`
         // return false if more than limit
@@ -555,6 +565,9 @@ class bodypart
         void set_frostbite_timer( int set );
 
         void set_encumbrance_data( const encumbrance_data &set );
+
+        float get_damage_resistance( const damage_unit &du ) const;
+        float get_damage_resistance( const damage_type_id &dt ) const;
 
         void set_mut_drench( const std::pair<water_tolerance, int> &set );
 

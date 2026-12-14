@@ -14,11 +14,14 @@
 #include "a11y_android.h"
 #include "a11y_location.h"
 #include "avatar.h"
+#include "cata_utility.h"
 #include "coordinates.h"
 #include "creature.h"
 #include "creature_tracker.h"
+#include "enums.h"
 #include "field.h"
 #include "item.h"
+#include "item_uid.h"
 #include "map.h"
 #include "mapdata.h"
 #include "messages.h"
@@ -28,8 +31,8 @@
 #include "overmapbuffer.h"
 #include "point.h"
 #include "string_formatter.h"
-#include "trap.h"
 #include "translations.h"
+#include "trap.h"
 #include "type_id.h"
 #include "vehicle.h"
 #include "vpart_position.h"
@@ -167,8 +170,8 @@ radar_detail::spatial_frame collect_spatial( map &here, const tripoint_bub_ms &o
 {
     radar_detail::spatial_frame frame;
     const std::array<point, 8> directions{ {
-            point( 0, -1 ), point( 1, -1 ), point( 1, 0 ), point( 1, 1 ),
-            point( 0, 1 ), point( -1, 1 ), point( -1, 0 ), point( -1, -1 )
+            point::north, point::north_east, point::east, point::south_east,
+            point::south, point::south_west, point::west, point::north_west
         } };
     for( std::size_t i = 0; i < directions.size(); ++i ) {
         radar_detail::direction_probe &probe = frame.rays[i];
@@ -193,14 +196,14 @@ radar_detail::spatial_frame collect_spatial( map &here, const tripoint_bub_ms &o
 
     constexpr int half = 4;
     constexpr int width = half * 2 + 1;
-    std::array<bool, width * width> visited{};
-    std::array<point, width * width> pending{};
+    std::array<bool, width *width> visited{};
+    std::array<point, width *width> pending{};
     visited[half * width + half] = true;
     std::size_t head = 0;
     std::size_t tail = 0;
-    pending[tail++] = point( 0, 0 );
+    pending[tail++] = point::zero;
     const std::array<point, 4> directions4{ {
-            point( 0, -1 ), point( 1, 0 ), point( 0, 1 ), point( -1, 0 )
+            point::north, point::east, point::south, point::west
         } };
     while( head < tail ) {
         const point cursor = pending[head++];
@@ -232,8 +235,8 @@ std::vector<std::string> describe_spatial_changes(
 {
     std::vector<std::string> notices;
     const std::array<point, 8> directions{ {
-            point( 0, -1 ), point( 1, -1 ), point( 1, 0 ), point( 1, 1 ),
-            point( 0, 1 ), point( -1, 1 ), point( -1, 0 ), point( -1, -1 )
+            point::north, point::north_east, point::east, point::south_east,
+            point::south, point::south_west, point::west, point::north_west
         } };
     for( const radar_detail::spatial_change &event : events ) {
         switch( event.kind ) {
@@ -260,13 +263,27 @@ std::vector<std::string> describe_spatial_changes(
 
 int sort_rank( const unsigned int category )
 {
-    if( category == radar_hazards ) { return 0; }
-    if( category == radar_monsters ) { return 1; }
-    if( category == radar_npcs ) { return 2; }
-    if( category == radar_doors ) { return 3; }
-    if( category == radar_places ) { return 4; }
-    if( category == radar_vehicles ) { return 5; }
-    if( category == radar_items ) { return 6; }
+    if( category == radar_hazards ) {
+        return 0;
+    }
+    if( category == radar_monsters ) {
+        return 1;
+    }
+    if( category == radar_npcs ) {
+        return 2;
+    }
+    if( category == radar_doors ) {
+        return 3;
+    }
+    if( category == radar_places ) {
+        return 4;
+    }
+    if( category == radar_vehicles ) {
+        return 5;
+    }
+    if( category == radar_items ) {
+        return 6;
+    }
     return 7;
 }
 
@@ -304,10 +321,11 @@ void speak_new( const std::vector<radar_contact> &fresh,
         entering_groups.emplace( contact.channel, contact.label );
     }
     std::vector<grouped> ordered;
+    ordered.reserve( entering_groups.size() );
     for( const auto &key : entering_groups ) {
         ordered.push_back( groups.at( key ) );
     }
-    std::sort( ordered.begin(), ordered.end(), []( const grouped &a, const grouped &b ) {
+    std::sort( ordered.begin(), ordered.end(), []( const grouped & a, const grouped & b ) {
         if( sort_rank( a.channel ) != sort_rank( b.channel ) ) {
             return sort_rank( a.channel ) < sort_rank( b.channel );
         }
@@ -347,7 +365,7 @@ void speak_new( const std::vector<radar_contact> &fresh,
     }
     if( changes.size() > max_changes ) {
         spoken += " " + string_format( _( "%d more environment changes." ),
-                                      static_cast<int>( changes.size() - max_changes ) );
+                                       static_cast<int>( changes.size() - max_changes ) );
     }
     if( !spoken.empty() ) {
         // Reuse the game's notification history without speaking twice.
@@ -356,7 +374,7 @@ void speak_new( const std::vector<radar_contact> &fresh,
             Messages::add_msg_silent( urgent ? m_warning : m_info, spoken );
         }
         a11y::android::announce( std::string( urgent ? "A11Y_RADAR_DANGER:" :
-                                       "A11Y_RADAR_ALERT:" ) + spoken, urgent ? 3 : 1 );
+                                              "A11Y_RADAR_ALERT:" ) + spoken, urgent ? 3 : 1 );
     }
 }
 
@@ -470,6 +488,10 @@ void update_automatic_radar( const tripoint_bub_ms &origin )
                 }
                 for( const auto &field : here.field_at( p ) ) {
                     const std::string label = field.second.name();
+                    // Invisible fields can use a whitespace-only placeholder name.
+                    if( string_empty_or_whitespace( label ) ) {
+                        continue;
+                    }
                     add( contacts, radar_hazards, "field:" + position_id + ":" + label,
                          label, delta );
                 }
@@ -602,10 +624,9 @@ void update_automatic_radar( const tripoint_bub_ms &origin )
         const tripoint_abs_ms current_origin = here.get_abs( origin );
         const radar_detail::spatial_frame current_space = collect_spatial( here, origin );
         if( previous_space && previous_space_origin ) {
-            const int dx = std::abs( current_origin.x() - previous_space_origin->x() );
-            const int dy = std::abs( current_origin.y() - previous_space_origin->y() );
-            const bool adjacent_move = current_origin.z() == previous_space_origin->z() &&
-                                       dx <= 1 && dy <= 1 && ( dx != 0 || dy != 0 );
+            const tripoint_rel_ms movement = current_origin - *previous_space_origin;
+            const bool adjacent_move = movement.z() == 0 &&
+                                       std::max( std::abs( movement.x() ), std::abs( movement.y() ) ) == 1;
             if( adjacent_move && changed_doors.empty() ) {
                 const auto scene_changes = radar_detail::compare_spatial( *previous_space,
                                            current_space );

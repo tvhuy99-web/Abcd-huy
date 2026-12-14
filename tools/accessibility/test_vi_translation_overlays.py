@@ -70,7 +70,6 @@ class VietnameseModOverlaysTest(unittest.TestCase):
             self.assertEqual((root / "items.json").read_text(encoding="utf-8"),
                              source)
 
-
     def test_effect_message_types_are_not_translatable(self):
         accept = overlays.allowed_arcana_pointer
         for field in ("decay_messages", "apply_message"):

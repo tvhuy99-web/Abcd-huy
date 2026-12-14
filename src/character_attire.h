@@ -150,11 +150,12 @@ class outfit
         std::map<bodypart_id, int> wind_resistance( const Character &guy ) const;
         int get_env_resist( bodypart_id bp ) const;
         int sum_filthy_cover( bool ranged, bool melee, bodypart_id bp ) const;
-        ret_val<void> power_armor_conflicts( const item &clothing ) const;
-        bool is_wearing_power_armor( bool *has_helmet = nullptr ) const;
+        ret_val<void> power_armor_conflicts( const item &clothing, const Character &who ) const;
+        bool is_wearing_power_armor( const Character &who, bool *has_helmet = nullptr ) const;
         bool is_wearing_active_power_armor() const;
         bool is_wearing_active_optcloak() const;
         ret_val<void> only_one_conflicts( const item &clothing ) const;
+        bool wears_tourniquet_at_bp( const bodypart_str_id &bp ) const;
         bool one_per_layer_change_side( item &it, const Character &guy ) const;
         void one_per_layer_sidedness( item &clothing ) const;
         ret_val<void> check_rigid_conflicts( const item &clothing, side s ) const;
@@ -279,7 +280,7 @@ namespace clothing_info
 {
 std::string clothing_layer( const item &worn_item );
 std::vector<std::string> clothing_properties(
-    const item &worn_item, const Character &c, const bodypart_id &bp );
+    const item &worn_item, const Character &who, const bodypart_id &bp );
 std::vector<std::string> clothing_protection( const item &worn_item,
         const bodypart_id &bp );
 std::vector<std::string> clothing_flags_description( const item &worn_item );

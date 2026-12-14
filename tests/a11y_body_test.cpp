@@ -52,6 +52,6 @@ TEST_CASE( "reader_respects_unknown_mending_progress_with_pain_immunity", "[a11y
     who.set_part_hp_cur( arm, 0 );
     who.wear_item( item( itype_id( "arm_splint" ) ) );
     REQUIRE( who.worn_with_flag( flag_SPLINT, arm ) );
-    CHECK( a11y::limb_health_description( who, arm ) == "Splinted. Mending progress is unknown." );
+    CHECK( a11y::limb_health_description( who, arm ) == "Splinted.  Mending progress is unknown." );
     CHECK( who.get_part_hp_cur( arm ) == 0 );
 }

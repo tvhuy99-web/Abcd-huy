@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "avatar.h"
+#include "calendar.h"
 #include "cata_catch.h"
 #include "cata_scope_helpers.h"
 #include "cata_variant.h"
@@ -18,17 +19,22 @@
 #include "debug.h"
 #include "dialogue.h"
 #include "global_vars.h"
+#include "item.h"
+#include "item_location.h"
 #include "math_parser.h"
 #include "math_parser_diag_value.h"
 #include "math_parser_func.h"
 #include "math_parser_type.h"
 #include "npc.h"
+#include "player_helpers.h"
 #include "point.h"
 #include "stats_tracker.h"
 #include "talker.h"
 #include "type_id.h"
 
 static const event_statistic_id event_statistic_num_avatar_wake_ups( "num_avatar_wake_ups" );
+
+static const itype_id itype_apple( "apple" );
 
 // NOLINTNEXTLINE(readability-function-cognitive-complexity): false positive
 TEST_CASE( "math_parser_parsing", "[math_parser]" )
@@ -528,4 +534,40 @@ TEST_CASE( "math_parser_dialogue_integration", "[math_parser]" )
     CHECK( testexp.parse( "event_statistic('nonexistent_stat_blorg')" ) );
     CHECK_THROWS_AS( testexp.eval( d ), math::exception );
 
+}
+
+TEST_CASE( "math_parser_item_rot_timer", "[math_parser][rot]" )
+{
+    clear_avatar();
+    avatar &you = get_avatar();
+    item_location food = you.i_add( item( itype_apple ) );
+    REQUIRE( food );
+    food->set_rot( 2_hours );
+
+    const bool beta = GENERATE( false, true );
+    const std::string scope = beta ? "n_" : "u_";
+    const std::string character_scope = beta ? "u_" : "n_";
+    dialogue d( beta ? get_talker_for( you ) : get_talker_for( food ),
+                beta ? get_talker_for( food ) : get_talker_for( you ) );
+    math_exp expression;
+    CAPTURE( scope );
+
+    REQUIRE( expression.parse( scope + "rot_timer()" ) );
+    CHECK( expression.eval( d ) == Approx( 7200 ) );
+
+    REQUIRE( expression.parse( scope + "rot_timer() = 5400" ) );
+    expression.eval( d );
+    CHECK( food->get_rot() == 90_minutes );
+
+    REQUIRE( expression.parse( scope + "rot_timer() = 0" ) );
+    expression.eval( d );
+    CHECK( food->get_rot() == 0_seconds );
+    REQUIRE( expression.parse( scope + "rot_timer()" ) );
+    CHECK( expression.eval( d ) == Approx( 0 ) );
+
+    REQUIRE( expression.parse( character_scope + "rot_timer()" ) );
+    CHECK_THROWS_AS( expression.eval( d ), math::exception );
+    REQUIRE( expression.parse( character_scope + "rot_timer() = 10" ) );
+    CHECK_THROWS_AS( expression.eval( d ), math::exception );
+    CHECK( food->get_rot() == 0_seconds );
 }

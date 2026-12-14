@@ -50,6 +50,8 @@ jobs:
             -d "$RUNNER_TEMP/speech-classes" \
             "$RUNNER_TEMP/speech-classes/BuildConfig.java" \
             android/app/src/main/java/com/cleverraven/cataclysmdda/{SpeechSession,AndroidSpeech,SessionDebugLog}.java
+      - name: Install shader build dependencies
+        run: bash tools/accessibility/install_ci_packages.sh python3 glslang-tools
       - name: Compile Android UI and resources without native rebuild
         working-directory: android
         run: |

@@ -19,6 +19,8 @@ final class ReaderGameSession {
 
     static synchronized boolean canRestore() { return !gameStarted && !restoring; }
 
+    static synchronized boolean isRestoring() { return restoring; }
+
     static synchronized boolean beginRestore() {
         if (!canRestore()) { return false; }
         restoring = true;

@@ -1,11 +1,9 @@
 
 #include <algorithm>
-#include "a11y_semantics.h"
-#include "a11y_tutorial_text.h"
-#include <array>
 #include <climits>
 #include <cmath>
 #include <cstddef>
+#include <deque>
 #include <exception>
 #include <filesystem>
 #include <iterator>
@@ -23,24 +21,18 @@
 #include <utility>
 #include <vector>
 
-#include "achievement.h"
-#include "a11y_document.h"
-#include "a11y_android.h"
-#include "a11y_input.h"
 #include "a11y_runtime.h"
+#include "a11y_tutorial_text.h"
+#include "achievement.h"
 #include "action.h"
 #include "activity_actor_definitions.h"
-#include "auto_pickup.h"
 #include "avatar.h"
 #include "bionics.h"
 #include "bodypart.h"
 #include "cached_options.h"
 #include "calendar.h"
-#include "cata_imgui.h"
-#include "cata_lazy.h"
 #include "cata_path.h"
 #include "cata_utility.h"
-#include "catacharset.h"
 #include "character.h"
 #include "character_id.h"
 #include "city.h"
@@ -55,9 +47,7 @@
 #include "damage.h"
 #include "debug.h"
 #include "dialogue.h"
-#include "dialogue_chatbin.h"
 #include "dialogue_helpers.h"
-#include "dialogue_imgui.h"
 #include "effect_on_condition.h"
 #include "enum_conversions.h"
 #include "enum_traits.h"
@@ -70,7 +60,6 @@
 #include "field.h"
 #include "filesystem.h"
 #include "flag.h"
-#include "flat_set.h"
 #include "flexbuffer_json.h"
 #include "fungal_effects.h"
 #include "game.h"
@@ -103,8 +92,8 @@
 #include "martialarts.h"
 #include "math_parser_diag_value.h"
 #include "math_parser_type.h"
-#include "memory_fast.h"
 #include "memorial_logger.h"
+#include "memory_fast.h"
 #include "messages.h"
 #include "mission.h"
 #include "mongroup.h"
@@ -112,11 +101,8 @@
 #include "mtype.h"
 #include "mutation.h"
 #include "npc.h"
-#include "npc_class.h"
-#include "npc_opinion.h"
 #include "npctalk.h"
 #include "npctalk_rules.h"
-#include "npctrade.h"
 #include "options.h"
 #include "output.h"
 #include "overmap_ui.h"
@@ -124,14 +110,12 @@
 #include "path_info.h"
 #include "pickup.h"
 #include "pimpl.h"
-#include "player_activity.h"
 #include "pocket_type.h"
 #include "point.h"
 #include "popup.h"
 #include "proficiency.h"
 #include "ranged.h"
 #include "recipe.h"
-#include "recipe_groups.h"
 #include "ret_val.h"
 #include "rng.h"
 #include "simple_pathfinding.h"
@@ -147,12 +131,9 @@
 #include "text_snippets.h"
 #include "timed_event.h"
 #include "translation.h"
-#include "translation_gendered.h"
 #include "translations.h"
 #include "trap.h"
-#include "ui_manager.h"
 #include "uilist.h"
-#include "uistate.h"
 #include "units.h"
 #include "veh_type.h"
 #include "vehicle.h"
@@ -162,14 +143,11 @@
 #include "vpart_range.h"
 #include "weather.h"
 #include "weighted_list.h"
+#include "wound.h"
 
 class recipe_subset;
 
-static const activity_id ACT_AIM( "ACT_AIM" );
-static const activity_id ACT_SOCIALIZE( "ACT_SOCIALIZE" );
 static const activity_id ACT_TARGET_PRACTICE( "ACT_TARGET_PRACTICE" );
-static const activity_id ACT_TRAIN( "ACT_TRAIN" );
-static const activity_id ACT_WAIT_NPC( "ACT_WAIT_NPC" );
 
 static const efftype_id effect_asked_to_train( "asked_to_train" );
 static const efftype_id effect_riding( "riding" );
@@ -1943,16 +1921,40 @@ static Character *get_character_from_id( const std::string &id_str, game *g )
     return temp_guy;
 }
 
-static void run_item_eocs( const dialogue &d, bool is_npc, const std::vector<item_location> &items,
-                           std::string_view option, const std::vector<effect_on_condition_id> &true_eocs,
-                           const std::vector<effect_on_condition_id> &false_eocs, const std::vector <item_search_data> &data,
-                           const item_menu &f, const item_menu_mul &f_mul )
+namespace
 {
-    Character *guy = d.actor( is_npc )->get_character();
-    guy = guy ? guy : &get_player_character();
-    std::vector<item_location> true_items;
-    for( const item_location &loc : items ) {
-        // Check if item matches any search_data.
+struct item_eoc_runner {
+    const dialogue &d;
+    const std::vector<item_search_data> &data;
+    const std::vector<effect_on_condition_id> &true_eocs;
+    const std::vector<effect_on_condition_id> &false_eocs;
+    const item_menu f;
+    const item_menu_mul f_mul;
+    Character *guy;
+    std::deque<item_location> true_items;
+    std::string option;
+    bool is_npc;
+
+    bool filter( const item_location &it ) {
+        for( const item_location &true_it : true_items ) {
+            if( true_it == it ) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    item_eoc_runner( const dialogue &d, const std::vector<item_search_data> &data,
+                     const std::vector<effect_on_condition_id> &true_eocs,
+                     const std::vector<effect_on_condition_id> &false_eocs,
+                     const item_menu &f, const item_menu_mul &f_mul, const std::string &option, bool is_npc ) :
+        d( d ), data( data ), true_eocs( true_eocs ), false_eocs( false_eocs ), f( f ), f_mul( f_mul ),
+        option( option ), is_npc( is_npc ) {
+        guy = d.actor( is_npc )->get_character();
+        guy = guy ? guy : &get_player_character();
+    }
+
+    bool is_true_item( const item_location &loc ) {
         bool true_tgt = data.empty();
         for( item_search_data datum : data ) {
             if( datum.check( guy, loc, d ) ) {
@@ -1960,12 +1962,28 @@ static void run_item_eocs( const dialogue &d, bool is_npc, const std::vector<ite
                 break;
             }
         }
-        if( true_tgt ) {
-            true_items.push_back( loc );
+        return true_tgt;
+    }
+
+    void load_items( const std::vector<item_location> &items ) {
+        for( const item_location &loc : items ) {
+            // Check if item matches any search_data.
+            if( is_true_item( loc ) ) {
+                true_items.push_front( loc );
+            }
         }
     }
-    const auto run_eoc = [&d, is_npc]( item_location & loc,
-    const std::vector<effect_on_condition_id> &eocs ) {
+
+    void load_items( const Character &owner ) {
+        owner.visit_carried( [&]( const item_location & loc ) {
+            if( is_true_item( loc ) ) {
+                true_items.push_front( loc );
+            }
+            return VisitResponse::NEXT;
+        } );
+    }
+
+    void run_eoc( item_location &loc, const std::vector<effect_on_condition_id> &eocs ) {
         for( const effect_on_condition_id &eoc : eocs ) {
             // Check if item is outdated.
             if( loc.get_item() ) {
@@ -1974,55 +1992,56 @@ static void run_item_eocs( const dialogue &d, bool is_npc, const std::vector<ite
                 eoc->activate( newDialog );
             }
         }
-    };
-    auto filter = [true_items]( const item_location & it ) {
-        for( const item_location &true_it : true_items ) {
-            if( true_it == it ) {
-                return true;
-            }
-        }
-        return false;
-    };
-    if( option == "all" ) {
-        for( item_location target : true_items ) {
-            run_eoc( target, true_eocs );
-        }
-        if( true_items.empty() ) {
-            run_eoc_vector( false_eocs, d );
-        }
-    } else if( option == "random" ) {
-        if( !true_items.empty() ) {
-            std::shuffle( true_items.begin(), true_items.end(), rng_get_engine() );
-            run_eoc( true_items.back(), true_eocs );
-            true_items.pop_back();
-        } else {
-            run_eoc_vector( false_eocs, d );
-        }
-    } else if( option == "manual" ) {
-        item_location selected = f( filter );
-        run_eoc( selected, true_eocs );
-        if( selected.get_item() == nullptr ) {
-            run_eoc_vector( false_eocs, d );
-        }
-    } else if( option == "manual_mult" ) {
-        const drop_locations &selected = f_mul( filter );
-        for( item_location target : true_items ) {
-            bool true_eoc = false;
-            for( const drop_location &dloc : selected ) {
-                if( target == dloc.first ) {
-                    true_eoc = true;
-                    break;
-                }
-            }
-            if( true_eoc ) {
+    }
+
+    void execute() {
+        if( option == "all" ) {
+            for( item_location target : true_items ) {
                 run_eoc( target, true_eocs );
             }
-        }
-        if( true_items.empty() ) {
-            run_eoc_vector( false_eocs, d );
+            if( true_items.empty() ) {
+                run_eoc_vector( false_eocs, d );
+            }
+        } else if( option == "random" ) {
+            if( !true_items.empty() ) {
+                std::shuffle( true_items.begin(), true_items.end(), rng_get_engine() );
+                run_eoc( true_items.back(), true_eocs );
+                true_items.pop_back();
+            } else {
+                run_eoc_vector( false_eocs, d );
+            }
+        } else if( option == "manual" ) {
+            item_location selected = f( [&]( const item_location & loc ) {
+                return filter( loc );
+            } );
+            run_eoc( selected, true_eocs );
+            if( selected.get_item() == nullptr ) {
+                run_eoc_vector( false_eocs, d );
+            }
+        } else if( option == "manual_mult" ) {
+            const drop_locations &selected = f_mul( [&]( const item_location & loc ) {
+                return filter( loc );
+            } );
+            for( item_location target : true_items ) {
+                bool true_eoc = false;
+                for( const drop_location &dloc : selected ) {
+                    if( target == dloc.first ) {
+                        true_eoc = true;
+                        break;
+                    }
+                }
+                if( true_eoc ) {
+                    run_eoc( target, true_eocs );
+                }
+            }
+            if( true_items.empty() ) {
+                run_eoc_vector( false_eocs, d );
+            }
         }
     }
-}
+};
+} // namespace
+
 namespace talk_effect_fun
 {
 namespace
@@ -2317,7 +2336,8 @@ talk_effect_fun_t::func f_lose_bionic( const JsonObject &jo, std::string_view me
 talk_effect_fun_t::func f_pick_bodypart( const JsonObject &jo, std::string_view member,
         std::string_view, bool is_npc )
 {
-    var_info var = read_var_info( jo.get_object( member ) );
+    var_info var;
+    mandatory( jo, false, member, var );
 
     std::optional<str_or_var> whitelist_flag;
     optional( jo, false, "whitelist_flag", whitelist_flag );
@@ -2451,7 +2471,7 @@ talk_effect_fun_t::func f_add_wound( const JsonObject &jo, std::string_view memb
     bool may_worsen = jo.get_bool( "may_worsen", false );
 
     return [is_npc, bodypart_var, wound_to_be_added_var, damage_type, damage_amount,
-            may_worsen]( dialogue &d ) {
+            may_worsen]( dialogue & d ) {
         Character &who = *d.actor( is_npc )->get_character();
         bodypart *bp = who.get_part( bodypart_id( bodypart_var.evaluate( d ) ) );
         const wound_type_id wound_to_be_added( wound_to_be_added_var.evaluate( d ) );
@@ -2494,6 +2514,87 @@ talk_effect_fun_t::func f_remove_wound( const JsonObject &jo, std::string_view m
             bp->remove_all_wounds_of_type( wd_id );
         }
 
+    };
+}
+
+talk_effect_fun_t::func f_remove_all_wounds( const JsonObject &jo, std::string_view member,
+        std::string_view, bool is_npc )
+{
+    str_or_var bodypart_var;
+    mandatory( jo, false, member, bodypart_var );
+
+    return [is_npc, bodypart_var]( dialogue & d ) {
+        Character *ch = d.actor( is_npc )->get_character();
+        const bodypart_str_id part_id( bodypart_var.evaluate( d ) );
+        if( !ch || !part_id.is_valid() ) {
+            return;
+        }
+        if( bodypart *bp = ch->get_part( part_id.id() ) ) {
+            bp->get_wounds().clear();
+        }
+    };
+}
+
+talk_effect_fun_t::func f_mod_wounds( const JsonObject &jo, std::string_view member,
+                                      std::string_view, bool is_npc )
+{
+    duration_or_var duration;
+    mandatory( jo, false, member, duration );
+
+    dbl_or_var max_targets;
+    optional( jo, false, "max_targets", max_targets, 0 );
+
+    wound_timer_filter filter;
+    optional( jo, false, "whitelist_timer_flags", filter.whitelist_timer_flags );
+    optional( jo, false, "excluded_wound_flags", filter.excluded_wound_flags );
+    optional( jo, false, "whitelist_bp_types", filter.whitelist_bp_types );
+    optional( jo, false, "blacklist_bp_types", filter.blacklist_bp_types );
+    optional( jo, false, "whitelist_bp_flags", filter.whitelist_bp_flags );
+    optional( jo, false, "blacklist_bp_flags", filter.blacklist_bp_flags );
+
+    std::optional<std::vector<str_or_var>> target_parts;
+    if( jo.has_array( "target_part" ) ) {
+        std::vector<str_or_var> parts;
+        for( const JsonValue jv : jo.get_array( "target_part" ) ) {
+            parts.emplace_back( get_str_or_var( jv, "target_part" ) );
+        }
+        target_parts = std::move( parts );
+    } else if( jo.has_member( "target_part" ) ) {
+        str_or_var tp;
+        mandatory( jo, false, "target_part", tp );
+        target_parts = std::vector<str_or_var> { std::move( tp ) };
+    }
+
+    std::optional<var_info> out_var;
+    optional( jo, false, "out_var", out_var );
+
+    return [duration, filter, max_targets, target_parts, out_var, is_npc]( dialogue & d ) {
+        const float dt_seconds = to_seconds<float>( duration.evaluate( d ) );
+        const double requested_targets = max_targets.evaluate( d );
+        if( !std::isfinite( requested_targets ) ) {
+            return;
+        }
+        const int targets = static_cast<int>( std::clamp( requested_targets, 0.0,
+                                              static_cast<double>( INT_MAX ) ) );
+
+        std::optional<std::vector<bodypart_id>> bps;
+        if( target_parts.has_value() ) {
+            bps.emplace();
+            bps->reserve( target_parts->size() );
+            for( const str_or_var &tp : *target_parts ) {
+                const bodypart_str_id bp_str( tp.evaluate( d ) );
+                if( !bp_str.is_valid() ) {
+                    debugmsg( "u_mod_wounds: invalid bodypart/s id '%s'", bp_str.str() );
+                    continue;
+                }
+                bps->emplace_back( bp_str.id() );
+            }
+        }
+
+        const float used = d.actor( is_npc )->mod_wounds( dt_seconds, filter, targets, bps );
+        if( out_var.has_value() ) {
+            write_var_value( out_var->type, out_var->name, &d, static_cast<double>( used ) );
+        }
     };
 }
 
@@ -3100,15 +3201,14 @@ talk_effect_fun_t::func f_location_variable( const JsonObject &jo, std::string_v
         jo.throw_error( "Can only have one of terrain, furniture, field, monster, species, trap, zone, or npc." );
     }
 
-    var_info var = read_var_info( jo.get_object( member ) );
-    var_type type = var.type;
-    std::string var_name = var.name;
+    var_info var;
+    mandatory( jo, false, member, var );
 
     std::vector<effect_on_condition_id> true_eocs = load_eoc_vector( jo, "true_eocs", src );
     std::vector<effect_on_condition_id> false_eocs = load_eoc_vector( jo, "false_eocs", src );
 
-    return [dov_min_radius, dov_max_radius, var_name, outdoor_only, passable_only, target_params,
-                            is_npc, type, dov_x_adjust, dov_y_adjust, dov_z_adjust, z_override, true_eocs, false_eocs,
+    return [dov_min_radius, dov_max_radius, var, outdoor_only, passable_only, target_params,
+                            is_npc, dov_x_adjust, dov_y_adjust, dov_z_adjust, z_override, true_eocs, false_eocs,
                     search_target, search_type, dov_target_min_radius, dov_target_max_radius]( dialogue & d ) {
         talker *target = d.actor( is_npc );
         tripoint_abs_ms talker_pos = target->pos_abs();
@@ -3252,7 +3352,7 @@ talk_effect_fun_t::func f_location_variable( const JsonObject &jo, std::string_v
             target_pos = target_pos + tripoint( 0, 0,
                                                 dov_z_adjust.evaluate( d ) );
         }
-        write_var_value( type, var_name, &d, target_pos );
+        write_var_value( var.type, var.name, &d, target_pos );
         run_eoc_vector( true_eocs, d );
     };
 }
@@ -3260,12 +3360,11 @@ talk_effect_fun_t::func f_location_variable( const JsonObject &jo, std::string_v
 talk_effect_fun_t::func f_dimension_name( const JsonObject &jo, std::string_view member,
         std::string_view )
 {
-    var_info var = read_var_info( jo.get_object( member ) );
-    var_type type = var.type;
-    std::string var_name = var.name;
+    var_info var;
+    mandatory( jo, false, member, var );
 
-    return [var_name, type]( dialogue & d ) {
-        write_var_value( type, var_name, &d, g->get_dimension_prefix().str() );
+    return [var]( dialogue & d ) {
+        write_var_value( var.type, var.name, &d, g->get_dimension_prefix().str() );
     };
 }
 
@@ -3278,7 +3377,8 @@ talk_effect_fun_t::func f_location_variable_adjust( const JsonObject &jo,
     bool z_override = jo.get_bool( "z_override", false );
     bool overmap_tile = jo.get_bool( "overmap_tile", false );
 
-    var_info input_var = read_var_info( jo.get_object( member ) );
+    var_info input_var;
+    mandatory( jo, false, member, input_var );
 
     std::optional<var_info> output_var;
     optional( jo, false, "output_var", output_var );
@@ -3429,11 +3529,10 @@ talk_effect_fun_t::func f_query_tile( const JsonObject &jo, std::string_view mem
                                       std::string_view, bool is_npc )
 {
     std::string type = jo.get_string( member );
-    var_info target_var = read_var_info( jo.get_object( "target_var" ) );
-    std::string message;
-    if( jo.has_member( "message" ) ) {
-        message = jo.get_string( "message" );
-    }
+    var_info target_var;
+    mandatory( jo, false, "target_var", target_var );
+    translation_or_var message;
+    optional( jo, false, "message", message );
     dbl_or_var range = get_dbl_or_var( jo, "range", false, 0 );
     bool z_level = jo.get_bool( "z_level", false );
     std::optional<var_info> center_var;
@@ -3455,19 +3554,20 @@ talk_effect_fun_t::func f_query_tile( const JsonObject &jo, std::string_view mem
         }
 
         if( ch && ch->as_avatar() ) {
+            const std::string prompt = message.evaluate( d ).translated();
             if( type == "anywhere" ) {
-                if( !message.empty() ) {
+                if( !prompt.empty() ) {
                     static_popup popup;
                     popup.on_top( true );
-                    popup.message( "%s", message );
+                    popup.message( "%s", prompt );
                 }
                 const look_around_params looka_params = { true, center, center, false, true, true, z_level };
                 loc = g->look_around( looka_params ).position;
             } else if( type == "line_of_sight" ) {
-                if( !message.empty() ) {
+                if( !prompt.empty() ) {
                     static_popup popup;
                     popup.on_top( true );
-                    popup.message( "%s", message );
+                    popup.message( "%s", prompt );
                 }
                 avatar dummy;
                 dummy.set_pos_abs_only( get_avatar().pos_abs() );
@@ -3494,7 +3594,8 @@ talk_effect_fun_t::func f_query_omt( const JsonObject &jo, std::string_view memb
     std::optional<var_info> output_var;
     optional( jo, false, "output_var", output_var );
 
-    var_info var = read_var_info( jo.get_object( member ) );
+    var_info var;
+    mandatory( jo, false, member, var );
 
     std::optional<var_info> target_var;
     optional( jo, false, "target_var", target_var );
@@ -3543,7 +3644,8 @@ talk_effect_fun_t::func f_choose_adjacent_highlight( const JsonObject &jo, std::
 {
     map &here = get_map();
 
-    var_info output_var = read_var_info( jo.get_object( member ) );
+    var_info output_var;
+    mandatory( jo, false, member, output_var );
 
     std::optional<var_info> target_var;
     optional( jo, false, "target_var", target_var );
@@ -3618,8 +3720,12 @@ talk_effect_fun_t::func f_transform_line( const JsonObject &jo, std::string_view
         std::string_view )
 {
     str_or_var transform = get_str_or_var( jo.get_member( member ), member, true );
-    var_info first = read_var_info( jo.get_object( "first" ) );
-    var_info second = read_var_info( jo.get_object( "second" ) );
+
+    var_info first;
+    mandatory( jo, false, "first", first );
+
+    var_info second;
+    mandatory( jo, false, "second", second );
 
     return [transform, first, second]( dialogue const & d ) {
         tripoint_abs_ms const t_first = read_var_value( first, d ).tripoint();
@@ -3733,7 +3839,9 @@ talk_effect_fun_t::func f_revert_location( const JsonObject &jo, std::string_vie
     str_or_var key;
     optional( jo, false, "key", key );
 
-    var_info target_var = read_var_info( jo.get_object( member ) );
+    var_info target_var;
+    mandatory( jo, false, member, target_var );
+
     return[target_var, dov_time_in_future, key]( dialogue & d ) {
         const tripoint_abs_ms abs_ms = read_var_value( target_var, d ).tripoint();
         tripoint_abs_omt omt_pos = project_to<coords::omt>( abs_ms );
@@ -3770,8 +3878,12 @@ talk_effect_fun_t::func f_copy_location( const JsonObject &jo, std::string_view 
     str_or_var key;
     optional( jo, false, "key", key );
 
-    var_info new_loc = read_var_info( jo.get_object( "new_loc" ) );
-    var_info target_var = read_var_info( jo.get_object( member ) );
+    var_info new_loc;
+    mandatory( jo, false, "new_loc", new_loc );
+
+    var_info target_var;
+    mandatory( jo, false, member, target_var );
+
     return[target_var, new_loc, dov_time_in_future, key]( dialogue & d ) {
         const tripoint_abs_ms abs_ms = read_var_value( target_var, d ).tripoint();
         const tripoint_abs_ms abs_ms_new = read_var_value( new_loc, d ).tripoint();
@@ -3842,7 +3954,9 @@ talk_effect_fun_t::func f_npc_goal( const JsonObject &jo, std::string_view membe
 talk_effect_fun_t::func f_guard_pos( const JsonObject &jo, std::string_view member,
                                      std::string_view, bool is_npc )
 {
-    var_info target_var = read_var_info( jo.get_object( member ) );
+    var_info target_var;
+    mandatory( jo, false, member, target_var );
+
     bool unique_id = jo.get_bool( "unique_id", false );
     return [target_var, unique_id, is_npc]( dialogue const & d ) {
         npc *guy = d.actor( is_npc )->get_npc();
@@ -4460,7 +4574,9 @@ talk_effect_fun_t::func f_give_achievment( const JsonObject &jo, std::string_vie
 talk_effect_fun_t::func f_signal_hordes( const JsonObject &jo, std::string_view member,
         std::string_view )
 {
-    var_info var = read_var_info( jo.get_object( member ) );
+    var_info var;
+    mandatory( jo, false, member, var );
+
     dbl_or_var signal_power = get_dbl_or_var( jo, "signal_power", true, 0 );
     return [var, signal_power]( dialogue & d ) {
         tripoint_abs_ms loc_ms = read_var_value( var, d ).tripoint();
@@ -4664,8 +4780,12 @@ talk_effect_fun_t::func f_next_weather()
 talk_effect_fun_t::func f_copy_var( const JsonObject &jo, std::string_view member,
                                     std::string_view /* src */ )
 {
-    var_info from = read_var_info( jo.get_member( member ) );
-    var_info to = read_var_info( jo.get_member( "target_var" ) );
+
+    var_info from;
+    mandatory( jo, false, member, from );
+
+    var_info to;
+    mandatory( jo, false, "target_var", to );
 
     return [from, to]( dialogue & d ) {
         diag_value const &fd = read_var_value( from, d );
@@ -4701,7 +4821,9 @@ talk_effect_fun_t::func f_set_string_var( const JsonObject &jo, std::string_view
         }
     }
     bool parse = jo.get_bool( "parse_tags", false );
-    var_info var = read_var_info( jo.get_member( "target_var" ) );
+
+    var_info var;
+    mandatory( jo, false, "target_var", var );
     return [i18n, input_params, str_vals, i18n_vals, var, parse]( dialogue & d ) {
         int index = rng( 0, ( i18n ? i18n_vals.size() : str_vals.size() ) - 1 );
         std::string str =
@@ -5223,19 +5345,16 @@ talk_effect_fun_t::func f_run_eocs( const JsonObject &jo, std::string_view membe
 
     std::optional<str_or_var> alpha_var;
     std::optional<var_info> alpha_loc;
+    optional( jo, false, "alpha_loc", alpha_loc );
+    // Retain location precedence when legacy EOCs specify both selectors.
+    if( !alpha_loc ) {
+        optional( jo, false, "alpha_talker", alpha_var );
+    }
     std::optional<str_or_var> beta_var;
     std::optional<var_info> beta_loc;
-
-    if( jo.has_member( "beta_loc" ) ) {
-        beta_loc = read_var_info( jo.get_object( "beta_loc" ) );
-    } else if( jo.has_member( "beta_talker" ) ) {
-        beta_var = get_str_or_var( jo.get_member( "beta_talker" ), "beta_talker" );
-    }
-
-    if( jo.has_member( "alpha_loc" ) ) {
-        alpha_loc = read_var_info( jo.get_object( "alpha_loc" ) );
-    } else if( jo.has_member( "alpha_talker" ) ) {
-        alpha_var = get_str_or_var( jo.get_member( "alpha_talker" ), "alpha_talker" );
+    optional( jo, false, "beta_loc", beta_loc );
+    if( !beta_loc ) {
+        optional( jo, false, "beta_talker", beta_var );
     }
 
     std::vector<effect_on_condition_id> false_eocs = load_eoc_vector( jo, "false_eocs", src );
@@ -5697,15 +5816,9 @@ talk_effect_fun_t::func f_run_inv_eocs( const JsonObject &jo,
             const auto f_mul = [d, guy, title]( const item_location_filter & filter ) {
                 return game_menus::inv::titled_multi_filter_menu( filter, *guy, title.evaluate( d ).translated() );
             };
-            // Collect all carried items, including contents of pockets, using
-            // the current Character item visitor instead of the removed all_items_loc API.
-            std::vector<item_location> inventory_items;
-            guy->visit_items( [&inventory_items]( const item_location &loc ) {
-                inventory_items.push_back( loc );
-                return VisitResponse::NEXT;
-            } );
-            run_item_eocs( d, is_npc, inventory_items, option.evaluate( d ), true_eocs, false_eocs, data,
-                           f, f_mul );
+            item_eoc_runner handler( d, data, true_eocs, false_eocs, f, f_mul, option.evaluate( d ), is_npc );
+            handler.load_items( *guy );
+            handler.execute();
         }
     };
 }
@@ -5795,8 +5908,9 @@ talk_effect_fun_t::func f_map_run_item_eocs( const JsonObject &jo, std::string_v
             }
             return inv_s.execute();
         };
-        run_item_eocs( d, is_npc, items, option.evaluate( d ), true_eocs, false_eocs, data,
-                       f, f_mul );
+        item_eoc_runner handler( d, data, true_eocs, false_eocs, f, f_mul, option.evaluate( d ), is_npc );
+        handler.load_items( items );
+        handler.execute();
     };
 }
 
@@ -5845,13 +5959,12 @@ talk_effect_fun_t::func f_map_run_eocs( const JsonObject &jo, std::string_view m
 talk_effect_fun_t::func f_set_talker( const JsonObject &jo, std::string_view member,
                                       std::string_view, bool is_npc )
 {
-    var_info var = read_var_info( jo.get_object( member ) );
-    var_type type = var.type;
-    std::string var_name = var.name;
-    return [is_npc, var, type, var_name]( dialogue & d ) {
+    var_info var;
+    mandatory( jo, false, member, var );
+    return [is_npc, var]( dialogue & d ) {
         int id = d.actor( is_npc )->getID().get_value();
         // stringify for `run_eocs` - see get_talker() above
-        write_var_value( type, var_name, &d, std::to_string( id ) );
+        write_var_value( var.type, var.name, &d, std::to_string( id ) );
     };
 }
 
@@ -5927,7 +6040,10 @@ talk_effect_fun_t::func f_foreach( const JsonObject &jo, std::string_view member
                                    std::string_view src )
 {
     std::string type = jo.get_string( member );
-    var_info itr = read_var_info( jo.get_object( "var" ) );
+
+    var_info itr;
+    mandatory( jo, false, "var", itr );
+
     talk_effect_t effect;
     effect.load_effect( jo, "effect", src );
     std::string target;
@@ -6220,7 +6336,10 @@ talk_effect_fun_t::func f_marlossify( bool is_npc,
 talk_effect_fun_t::func f_marlossify_location( const JsonObject &jo, std::string_view member,
         std::string_view, bool is_npc )
 {
-    return f_marlossify( is_npc, read_var_info( jo.get_object( member ) ) );
+    std::optional<var_info> var;
+    optional( jo, false, member, var );
+
+    return f_marlossify( is_npc, var );
 }
 
 talk_effect_fun_t::func f_add_memorial( const JsonObject &jo, std::string_view member,
@@ -6864,7 +6983,9 @@ talk_effect_fun_t::func f_emit( const JsonObject &jo, std::string_view member,
 talk_effect_fun_t::func f_reveal_map( const JsonObject &jo, std::string_view member,
                                       std::string_view )
 {
-    var_info target_var = read_var_info( jo.get_object( member ) );
+    var_info target_var;
+    mandatory( jo, false, member, target_var );
+
     dbl_or_var radius = get_dbl_or_var( jo, "radius", false, 0 );
 
     return [ radius, target_var ]( dialogue & d ) {
@@ -6876,8 +6997,12 @@ talk_effect_fun_t::func f_reveal_map( const JsonObject &jo, std::string_view mem
 talk_effect_fun_t::func f_reveal_route( const JsonObject &jo, std::string_view member,
                                         std::string_view )
 {
-    var_info from = read_var_info( jo.get_object( member ) );
-    var_info to = read_var_info( jo.get_object( "target_var" ) );
+    var_info from;
+    mandatory( jo, false, member, from );
+
+    var_info to;
+    mandatory( jo, false, "target_var", to );
+
     dbl_or_var radius = get_dbl_or_var( jo, "radius", false, 0 );
     bool road_only = jo.get_bool( "road_only", false );
 
@@ -6894,12 +7019,11 @@ talk_effect_fun_t::func f_reveal_route( const JsonObject &jo, std::string_view m
 talk_effect_fun_t::func f_closest_city( const JsonObject &jo, std::string_view member,
                                         std::string_view )
 {
-    var_info var = read_var_info( jo.get_object( member ) );
-    var_type type = var.type;
-    std::string var_name = var.name;
+    var_info var;
+    mandatory( jo, false, member, var );
     bool known = jo.get_bool( "known", true );
 
-    return [var, type, var_name, known]( dialogue & d ) {
+    return [var, known]( dialogue & d ) {
         tripoint_abs_ms loc_ms = read_var_value( var, d ).tripoint();
         tripoint_abs_sm loc_sm = project_to<coords::sm>( loc_ms );
 
@@ -6907,7 +7031,7 @@ talk_effect_fun_t::func f_closest_city( const JsonObject &jo, std::string_view m
             city_reference city = overmap_buffer.closest_known_city( loc_sm );
             if( city ) {
                 tripoint_abs_omt city_center_omt = project_to<coords::omt>( city.abs_sm_pos );
-                write_var_value( type, var_name, &d, tripoint_abs_ms{ city_center_omt.raw() } );
+                write_var_value( var.type, var.name, &d, tripoint_abs_ms{ city_center_omt.raw() } );
                 write_var_value( var_type::context, "city_name", &d, city.city->name );
                 write_var_value( var_type::context, "city_size", &d, city.city->size );
             } else {
@@ -6917,7 +7041,7 @@ talk_effect_fun_t::func f_closest_city( const JsonObject &jo, std::string_view m
             city_reference city = overmap_buffer.closest_city( loc_sm );
             if( city ) {
                 tripoint_abs_omt city_center_omt = project_to<coords::omt>( city.abs_sm_pos );
-                write_var_value( type, var_name, &d, tripoint_abs_ms{ city_center_omt.raw() } );
+                write_var_value( var.type, var.name, &d, tripoint_abs_ms{ city_center_omt.raw() } );
                 write_var_value( var_type::context, "city_name", &d, city.city->name );
                 write_var_value( var_type::context, "city_size", &d, city.city->size );
             }
@@ -6928,7 +7052,9 @@ talk_effect_fun_t::func f_closest_city( const JsonObject &jo, std::string_view m
 talk_effect_fun_t::func f_pickup_items( const JsonObject &jo, std::string_view member,
                                         std::string_view, bool is_npc )
 {
-    var_info target_var = read_var_info( jo.get_object( member ) );
+    var_info target_var;
+    mandatory( jo, false, member, target_var );
+
     int extra_moves_per_item = 0;
     units::volume max_volume = -1_ml;
     units::mass max_mass = -1_gram;
@@ -6955,7 +7081,8 @@ talk_effect_fun_t::func f_pickup_items( const JsonObject &jo, std::string_view m
 talk_effect_fun_t::func f_teleport( const JsonObject &jo, std::string_view member,
                                     std::string_view, bool is_npc )
 {
-    var_info target_var = read_var_info( jo.get_object( member ) );
+    var_info target_var;
+    mandatory( jo, false, member, target_var );
     translation_or_var fail_message;
     optional( jo, false, "fail_message", fail_message );
     translation_or_var success_message;
@@ -7034,6 +7161,13 @@ talk_effect_fun_t::func f_travel_to_dimension( const JsonObject &jo, std::string
                   npc_travel_radius, item_travel_radius, take_vehicle]( dialogue const & d ) {
         Creature *teleporter = d.actor( false )->get_creature();
         if( teleporter ) {
+
+            if( !teleporter->is_avatar() ) {
+                debugmsg( "_travel_to_dimension is called, but teleporter %s is not avatar.  This is not supported.  %s",
+                          teleporter->get_name(), d.get_callstack() );
+                return;
+            }
+
             dimension_id prefix( dimension_prefix.evaluate( d ) );
             if( prefix != g->get_dimension_prefix() && prefix.is_valid() ) {
                 std::vector<npc *> travellers;
@@ -7255,6 +7389,8 @@ parsers = {
     { "u_pick_bodypart", "npc_pick_bodypart", jarg::member, &talk_effect_fun::f_pick_bodypart },
     { "u_add_wound", "npc_add_wound", jarg::member, &talk_effect_fun::f_add_wound },
     { "u_remove_wound", "npc_remove_wound", jarg::member, &talk_effect_fun::f_remove_wound },
+    { "u_remove_all_wounds", "npc_remove_all_wounds", jarg::member, &talk_effect_fun::f_remove_all_wounds },
+    { "u_mod_wounds", "npc_mod_wounds", jarg::member | jarg::array, &talk_effect_fun::f_mod_wounds },
     { "toggle_npc_rule", jarg::member, &talk_effect_fun::f_toggle_npc_rule },
     { "set_npc_rule", jarg::member, &talk_effect_fun::f_set_npc_rule },
     { "clear_npc_rule", jarg::member, &talk_effect_fun::f_clear_npc_rule },

@@ -1,7 +1,9 @@
 #include "bodypart.h"
 
 #include <algorithm>
+#include <cmath>
 #include <memory>
+#include <optional>
 #include <set>
 #include <unordered_map>
 #include <unordered_set>
@@ -25,6 +27,7 @@
 #include "string_formatter.h"
 #include "subbodypart.h"
 #include "type_id.h"
+#include "weighted_list.h"
 #include "wound.h"
 
 const bodypart_str_id body_part_arm_l( "arm_l" );
@@ -39,6 +42,8 @@ const bodypart_str_id body_part_leg_l( "leg_l" );
 const bodypart_str_id body_part_leg_r( "leg_r" );
 const bodypart_str_id body_part_mouth( "mouth" );
 const bodypart_str_id body_part_torso( "torso" );
+
+static const damage_type_id damage_acid( "acid" );
 
 side opposite_side( side s )
 {
@@ -110,32 +115,6 @@ generic_factory<limb_score> limb_score_factory( "limb score" );
 std::unordered_map<bodypart_str_id, std::vector<bodypart_str_id>> combined_similar_bodyparts;
 
 } // namespace
-
-static body_part legacy_id_to_enum( const std::string &legacy_id )
-{
-    static const std::unordered_map<std::string, body_part> body_parts = {
-        { "TORSO", bp_torso },
-        { "HEAD", bp_head },
-        { "EYES", bp_eyes },
-        { "MOUTH", bp_mouth },
-        { "ARM_L", bp_arm_l },
-        { "ARM_R", bp_arm_r },
-        { "HAND_L", bp_hand_l },
-        { "HAND_R", bp_hand_r },
-        { "LEG_L", bp_leg_l },
-        { "LEG_R", bp_leg_r },
-        { "FOOT_L", bp_foot_l },
-        { "FOOT_R", bp_foot_r },
-        { "NUM_BP", num_bp },
-    };
-    const auto &iter = body_parts.find( legacy_id );
-    if( iter == body_parts.end() ) {
-        debugmsg( "Invalid body part legacy id %s", legacy_id.c_str() );
-        return num_bp;
-    }
-
-    return iter->second;
-}
 
 /** @relates string_id */
 template<>
@@ -387,18 +366,6 @@ void body_part_type::load( const JsonObject &jo, std::string_view )
     optional( jo, was_loaded, "is_vital", is_vital, false );
 
     mandatory( jo, was_loaded, "limb_types", limbtypes, limb_type_reader{ _primary_limb_type, 1.0f } );
-
-    // tokens are actually legacy code that should be on their way out.
-    if( !was_loaded ) {
-        optional( jo, was_loaded, "legacy_id", legacy_id, "BP_NULL" );
-        if( legacy_id != "BP_NULL" ) {
-            token = legacy_id_to_enum( legacy_id );
-        }
-    } else {
-        // we need to clear this because any bodypart using copy-from will not be a legacy part.
-        legacy_id = "BP_NULL";
-        token = body_part::num_bp;
-    }
 
     optional( jo, was_loaded, "env_protection", env_protection, 0 );
 
@@ -847,6 +814,36 @@ std::vector<bodypart_str_id> body_part_type::get_all_combined_similar_bodyparts(
     return std::vector<bodypart_str_id>();
 }
 
+bool body_part_type::can_bleed() const
+{
+    for( const auto &[wound, weight] : potential_wounds ) {
+        if( wound.id->is_bleeding_wound() ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool body_part_type::support_using_tourniquet() const
+{
+    if( !can_bleed() ) {
+        return false;
+    }
+
+    if( !( has_type( bp_type::arm ) ||
+           has_type( bp_type::hand ) ||
+           has_type( bp_type::leg ) ||
+           has_type( bp_type::foot ) ||
+           has_type( bp_type::wing ) ||
+           has_type( bp_type::tail ) ||
+           has_type( bp_type::other ) ) ) {
+        return false;
+    }
+
+    return true;
+}
+
 bool encumbrance_data::add_sub_location(
     const layer_level level, const sub_bodypart_id sbp )
 {
@@ -970,6 +967,11 @@ void body_part_set::deserialize( const JsonValue &s )
 bodypart_id bodypart::get_id() const
 {
     return id;
+}
+
+void bodypart::migrate_id( const bodypart_str_id &replacement )
+{
+    id = replacement;
 }
 
 void bodypart::set_hp_to_max()
@@ -1136,6 +1138,14 @@ void bodypart::add_or_worsen_wound( const wound_type_id wd, const Character *who
     wound wo = wound( wd, who, id, ddi );
     add_or_worsen_wound( wo, who, ddi );
 }
+int bodypart::get_wound_hp_damage() const
+{
+    float total = 0.f;
+    for( const wound &wd : wounds ) {
+        total += wd.get_hp_damage();
+    }
+    return static_cast<int>( std::lround( total ) );
+}
 
 void bodypart::add_or_worsen_wound( const wound &wd, const Character *who,
                                     dealt_damage_instance &ddi )
@@ -1145,20 +1155,58 @@ void bodypart::add_or_worsen_wound( const wound &wd, const Character *who,
     // todo: move one_in( 2 ) to something more reasonable
     // maybe checking hit_size of a limb against some new wound size property?
     if( has_wound( wd.type ) && !wound_progression.empty() && one_in( 2 ) ) {
+        // A hit can replace one existing wound only.  Rolling every branch
+        // independently can remove the source wound and then dereference it
+        // again.  Keep percentage chances below 100 and normalize larger sums.
+        weighted_int_list<std::optional<wound_type_id>> choices;
         for( const wound_progress &wdp : wound_progression ) {
-            if( x_in_y( wdp.chance, 100 ) ) {
-
-                const wound *old_wound = get_wound( wd.type );
-                wound new_wound = wound( wdp.id, who, id, ddi );
-                new_wound += *old_wound;
-
-                add_msg_debug( debugmode::DF_WOUNDS, "at bodypart %s, wound %s progresses to wound %s.",
-                               id.str(), wd.type.str(), new_wound.type.str() );
-
-                remove_wound( *old_wound );
-                add_wound( new_wound );
+            if( !wdp.id.is_valid() || !wdp.id->allowed_on_bodypart( id ) ||
+                !is_within_wound_limit_for_bp( wdp.id ) ) {
+                continue;
             }
+            // Physical bionic damage accepts acid, but the critical frame
+            // injuries explicitly exclude it.  Do not bypass that restriction
+            // through progression; a mixed hit may still contain valid damage.
+            if( wdp.id->severity == wound_severity::CRITICAL &&
+                !wdp.id->damage_types.empty() &&
+                std::find( wd.type->damage_types.begin(), wd.type->damage_types.end(),
+                           damage_acid ) != wd.type->damage_types.end() ) {
+                bool matching_damage = false;
+                for( const std::pair<const damage_type_id, int> &hit : ddi.dealt_dams ) {
+                    if( hit.second > 0 && hit.first.is_valid() &&
+                        ( std::find( wdp.id->damage_types.begin(), wdp.id->damage_types.end(),
+                                     hit.first ) != wdp.id->damage_types.end() ||
+                          std::find( wdp.id->damage_types.begin(), wdp.id->damage_types.end(),
+                                     hit.first->derived_from.first ) != wdp.id->damage_types.end() ) ) {
+                        matching_damage = true;
+                        break;
+                    }
+                }
+                if( !matching_damage ) {
+                    continue;
+                }
+            }
+            choices.add( wdp.id, std::clamp( wdp.chance, 0, 100 ) );
         }
+        if( choices.get_weight() < 100 ) {
+            choices.add( std::nullopt, 100 - choices.get_weight() );
+        }
+        const std::optional<wound_type_id> *selected = choices.pick();
+        if( selected == nullptr || !selected->has_value() ) {
+            return;
+        }
+        const wound *old_wound = get_wound( wd.type );
+        if( old_wound == nullptr ) {
+            return;
+        }
+        wound new_wound( **selected, who, id, ddi );
+        new_wound += *old_wound;
+
+        add_msg_debug( debugmode::DF_WOUNDS, "at bodypart %s, wound %s progresses to wound %s.",
+                       id.str(), wd.type.str(), new_wound.type.str() );
+
+        remove_wound( *old_wound );
+        add_wound( new_wound );
 
     } else {
         add_msg_debug( debugmode::DF_WOUNDS, "at bodypart %s, adding wound %s.", id.str(), wd.type.str() );
@@ -1172,7 +1220,7 @@ void bodypart::add_wound( const wound &wd )
     wounds.emplace_back( wd );
 }
 
-void bodypart::add_wound( const wound_type_id wd, const Character &who, int damage )
+void bodypart::add_wound( const wound_type_id wd, const Character &who, float damage )
 {
     wounds.emplace_back( wd, &who, id, damage );
 }
@@ -1204,10 +1252,34 @@ bool bodypart::has_bleeding_wound() const
     } );
 }
 
+std::optional<wound_severity> bodypart::get_bleeding_wound_severity() const
+{
+    if( !has_bleeding_wound() ) {
+        return std::nullopt;
+    } else {
+        wound_severity severity = wound_severity::MINOR;
+
+        for( const wound &wd : wounds ) {
+            if( wd.type->is_bleeding_wound() && wd.type->severity > severity ) {
+                severity = wd.type->severity;
+            }
+        }
+
+        return severity;
+    }
+}
+
+bool bodypart::has_fixable_wound() const
+{
+    return std::any_of( wounds.begin(), wounds.end(), []( const wound & wd ) {
+        return !wd.type->fixes.empty();
+    } );
+}
+
 wound *bodypart::get_wound( const wound_type_id wd_id )
 {
     // picks the first one; maybe not desired?
-    auto it = std::find_if( wounds.begin(), wounds.end(), [wd_id]( wound wd ) {
+    auto it = std::find_if( wounds.begin(), wounds.end(), [wd_id]( const wound & wd ) {
         return wd.type == wd_id;
     } );
 
@@ -1218,7 +1290,7 @@ wound *bodypart::get_wound( const wound_type_id wd_id )
     return &*it;
 }
 
-void bodypart::remove_wound( const wound wd )
+void bodypart::remove_wound( const wound &wd )
 {
     const auto it = std::find( wounds.begin(), wounds.end(), wd );
     if( it != wounds.end() ) {
@@ -1236,6 +1308,11 @@ void bodypart::remove_wound( const wound_type_id wd )
     }
 }
 
+void bodypart::remove_all_wounds()
+{
+    wounds.clear();
+}
+
 void bodypart::remove_all_wounds_of_type( const wound_type_id wd )
 {
     wounds.erase( std::remove_if( wounds.begin(), wounds.end(), [wd]( const wound & existing_wound ) {
@@ -1245,31 +1322,57 @@ void bodypart::remove_all_wounds_of_type( const wound_type_id wd )
 
 void bodypart::update_wounds( const Character &who, time_duration time_passed )
 {
-    std::vector<wound> new_wounds;
-    new_wounds.reserve( wounds.size() );
+    advance_wounds( who, to_seconds<float>( time_passed ),
+                    wound_timer_filter{}, std::nullopt, /*is_passive=*/true );
+}
 
-    for( std::vector<wound>::iterator it = wounds.begin(); it != wounds.end(); ) {
-        const wound_update_ret ret = it->update_wound( &who, time_passed );
+float bodypart::advance_wounds( const Character &who, const float dt_seconds,
+                                const wound_timer_filter &filter,
+                                const std::optional<size_t> wound_idx,
+                                const bool is_passive )
+{
+    if( wounds.empty() || ( wound_idx.has_value() && *wound_idx >= wounds.size() ) ) {
+        return 0.f;
+    }
 
-        switch( ret ) {
-            case wound_update_ret::ADVANCE:
-                // todo: carry over the time difference into a new wound, when time_passed will vary
-                who.add_msg_if_player(
-                    m_bad, string_format( it->type->get_progress_timer_message(), body_part_name( id ) ) );
-                new_wounds.emplace_back( it->wound_progress_timer.value().first, &who, id, it->get_hp_damage() );
-                it = wounds.erase( it );
-                break;
-            case wound_update_ret::REMOVE:
-                it = wounds.erase( it );
-                break;
-            default:
-                ++it;
+    const bool restore_hp = !is_passive && dt_seconds > 0.f;
+    const int dmg_before = restore_hp ? get_wound_hp_damage() : 0;
+
+    const size_t first = wound_idx.value_or( 0 );
+    const size_t last = wound_idx.has_value() ? *wound_idx + 1 : wounds.size();
+
+    float total_used = 0.f;
+    std::vector<wound> to_add;
+
+    for( size_t i = last; i > first; ) {
+        --i;
+        const wound_advance_result res = wounds[i].advance_timers( &who, dt_seconds, filter, is_passive );
+        total_used += res.seconds_used;
+
+        if( res.update.progress_to_wound.has_value() ) {
+            to_add.emplace_back( *res.update.progress_to_wound, &who, id, wounds[i].get_hp_damage() );
+        }
+        if( !res.update.message.empty() ) {
+            who.add_msg_if_player( m_bad, string_format( res.update.message, body_part_name( id ) ) );
+        }
+        if( res.update.delete_wound ) {
+            wounds.erase( wounds.begin() + i );
         }
     }
 
-    for( const wound &new_wd : new_wounds ) {
-        add_wound( new_wd );
+    for( const wound &new_wound : to_add ) {
+        add_wound( new_wound );
     }
+
+    if( restore_hp && total_used > 0.f && get_hp_cur() > 0 ) {
+        const int dmg_after = get_wound_hp_damage();
+        const int unlocked = dmg_before - dmg_after;
+        const int cap = get_hp_max() - dmg_after;
+        if( unlocked > 0 && get_hp_cur() < cap ) {
+            set_hp_cur( std::min( cap, get_hp_cur() + unlocked ) );
+        }
+    }
+    return total_used;
 }
 
 bool bodypart::is_within_wound_limit_for_bp( wound_type_id wound_id ) const
@@ -1280,7 +1383,7 @@ bool bodypart::is_within_wound_limit_for_bp( wound_type_id wound_id ) const
 
     const std::vector present_wounds = get_wounds();
     const int amount = std::count_if( present_wounds.begin(),
-    present_wounds.end(), [wound_id]( wound wd ) {
+    present_wounds.end(), [wound_id]( const wound & wd ) {
         return wd.type == wound_id;
     } );
 
@@ -1390,6 +1493,37 @@ void bodypart::set_damage_disinfected( int set )
 void bodypart::set_encumbrance_data( const encumbrance_data &set )
 {
     encumb_data = set;
+}
+
+float bodypart::get_damage_resistance( const damage_unit &du ) const
+{
+    float ret = id->damage_resistance( du );
+
+    if( ret == 0.f ) {
+        return ret;
+    }
+
+    for( const wound &wd : wounds ) {
+        ret -= wd.get_armor_penalty( du.type );
+    }
+
+    return std::max( 0.f, ret );
+
+}
+
+float bodypart::get_damage_resistance( const damage_type_id &dt ) const
+{
+    float ret = id->damage_resistance( dt );
+
+    if( ret == 0.f ) {
+        return ret;
+    }
+
+    for( const wound &wd : wounds ) {
+        ret -= wd.get_armor_penalty( dt );
+    }
+
+    return std::max( 0.f, ret );
 }
 
 void bodypart::set_mut_drench( const std::pair<water_tolerance, int> &set )

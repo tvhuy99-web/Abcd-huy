@@ -1,0 +1,25 @@
+[
+  {
+    "type": "overmap_terrain",
+    "id": "test_mapgen_legacy_primary",
+    "name": "Legacy mapgen test primary",
+    "sym": ".",
+    "color": "white",
+    "see_cost": "none",
+    "flags": [ "SHOULD_NOT_SPAWN", "NO_ROTATE" ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "test_mapgen_legacy_alias",
+    "name": "Legacy mapgen test alias",
+    "sym": ".",
+    "color": "white",
+    "see_cost": "none",
+    "flags": [ "SHOULD_NOT_SPAWN", "NO_ROTATE" ]
+  },
+  {
+    "type": "mapgen",
+    "om_terrain": [ "test_mapgen_legacy_primary", "test_mapgen_legacy_alias" ],
+    "object": { "fill_ter": "t_floor" }
+  }
+]

@@ -4095,6 +4095,18 @@ msgstr "Nhiễm trùng"
 msgid "Bleeding"
 msgstr "Chảy máu"
 
+msgid "Minor bleeding wound"
+msgstr "Vết thương chảy máu nhẹ"
+
+msgid "Major bleeding wound"
+msgstr "Vết thương chảy máu nặng"
+
+msgid "Critical bleeding wound"
+msgstr "Vết thương chảy máu nghiêm trọng"
+
+msgid "Wound has a treatment option"
+msgstr "Vết thương có phương pháp điều trị"
+
 msgid "Broken"
 msgstr "Gãy xương"
 
@@ -8220,3 +8232,1279 @@ msgstr "Vũ khí đang cầm"
 msgctxt "corpse ownership qualifier"
 msgid "%1$s of a %2$s"
 msgstr "%1$s của %2$s"
+
+msgid "Remove all wounds"
+msgstr "Xóa tất cả vết thương"
+
+msgid "Vengeful"
+msgstr "Muốn trả thù"
+
+msgid "Hostile"
+msgstr "Thù địch"
+
+msgid "Suspicious"
+msgstr "Nghi ngờ"
+
+msgid "Cooperative"
+msgstr "Hợp tác"
+
+msgid "Trusting"
+msgstr "Tin tưởng"
+
+msgid "Friendly"
+msgstr "Thân thiện"
+
+msgid "Neutral"
+msgstr "Trung lập"
+
+#, c-format
+msgid "You steer %1$s of the attack away with your %2$s!"
+msgstr "Bạn dùng %2$s để chuyển hướng đòn đánh. Mức chuyển hướng: %1$s!"
+
+#, c-format
+msgid "<npcname> steers %1$s of the attack away with their %2$s!"
+msgstr "<npcname> dùng %2$s để chuyển hướng đòn đánh. Mức chuyển hướng: %1$s!"
+
+#, c-format
+msgid "Your melee attack against %s was fully blocked."
+msgstr "Đòn cận chiến của bạn nhắm vào %s đã bị đỡ hoàn toàn."
+
+msgid "Which dimension?"
+msgstr "Chiều không gian nào?"
+
+msgid "Travel to a dimension (from a list)"
+msgstr "Di chuyển đến một chiều không gian (chọn từ danh sách)"
+
+#, c-format
+msgid "Optional skill: %1$s, level %2$d; you have %3$d."
+msgstr "Kỹ năng bổ trợ, không bắt buộc: %1$s, cấp %2$d; bạn có %3$d."
+
+msgid "emergency bandage"
+msgid_plural "emergency bandages"
+msgstr[0] "Băng cấp cứu"
+
+msgid "An emergency bandage, most often used by soldiers."
+msgstr "Một loại băng cấp cứu thường được binh sĩ sử dụng."
+
+msgid "Apply pressure with your hands"
+msgstr "Dùng tay ép cầm máu"
+
+msgid "Apply emergency bandage"
+msgstr "Dùng băng cấp cứu"
+
+msgid "The emergency bandage is applying pressure, the bleeding should stop soon.  The site of the injury is still dirty."
+msgstr "Băng cấp cứu đang tạo áp lực, máu sẽ sớm ngừng chảy. Vết thương vẫn còn bẩn."
+
+msgid "The emergency bandage is applying pressure, it should stop bleeding before it becomes too much of a problem.  The site of the injury is still dirty."
+msgstr "Băng cấp cứu đang tạo áp lực, máu có thể ngừng chảy trước khi tình trạng trở nên quá nghiêm trọng. Vết thương vẫn còn bẩn."
+
+msgid "The emergency bandage is applying pressure, you'll still lose a significant amount of blood.  If it isn't properly cleaned out after it stops bleeding, sepsis is likely to kill you instead."
+msgstr "Băng cấp cứu đang tạo áp lực, nhưng bạn vẫn sẽ mất một lượng máu đáng kể. Nếu không làm sạch vết thương đúng cách sau khi cầm máu, bạn có thể chết vì nhiễm trùng huyết."
+
+msgid "The emergency bandage is applying pressure, you're in danger of bleeding out without a saline infusion.  You'll need to thoroughly clean it after it stops bleeding."
+msgstr "Băng cấp cứu đang tạo áp lực, nhưng bạn có nguy cơ mất máu đến chết nếu không được truyền dung dịch muối. Bạn cần làm sạch kỹ vết thương sau khi cầm máu."
+
+msgid "The emergency bandage is applying pressure, you're in fatal danger of bleeding out without a saline infusion.  You'll need to thoroughly clean it after it stops bleeding."
+msgstr "Băng cấp cứu đang tạo áp lực, nhưng bạn có nguy cơ tử vong rất cao do mất máu nếu không được truyền dung dịch muối. Bạn cần làm sạch kỹ vết thương sau khi cầm máu."
+
+#, c-format
+msgid "Your gouge on your %s stops bleeding."
+msgstr "Vết rách ở %s của bạn đã ngừng chảy máu."
+
+#, c-format
+msgid "Your cut on your %s stops bleeding."
+msgstr "Vết cắt ở %s của bạn đã ngừng chảy máu."
+
+#, c-format
+msgid "Your gash on your %s stops bleeding."
+msgstr "Vết rách sâu ở %s của bạn đã ngừng chảy máu."
+
+#, c-format
+msgid "Your life-threatening gash on your %s stops bleeding."
+msgstr "Vết rách nguy hiểm đến tính mạng ở %s của bạn đã ngừng chảy máu."
+
+#, c-format
+msgid "Your puncture on your %s stops bleeding."
+msgstr "Vết đâm nhỏ ở %s của bạn đã ngừng chảy máu."
+
+#, c-format
+msgid "Your deep puncture on your %s stops bleeding."
+msgstr "Vết đâm sâu ở %s của bạn đã ngừng chảy máu."
+
+#, c-format
+msgid "Your stab on your %s stops bleeding."
+msgstr "Vết đâm ở %s của bạn đã ngừng chảy máu."
+
+#, c-format
+msgid "Your impaled %s stops bleeding."
+msgstr "Vết thương xuyên thấu ở %s của bạn đã ngừng chảy máu."
+
+msgid "You can see the bandage over your wound growing a deeper red slowly."
+msgstr "Bạn thấy băng trên vết thương đang dần thấm đỏ hơn."
+
+msgid "You can see the bandage over your wound growing a deeper red quickly."
+msgstr "Bạn thấy băng trên vết thương nhanh chóng thấm đỏ hơn."
+
+msgid "Blood pours from the gash even under the emergency bandage"
+msgstr "Máu vẫn tuôn ra từ vết rách dù đã dùng băng cấp cứu"
+
+msgid "Blood pours from the gash even under the emergency bandage."
+msgstr "Máu vẫn tuôn ra từ vết rách dù đã dùng băng cấp cứu."
+
+msgid "Blood flows like a river from your impaled limb even under the emergency bandage"
+msgstr "Máu vẫn tuôn xối xả từ chi bị thương xuyên thấu dù đã dùng băng cấp cứu"
+
+msgid "Apply pressure to the gouge and stop the bleeding."
+msgstr "Ép lên vết rách để cầm máu."
+
+msgid "Apply pressure to the cut and stop the bleeding."
+msgstr "Ép lên vết cắt để cầm máu."
+
+msgid "Apply pressure to the gash and stop the bleeding."
+msgstr "Ép lên vết rách sâu để cầm máu."
+
+msgid "Apply pressure to the life-threatening gash and stop the bleeding, you should really be doing this with a bandage."
+msgstr "Ép lên vết rách nguy hiểm đến tính mạng để cầm máu; tốt hơn hết nên dùng băng."
+
+msgid "Apply pressure to the puncture and stop the bleeding."
+msgstr "Ép lên vết đâm nhỏ để cầm máu."
+
+msgid "Apply pressure to the deep puncture and stop the bleeding, you should really be doing this with a bandage."
+msgstr "Ép lên vết đâm sâu để cầm máu; tốt hơn hết nên dùng băng."
+
+msgid "Apply pressure to the stab wound and stop the bleeding, you should really be doing this with a bandage."
+msgstr "Ép lên vết đâm để cầm máu; tốt hơn hết nên dùng băng."
+
+msgid "Apply pressure to your impaled limb and hope it stops the torrent of blood leaving your body, you should really be doing this with a bandage."
+msgstr "Ép lên chi bị thương xuyên thấu với hy vọng ngăn dòng máu đang tuôn ra; tốt hơn hết nên dùng băng."
+
+msgid "Apply an emergency bandage to the gouge to stop the bleeding, useful if you have multiple severe wounds, but this won't stop the bleeding immediately."
+msgstr "Dùng băng cấp cứu cho vết rách để cầm máu. Hữu ích khi có nhiều vết thương nặng, nhưng máu sẽ không ngừng chảy ngay."
+
+msgid "Apply an emergency bandage to the cut to stop the bleeding, useful if you have multiple severe wounds, but this won't stop the bleeding immediately."
+msgstr "Dùng băng cấp cứu cho vết cắt để cầm máu. Hữu ích khi có nhiều vết thương nặng, nhưng máu sẽ không ngừng chảy ngay."
+
+msgid "Apply an emergency bandage to the gash to stop the bleeding, useful if you have multiple severe wounds, but this won't stop the bleeding immediately."
+msgstr "Dùng băng cấp cứu cho vết rách sâu để cầm máu. Hữu ích khi có nhiều vết thương nặng, nhưng máu sẽ không ngừng chảy ngay."
+
+msgid "Apply an emergency bandage to the life-threatening gash to stop the bleeding, useful if you have multiple severe wounds, but this won't stop the bleeding immediately."
+msgstr "Dùng băng cấp cứu cho vết rách nguy hiểm đến tính mạng để cầm máu. Hữu ích khi có nhiều vết thương nặng, nhưng máu sẽ không ngừng chảy ngay."
+
+msgid "Use an emergency bandage to apply pressure to the puncture and stop the bleeding, useful if you have multiple severe wounds, but this won't stop the bleeding immediately."
+msgstr "Dùng băng cấp cứu ép lên vết đâm nhỏ để cầm máu. Hữu ích khi có nhiều vết thương nặng, nhưng máu sẽ không ngừng chảy ngay."
+
+msgid "Use an emergency bandage to apply pressure the deep puncture and stop the bleeding, useful if you have multiple severe wounds, but this won't stop the bleeding immediately."
+msgstr "Dùng băng cấp cứu ép lên vết đâm sâu để cầm máu. Hữu ích khi có nhiều vết thương nặng, nhưng máu sẽ không ngừng chảy ngay."
+
+msgid "Use an emergency bandage to pack apply pressure to stab wound and stop the bleeding, useful if you have multiple severe wounds, but this won't stop the bleeding immediately."
+msgstr "Dùng băng cấp cứu ép và chèn vết đâm để cầm máu. Hữu ích khi có nhiều vết thương nặng, nhưng máu sẽ không ngừng chảy ngay."
+
+msgid "Use an emergency bandage to apply pressure to your impaled limb, and hope it stops the torrent of blood leaving your body, useful if you have multiple severe wounds, but this won't stop the bleeding immediately."
+msgstr "Dùng băng cấp cứu ép lên chi bị thương xuyên thấu với hy vọng ngăn dòng máu đang tuôn ra. Hữu ích khi có nhiều vết thương nặng, nhưng máu sẽ không ngừng chảy ngay."
+
+msgid "You apply the emergency bandage.  The gouge should stop bleeding soon."
+msgstr "Bạn dùng băng cấp cứu. Vết rách có thể sớm ngừng chảy máu."
+
+msgid "You apply the emergency bandage to your cut.  It should stop the bleeding before long."
+msgstr "Bạn dùng băng cấp cứu cho vết cắt. Máu có thể sớm ngừng chảy."
+
+msgid "You apply the emergency bandage to your gash.  It might stop the bleeding before you bleed out."
+msgstr "Bạn dùng băng cấp cứu cho vết rách sâu. Máu có thể ngừng chảy trước khi bạn mất máu đến chết."
+
+msgid "You apply the emergency bandage to your life threatening gash and hope it'll be enough."
+msgstr "Bạn dùng băng cấp cứu cho vết rách nguy hiểm đến tính mạng và hy vọng như vậy là đủ."
+
+msgid "You apply the emergency bandage.  The puncture should stop bleeding soon."
+msgstr "Bạn dùng băng cấp cứu. Vết đâm nhỏ có thể sớm ngừng chảy máu."
+
+msgid "You apply the emergency bandage.  The deep puncture should stop bleeding before long."
+msgstr "Bạn dùng băng cấp cứu. Vết đâm sâu có thể sớm ngừng chảy máu."
+
+msgid "You apply the emergency bandage.  Your stabbed limb might stop the bleeding before you bleed out."
+msgstr "Bạn dùng băng cấp cứu. Chi bị đâm có thể ngừng chảy máu trước khi bạn mất máu đến chết."
+
+msgid "You apply the emergency bandage to your impaled limb and hope it'll be enough."
+msgstr "Bạn dùng băng cấp cứu cho chi bị thương xuyên thấu và hy vọng như vậy là đủ."
+
+msgid "Specimen Processing"
+msgstr "Xử lý mẫu vật"
+
+msgid "Storage for Gary"
+msgstr "Kho lưu trữ của Gary"
+
+msgid "UNLOCK ENTRANCE"
+msgstr "MỞ KHÓA LỐI VÀO"
+
+msgid "makeshift polehammer"
+msgid_plural "makeshift polehammers"
+msgstr[0] "Búa cán dài tự chế"
+
+msgid "A standard hammerhead mounted somewhat solidly at the end of a proper spear shaft.  The long pole provides questionable balance when a hammer is attached to it, but decent impact force.  Simple but flimsy as the shaft is prone to snapping."
+msgstr "Đầu búa thông thường được gắn tương đối chắc vào cán giáo phù hợp.  Cán dài khiến búa khó giữ thăng bằng, nhưng lực đập khá tốt.  Kết cấu đơn giản nhưng ọp ẹp, cán dễ gãy."
+
+msgid "strange food bar"
+msgid_plural "strange food bars"
+msgstr[0] "Thanh thức ăn kỳ lạ"
+
+msgid "A dense, <meta_colors> bar of food-like ingredients.  It's a bit sticky, but you can't identify the ingredients.  It vaguely smells like <nl_food_smells>."
+msgstr "Một thanh nguyên liệu giống thức ăn, đặc và có màu <meta_colors>.  Hơi dính, nhưng bạn không nhận ra các thành phần.  Thoang thoảng mùi <nl_food_smells>."
+
+msgid "nutrient drink"
+msgid_plural "nutrient drink"
+msgstr[0] "Đồ uống dinh dưỡng"
+
+msgid "A thick beverage of unknown origins.  It smells a bit boring, but seems edible."
+msgstr "Một thức uống sánh đặc không rõ nguồn gốc.  Mùi không có gì đặc biệt, nhưng có vẻ uống được."
+
+msgid "Fruit-like Matter"
+msgstr "Chất giống trái cây"
+
+msgid "Plant-like Matter"
+msgstr "Chất giống thực vật"
+
+msgid "bleed control kit"
+msgid_plural "bleed control kits"
+msgstr[0] "Bộ dụng cụ cầm máu"
+
+msgid "This plastic pouch contains a bleed control kit, a first aid kit specialized to deal with bleeding."
+msgstr "Túi nhựa này chứa bộ dụng cụ cầm máu, một bộ sơ cứu chuyên dùng để xử lý chảy máu."
+
+msgid "Gift of First Fruits"
+msgstr "Món quà của quả đầu mùa"
+
+msgid "While in the wild, fill a fruit or vegetable foodstuff with the verdant power of nature, restoring it to a point as though it were freshly picked from the ground."
+msgstr "Khi ở nơi hoang dã, truyền sức sống xanh tươi của thiên nhiên vào một loại trái cây hoặc rau củ, khôi phục độ tươi ngon như vừa thu hoạch."
+
+msgid "You must be surrounded by nature and away from civilization to cast First Fruits."
+msgstr "Bạn phải ở giữa thiên nhiên và cách xa nền văn minh mới có thể thi triển Món quà của quả đầu mùa."
+
+msgid "Eternally Blossoming"
+msgstr "Nở hoa vĩnh cửu"
+
+msgid "With the overflowing vitality of spring, you can return a fading or rotten item of food to pristine health, as though it were an apple freshly picked from the tree.  The glamour <color_red>cannot affect</color> junk food, and it <color_yellow>costs much more mana</color> in the fall."
+msgstr "Với sức sống dồi dào của mùa xuân, bạn có thể khôi phục thực phẩm đang héo úa hoặc đã ôi thiu về trạng thái tươi ngon như một quả táo vừa hái.  Phép thuật này <color_red>không có tác dụng</color> với đồ ăn vặt và <color_yellow>tốn nhiều năng lượng phép thuật hơn</color> vào mùa thu."
+
+msgid "A greenish glow surrounds the <npc_name> as all signs of rot are wiped away."
+msgstr "Ánh sáng xanh lục bao quanh <npc_name> khi mọi dấu hiệu ôi thiu biến mất."
+
+msgid "Ephemeral blossoms fall around your <npc_name> as all signs of rot are wiped away."
+msgstr "Những cánh hoa thoáng hiện rơi quanh <npc_name> của bạn khi mọi dấu hiệu ôi thiu biến mất."
+
+msgid "Rot timer is <context_val:rot_val> seconds."
+msgstr "Thời gian phân hủy là <context_val:rot_val> giây."
+
+msgid "Rot timer is now <context_val:rot_val> seconds."
+msgstr "Thời gian phân hủy hiện là <context_val:rot_val> giây."
+
+msgid "The antifungal pills finally wipe the fungal infection from your body."
+msgstr "Thuốc kháng nấm cuối cùng đã loại bỏ tình trạng nhiễm nấm khỏi cơ thể bạn."
+
+msgid "The fungal infection is slightly quelled by the antifungal pills."
+msgstr "Thuốc kháng nấm làm tình trạng nhiễm nấm giảm nhẹ."
+
+msgid "The antifungal pill calms the fungal infection, but can't reduce it.  You'll need something intended to truly kill it; a vision of strange triffids briefly flash across your vision."
+msgstr "Thuốc kháng nấm kiềm chế tình trạng nhiễm nấm nhưng không thể giảm mức độ nhiễm.  Bạn cần một thứ có thể thực sự tiêu diệt nó; hình ảnh những cây triffid kỳ lạ thoáng hiện trước mắt bạn."
+
+msgid "The initial effect of the antifungal pills wipe the fungal infection from your body."
+msgstr "Tác dụng ban đầu của thuốc kháng nấm đã loại bỏ tình trạng nhiễm nấm khỏi cơ thể bạn."
+
+msgid "The fungal infection is slightly quelled by the initial effect of the antifungal pills."
+msgstr "Tác dụng ban đầu của thuốc kháng nấm làm tình trạng nhiễm nấm giảm nhẹ."
+
+msgid "The initial effect of the antifungal pills didn't work."
+msgstr "Tác dụng ban đầu của thuốc kháng nấm không hiệu quả."
+
+msgid "A deformed human fetus.  Its form is twisted in ways that don't seem possible by mundane influence alone."
+msgstr "Một bào thai người dị dạng.  Hình dáng của nó méo mó đến mức dường như không thể chỉ do những tác động thông thường gây ra."
+
+msgid "A misshapen human arm.  It's clearly been tainted by something beyond normal deformity."
+msgstr "Một cánh tay người biến dạng.  Rõ ràng nó đã bị tác động bởi thứ gì đó vượt quá sự dị dạng thông thường."
+
+msgid "A malformed human leg.  It's clearly been tainted by something beyond normal deformity."
+msgstr "Một chân người biến dạng.  Rõ ràng nó đã bị tác động bởi thứ gì đó vượt quá sự dị dạng thông thường."
+
+msgid "You have been punctured, and it's left a hole in your skin.  It's currently bleeding."
+msgstr "Bạn bị đâm thủng, để lại một lỗ trên da.  Vết thương đang chảy máu."
+
+msgid "You have been punctured, and it's left a hole in your skin.  While you've managed to stop the bleeding, the site is still dirty and an infection risk."
+msgstr "Bạn bị đâm thủng, để lại một lỗ trên da.  Dù đã cầm máu, vết thương vẫn bẩn và có nguy cơ nhiễm trùng."
+
+msgid "You have been punctured, and it's left a hole in your skin.  The wound is clean and bleeding has stopped, and all that's left is to bandage it and wait for it to heal."
+msgstr "Bạn bị đâm thủng, để lại một lỗ trên da.  Vết thương đã sạch và ngừng chảy máu; chỉ cần băng lại và chờ lành."
+
+msgid "Rolling drag increases with vehicle weight and wheel count.  Larger wheels have more surface area, which increases their off-roading rating, but also increases rolling drag.  The more contact area that is in contact with the ground, the more rolling drag.  Rolling drag influences vehicle speed, but less than air drag does, especially at high speeds."
+msgstr "Lực cản lăn tăng theo trọng lượng xe và số lượng bánh xe.  Bánh xe lớn có diện tích bề mặt lớn hơn, giúp tăng khả năng đi địa hình nhưng cũng làm tăng lực cản lăn.  Diện tích tiếp xúc với mặt đất càng lớn thì lực cản lăn càng cao.  Lực cản lăn ảnh hưởng đến tốc độ xe, nhưng ít hơn lực cản không khí, đặc biệt ở tốc độ cao."
+
+msgid "\"Offroad\" is a rough estimate of how efficient your vehicle moves when not on pavement.  Your vehicle's safe speed, top speed, and acceleration are multiplied by roughly the offroad percentage value when your vehicle is not on the pavement.  The offroad percentage decreases as vehicle mass increases, and increases with the size and number of wheels.."
+msgstr "\"Đi địa hình\" là ước tính sơ bộ hiệu quả di chuyển của xe khi không chạy trên đường lát.  Tốc độ an toàn, tốc độ tối đa và gia tốc của xe được nhân với tỷ lệ phần trăm đi địa hình xấp xỉ khi xe không chạy trên đường lát.  Tỷ lệ này giảm khi khối lượng xe tăng, và tăng theo kích thước và số lượng bánh xe."
+
+msgid "mobile hazardous environment weather station"
+msgid_plural "mobile hazardous environment weather stations"
+msgstr[0] "trạm khí tượng di động cho môi trường nguy hiểm"
+
+msgid "You turn the crank and the combustion chamber flashes, leaving behind naught but an acrid smell."
+msgstr "Bạn quay tay quay, buồng đốt lóe sáng và chỉ để lại một mùi khét."
+
+msgid "Reach the breach point"
+msgstr "Đến điểm xuyên thủng"
+
+msgid "Maybe if you followed the faint glow, you'll find the same exit the 'thing' used."
+msgstr "Có lẽ nếu đi theo ánh sáng mờ nhạt, bạn sẽ tìm được lối thoát mà 'thứ đó' đã sử dụng."
+
+msgid "Far away, a large mass moves through the emptiness, and vanishes.  A faint glow remains in the point where it pierced through."
+msgstr "Ở đằng xa, một khối lớn di chuyển xuyên qua khoảng không rồi biến mất.  Một ánh sáng mờ nhạt còn lại tại điểm nó xuyên qua."
+
+msgid "Inhuman Migraine"
+msgstr "Đau nửa đầu do dị giới"
+
+msgid "Some alien mind reached out and touched yours with the finesse and gentleness of a sledgehammer.  Your head throbs like it'll explode, and it's hard to think."
+msgstr "Một ý thức xa lạ vươn tới và chạm vào tâm trí bạn thô bạo như một cú búa tạ.  Đầu bạn đau nhói như sắp nổ tung, khiến bạn khó suy nghĩ."
+
+msgid "You feel a sudden, violent sensation of vertigo as your head is flooded with noise."
+msgstr "Bạn đột nhiên chóng mặt dữ dội khi tiếng ồn tràn ngập tâm trí."
+
+msgid "crowned one's head"
+msgid_plural "crowned one heads"
+msgstr[0] "đầu của Kẻ Đội Vương Miện"
+
+msgid "A vaguely pyramidal monolith of smooth stone that was once the head of some abominable creature.  Its completely solid, with no indication it was attached to a living thing, and no clue as to how it functioned."
+msgstr "Một khối đá nhẵn có hình gần giống kim tự tháp, từng là đầu của một sinh vật ghê rợn.  Nó hoàn toàn đặc, không có dấu hiệu từng gắn với sinh vật sống và không rõ đã hoạt động như thế nào."
+
+msgid "wiry peritoneum"
+msgid_plural "wiry peritoneums"
+msgstr[0] "màng bụng dạng dây kim loại"
+
+msgid "Some unidentified internal tissue composed of fibrous silvery wires and stalks.  It appears inorganic, but naturally formed."
+msgstr "Một loại mô nội tạng chưa xác định, gồm những sợi và cuống màu bạc.  Nó có vẻ vô cơ nhưng lại hình thành tự nhiên."
+
+msgid "metallic stoma"
+msgid_plural "metallic stomata"
+msgstr[0] "lỗ mở kim loại"
+
+msgid "A ring of metal housing a partially organic valve or sphincter, which was once an opening for a bizarre digestive system."
+msgstr "Một vòng kim loại bao quanh van hoặc cơ thắt có một phần là mô hữu cơ, từng là lỗ mở của một hệ tiêu hóa kỳ dị."
+
+msgid "nerve thing"
+msgid_plural "nerve things"
+msgstr[0] "vật thể thần kinh"
+
+msgid "a fronded, almost parasitic looking strand of golden wiring that ran within something's spinal cord.  It gives off a foul odor."
+msgstr "Một bó dây vàng phân nhánh, trông gần như sinh vật ký sinh, từng chạy trong tủy sống của thứ gì đó.  Nó bốc mùi hôi thối."
+
+msgid "crowned one"
+msgid_plural "crowned ones"
+msgstr[0] "Kẻ Đội Vương Miện"
+
+msgid "A bipedal creature the size and build of an adult gorilla, walking on its knuckles and covered in a coat of silver fur.  Instead of a head, a massive trapezoidal obelisk of some sort of stone sits atop its shoulders, featureless apart from a circular indent on the front.  The air ripples slightly around the obelisk's edges."
+msgstr "Một sinh vật hai chân có kích thước và vóc dáng như khỉ đột trưởng thành, di chuyển bằng các đốt ngón tay và phủ lông bạc.  Thay cho đầu là một trụ đá hình thang đồ sộ nằm trên vai, không có đặc điểm nào ngoài một vết lõm hình tròn ở mặt trước.  Không khí gợn nhẹ quanh các cạnh của trụ đá."
+
+msgid "Crowned One Pack"
+msgstr "Đàn Kẻ Đội Vương Miện"
+
+msgid "A pack of crowned ones is here."
+msgstr "Có một đàn Kẻ Đội Vương Miện ở đây."
+
+msgid "Something is very wrong!"
+msgstr "Có điều gì đó rất bất thường!"
+
+msgid "There is a long moment of darkness and terrible cold that seems like it will freeze your heart, and then you are somewhere else.  Somewhere that is still dark, and terribly cold."
+msgstr "Bóng tối và cái lạnh khủng khiếp bao trùm bạn trong một khoảnh khắc dài, tưởng như có thể đóng băng trái tim bạn, rồi bạn thấy mình ở một nơi khác.  Một nơi vẫn tối tăm và lạnh lẽo đến kinh hoàng."
+
+msgid "Oh, good.  I'm glad you're alright; I had no idea what to make of them.  Well, one less thing to worry about.  Here's some of our local certified notes - feel free to exchange them here, or with some else in the center, for something you actually want."
+msgstr "Ồ, tốt quá.  Tôi mừng vì bạn vẫn bình an; tôi chẳng biết phải nghĩ sao về họ.  Vậy là bớt được một chuyện phải lo.  Đây là một ít phiếu tiền có chứng nhận của chúng tôi.  Cứ đổi chúng ở đây hoặc với người khác trong trung tâm để lấy thứ bạn thực sự muốn."
+
+msgid "<pride_name> flag"
+msgstr "Cờ <pride_name>"
+
+msgid "One of your outer plates has been damaged, reducing its protective qualities.  There are small gouges that will take more serious repair work, if you don't want it to get worse.  You might be able to weld it back together, before it gets worse."
+msgstr "Một tấm giáp ngoài của bạn đã hư hỏng, làm giảm khả năng bảo vệ.  Có những vết lõm nhỏ cần sửa chữa kỹ hơn nếu không muốn chúng nặng thêm.  Bạn có thể hàn lại tấm giáp trước khi hư hỏng trở nên nghiêm trọng hơn."
+
+msgid "One of your outer plates has been severely damaged, including the mounts, greatly reducing its protective qualities.  The holes are much too big to repair yourself.  Not much you can do except get a replacement plate, before your internal parts start to accumulate damage."
+msgstr "Một tấm giáp ngoài của bạn đã hư hỏng nặng, kể cả các ngàm cố định, làm giảm đáng kể khả năng bảo vệ.  Các lỗ thủng quá lớn để bạn tự sửa.  Bạn khó có thể làm gì ngoài việc tìm tấm giáp thay thế trước khi các bộ phận bên trong bắt đầu bị hư hỏng."
+
+msgid "zapped wires"
+msgstr "dây điện bị chập"
+
+msgid "An internal wiring harness is malfunctioning because of some electrical discharge.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một bó dây điện bên trong đang trục trặc do phóng điện.  Nó sẽ sớm hoạt động bình thường trở lại, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "Some zapped wires are now functioning properly."
+msgstr "Một số dây điện bị chập đã hoạt động bình thường trở lại."
+
+msgid "zapped circuit"
+msgstr "mạch điện bị chập"
+
+msgid "An internal circuit is malfunctioning because of some electrical discharge.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một mạch điện bên trong đang trục trặc do phóng điện.  Nó sẽ sớm hoạt động bình thường trở lại, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "A zapped circuit has returned to normal function."
+msgstr "Một mạch điện bị chập đã hoạt động bình thường trở lại."
+
+msgid "zapped actuator"
+msgstr "bộ chấp hành bị chập"
+
+msgid "An internal actuator is malfunctioning because of some electrical discharge.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một bộ chấp hành bên trong đang trục trặc do phóng điện.  Nó sẽ sớm hoạt động bình thường trở lại, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "A zapped actuator has returned to normal function."
+msgstr "Một bộ chấp hành bị chập đã hoạt động bình thường trở lại."
+
+msgid "zapped sensor"
+msgstr "cảm biến bị chập"
+
+msgid "An internal sensor is malfunctioning because of some electrical discharge.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một cảm biến bên trong đang trục trặc do phóng điện.  Nó sẽ sớm hoạt động bình thường trở lại, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "A zapped sensor has returned to normal function."
+msgstr "Một cảm biến bị chập đã hoạt động bình thường trở lại."
+
+msgid "zapped hydraulics"
+msgstr "hệ thống thủy lực bị chập"
+
+msgid "An internal hydraulics system is malfunctioning because of some electrical discharge.  They should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một hệ thống thủy lực bên trong đang trục trặc do phóng điện.  Nó sẽ sớm hoạt động bình thường trở lại, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "A zapped hydraulics system has returned to normal function."
+msgstr "Một hệ thống thủy lực bị chập đã hoạt động bình thường trở lại."
+
+msgid "overheating wires"
+msgstr "dây điện quá nhiệt"
+
+msgid "Some of your internal wiring is overheating.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một số dây điện bên trong bạn đang quá nhiệt.  Chúng sẽ sớm trở lại bình thường, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "Some of your wires are no longer overheating."
+msgstr "Một số dây điện của bạn đã hết quá nhiệt."
+
+msgid "overheating circuit"
+msgstr "mạch điện quá nhiệt"
+
+msgid "An internal circuit is overheating.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một mạch điện bên trong đang quá nhiệt.  Nó sẽ sớm trở lại bình thường, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "One of your circuits is no longer overheating."
+msgstr "Một mạch điện của bạn đã hết quá nhiệt."
+
+msgid "overheating actuator"
+msgstr "bộ chấp hành quá nhiệt"
+
+msgid "An internal actuator is overheating.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một bộ chấp hành bên trong đang quá nhiệt.  Nó sẽ sớm trở lại bình thường, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "One of your actuators is no longer overheating."
+msgstr "Một bộ chấp hành của bạn đã hết quá nhiệt."
+
+msgid "overheating sensor"
+msgstr "cảm biến quá nhiệt"
+
+msgid "An internal sensor is overheating.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một cảm biến bên trong đang quá nhiệt.  Nó sẽ sớm trở lại bình thường, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "One of your sensors is no longer overheating."
+msgstr "Một cảm biến của bạn đã hết quá nhiệt."
+
+msgid "overheating hydraulics"
+msgstr "hệ thống thủy lực quá nhiệt"
+
+msgid "Some internal hydraulics are overheating.  They should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một số bộ phận thủy lực bên trong đang quá nhiệt.  Chúng sẽ sớm trở lại bình thường, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "One of your hydraulic systems is no longer overheating."
+msgstr "Một hệ thống thủy lực của bạn đã hết quá nhiệt."
+
+msgid "freezing hydraulics"
+msgstr "hệ thống thủy lực đóng băng"
+
+msgid "Some of your internal fluids have started to crystalize from cold damage.  They should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một số chất lỏng bên trong bạn đã bắt đầu kết tinh do sát thương lạnh.  Chúng sẽ sớm trở lại bình thường, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "One of your hydraulic systems is no longer frozen up."
+msgstr "Một hệ thống thủy lực của bạn đã hết đóng băng."
+
+msgid "frozen actuator"
+msgstr "bộ chấp hành đóng băng"
+
+msgid "An actuator is temporarily malfunctioning from exposure to low temperatures.  It should quickly return to normal, but additional damage may cause serious malfunctions."
+msgstr "Một bộ chấp hành đang tạm thời trục trặc do tiếp xúc với nhiệt độ thấp.  Nó sẽ sớm trở lại bình thường, nhưng hư hỏng thêm có thể gây sự cố nghiêm trọng."
+
+msgid "One of your actuators is no longer frozen up."
+msgstr "Một bộ chấp hành của bạn đã hết đóng băng."
+
+msgid "Some internal hydraulics have been compromised, severely reducing your ability to move and manipulate objects.  You'll need to replace the fluid and some tubing."
+msgstr "Một số bộ phận thủy lực bên trong đã bị hư hỏng, làm giảm nghiêm trọng khả năng di chuyển và thao tác với đồ vật.  Bạn sẽ cần thay chất lỏng và một số ống dẫn."
+
+msgid "Some internal hydraulics have been completely obliterated, severely reducing your ability to move and manipulate objects.  You'll need to replace the entire system - it is beyond repair."
+msgstr "Một số bộ phận thủy lực bên trong đã bị phá hủy hoàn toàn, làm giảm nghiêm trọng khả năng di chuyển và thao tác với đồ vật.  Bạn sẽ cần thay toàn bộ hệ thống vì không thể sửa chữa được nữa."
+
+msgid "broken bionic frame"
+msgstr "khung chi nhân tạo bị gãy"
+
+msgid "A piece of this part's base frame has been completely broken, almost completely disabling it.  The repairs required are significant, and you don't think you could do it yourself."
+msgstr "Một phần khung chịu lực của bộ phận này đã gãy hoàn toàn, khiến nó gần như không hoạt động được.  Việc sửa chữa rất phức tạp và bạn không nghĩ mình có thể tự làm."
+
+msgid "mangled cyberframe"
+msgstr "khung cơ thể cơ giới biến dạng nghiêm trọng"
+
+msgid "A piece of armored plating and part of your core cyberframe has sustained significant damage.<color_light_red>  Your last bits of internal shielding remain intact, but, depending upon the state of your other plating, a significant or well-placed hit could breach your biological core, quickly leading to</color><color_red> your death.</color>"
+msgstr "Một phần tấm giáp và khung cơ giới bảo vệ cơ thể bạn đã hư hỏng nặng.<color_light_red>  Những lớp bảo vệ bên trong cuối cùng vẫn còn nguyên, nhưng tùy tình trạng các tấm giáp khác, một đòn mạnh hoặc trúng đúng chỗ có thể xuyên thủng phần sinh học bên trong, nhanh chóng dẫn đến</color><color_red> cái chết của bạn.</color>"
+
+msgid "cyberframe breach!"
+msgstr "khung cơ thể cơ giới bị xuyên thủng!"
+
+msgid "Part of your core cyberframe has sustained critical damage.  What remains of your biological self is now spilling out into the world.<color_red>  Death approaches.</color>"
+msgstr "Một phần khung cơ giới bảo vệ cơ thể bạn đã hư hỏng tới mức nguy kịch.  Những gì còn lại của cơ thể sinh học đang trào ra ngoài.<color_red>  Cái chết đang đến gần.</color>"
+
+msgid "Your insides are spilling out of your breached %s!"
+msgstr "Nội tạng của bạn đang trào ra từ %s bị xuyên thủng!"
+
+msgid "Critical wound"
+msgstr "Vết thương nguy kịch"
+
+msgid "Major wound"
+msgstr "Vết thương nghiêm trọng"
+
+msgid "&The voice on the intercom begin speaking but you lose track of it almost immediately as your senses are overwhelmed by an almost palpable feeling of threat.  Every nerve is screaming at you that you are in terrible danger until you can separate your psychic senses from your mundane senses and return your attention to the voice, but by that point it has stopped speaking.  All you heard was \"unable to approach\", \"toxic compounds\", and \"other dangers\"."
+msgstr "&Giọng nói qua hệ thống liên lạc bắt đầu vang lên, nhưng bạn gần như lập tức không còn theo dõi được vì các giác quan tràn ngập một cảm giác nguy hiểm gần như có thể chạm vào.  Mọi dây thần kinh đều gào lên rằng bạn đang gặp nguy hiểm khủng khiếp, cho đến khi bạn tách được giác quan tâm linh khỏi các giác quan thông thường và chú ý trở lại giọng nói.  Lúc đó người kia đã nói xong.  Bạn chỉ nghe được \"không thể tiếp cận\", \"hợp chất độc hại\" và \"những nguy hiểm khác\"."
+
+msgid "I'm sorry, could you repeat that?"
+msgstr "Xin lỗi, anh có thể nhắc lại được không?"
+
+msgid "&There is a pause and you hear papers shuffling and someone clearing their throat.  \"As I said, our drones are unable to approach the structure too closely, as a large amount of interference prevents surveillance, but long-distance measurements reveal a high concentration of toxic compounds in the air, as well as densely-clustered heat signatures.  We expect a high concentration of undead, and other dangers are likely."
+msgstr "&Có một khoảng lặng, rồi bạn nghe tiếng giấy sột soạt và ai đó hắng giọng.  \"Như tôi đã nói, máy bay không người lái của chúng tôi không thể tiếp cận công trình quá gần vì nhiễu mạnh cản trở việc giám sát.  Tuy nhiên, phép đo từ xa cho thấy nồng độ hợp chất độc hại trong không khí rất cao, cùng nhiều tín hiệu nhiệt tập trung dày đặc.  Chúng tôi dự đoán có rất nhiều xác sống và có thể còn những nguy hiểm khác."
+
+msgid "Right, right.  You said toxic compounds?"
+msgstr "Vâng, vâng.  Anh vừa nói đến hợp chất độc hại phải không?"
+
+msgid "Tell me about these heat signatures."
+msgstr "Cho tôi biết thêm về các tín hiệu nhiệt đó."
+
+msgid "I really want to know about those \"Other dangers\".  Do you have anything more substantial?"
+msgstr "Tôi thực sự muốn biết về \"những nguy hiểm khác\" đó.  Anh có thông tin nào cụ thể hơn không?"
+
+msgid "Back to the contract itself…"
+msgstr "Quay lại nội dung hợp đồng…"
+
+msgid "Select body part for leukocyte accumulation."
+msgstr "Chọn bộ phận cơ thể để tập trung bạch cầu."
+
+msgid "The wounds on your <u_val:vitakin_concentrated_healing_bodypart> are feeling a bit better."
+msgstr "Các vết thương ở <u_val:vitakin_concentrated_healing_bodypart> của bạn đang đỡ hơn một chút."
+
+msgid "&You reach out with your powers, looking for the presence of another mind within the bunker complex, and find…nothing.  To your psychic senses, the place is an empty as a tomb."
+msgstr "&Bạn dùng năng lực tâm linh để tìm kiếm sự hiện diện của một tâm trí khác trong khu hầm trú ẩn, nhưng không tìm thấy… gì cả.  Theo cảm nhận tâm linh của bạn, nơi này trống rỗng như một ngôi mộ."
+
+msgid "*Keep this to yourself*"
+msgstr "*Giữ kín chuyện này*"
+
+msgid "How big is this bunker?"
+msgstr "Hầm trú ẩn này lớn đến mức nào?"
+
+msgid "Come on, something isn't right here.  What's really going on in there?"
+msgstr "Thôi nào, có gì đó không ổn ở đây.  Thực sự đang xảy ra chuyện gì trong đó?"
+
+msgid "There are no living things in that bunker.  What are you?"
+msgstr "Không có sinh vật sống nào trong hầm đó.  Anh là thứ gì?"
+
+msgid "&You decide that nothing good can come of revealing your capabilities here, so you don't press the issue for now."
+msgstr "&Bạn nhận ra rằng việc tiết lộ năng lực của mình ở đây chẳng đem lại điều gì tốt đẹp, nên tạm thời không truy hỏi thêm."
+
+msgid "I-It's big enough.  I'm not hurting for space.  But that doesn't matter, I need your help!"
+msgstr "N-Nó đủ rộng.  Tôi không thiếu chỗ.  Nhưng chuyện đó không quan trọng, tôi cần anh giúp!"
+
+msgid "Alright, fine.  What do you want?"
+msgstr "Được rồi.  Anh muốn gì?"
+
+msgid "Come on, what really happened?"
+msgstr "Thôi nào, thực sự đã xảy ra chuyện gì?"
+
+msgid "What are you talking about?  I'm a combat engineer who got sent here to hold this bunker.  I don't know what's wrong with the doors but I can't get out."
+msgstr "Anh đang nói gì vậy?  Tôi là lính công binh được cử đến bảo vệ hầm này.  Tôi không biết các cánh cửa bị làm sao, nhưng tôi không thể ra ngoài."
+
+msgid "Alright, fine."
+msgstr "Được rồi."
+
+msgid "I-I-What?  I t-told you, I'm locked in!  You have to help me!"
+msgstr "C-Cái gì?  Tôi đ-đã nói rồi, tôi bị nhốt trong này!  Anh phải giúp tôi!"
+
+msgid "I'm a telepath, I can tell there are no human minds in that bunker.  What's happening in there?"
+msgstr "Tôi có khả năng thần giao cách cảm.  Tôi biết trong hầm đó không có tâm trí con người nào.  Trong đó đang xảy ra chuyện gì?"
+
+msgid "No.  No deal."
+msgstr "Không.  Không thỏa thuận gì hết."
+
+msgid "&The speaker is silent."
+msgstr "&Chiếc loa im lặng."
+
+msgid "Hello?  Hello?"
+msgstr "A lô?  A lô?"
+
+msgid "A combat engineer?  You're not some kind of robot yourself?"
+msgstr "Lính công binh à?  Chẳng lẽ chính anh cũng là một loại rô-bốt?"
+
+msgid "I-I-What?  That's ridiculous!  Why would you accuse me of that?  I told you, I'm stuck in here and need help, please!"
+msgstr "C-Cái gì?  Thật vô lý!  Sao anh lại buộc tội tôi như vậy?  Tôi đã nói rồi, tôi bị mắc kẹt trong này và cần giúp đỡ, làm ơn!"
+
+msgid "[Sense Minds] *Try to find Balthazar in the bunker*"
+msgstr "[Cảm nhận tâm trí] *Thử tìm Balthazar trong hầm trú ẩn*"
+
+msgid "tool handle"
+msgid_plural "tool handles"
+msgstr[0] "cán công cụ"
+
+msgid "A tool handle, sanded and treated with oil for integrity and carved into a smooth shape, for use in making various tools with heads."
+msgstr "Một cán công cụ được chà nhẵn, xử lý bằng dầu để tăng độ bền và tạo hình trơn nhẵn, dùng để lắp đầu các loại công cụ."
+
+msgid "short tool handle"
+msgid_plural "short tool handles"
+msgstr[0] "cán công cụ ngắn"
+
+msgid "A short tool handle, sanded and treated with oil for integrity and carved into a smooth shape, for use in making various tools with heads."
+msgstr "Một cán công cụ ngắn được chà nhẵn, xử lý bằng dầu để tăng độ bền và tạo hình trơn nhẵn, dùng để lắp đầu các loại công cụ."
+
+msgid "soaking tool handle"
+msgid_plural "soaking tool handles"
+msgstr[0] "cán công cụ đang ngâm dầu"
+
+msgid "A tool handle, sanded and treated with oil for integrity and carved into a smooth shape, for use in making various tools with heads.  It's currently soaked with oil and quite slippery.  Once the oil penetrates the wood it can be wiped down and used for further projects."
+msgstr "Một cán công cụ được chà nhẵn, xử lý bằng dầu để tăng độ bền và tạo hình trơn nhẵn, dùng để lắp đầu các loại công cụ.  Hiện cán đang thấm dầu và khá trơn.  Khi dầu đã ngấm vào gỗ, bạn có thể lau sạch cán và dùng cho các công việc tiếp theo."
+
+msgid "You wipe down the tool handle."
+msgstr "Bạn lau sạch cán công cụ."
+
+msgid "The tool handle is still soaking."
+msgstr "Cán công cụ vẫn đang ngâm dầu."
+
+msgid "soaking short tool handle"
+msgid_plural "soaking short tool handles"
+msgstr[0] "cán công cụ ngắn đang ngâm dầu"
+
+msgid "A short tool handle, sanded and treated with oil for integrity and carved into a smooth shape, for use in making various tools with heads.  It's currently soaked with oil and quite slippery.  Once the oil penetrates the wood it can be wiped down and used for further projects."
+msgstr "Một cán công cụ ngắn được chà nhẵn, xử lý bằng dầu để tăng độ bền và tạo hình trơn nhẵn, dùng để lắp đầu các loại công cụ.  Hiện cán đang thấm dầu và khá trơn.  Khi dầu đã ngấm vào gỗ, bạn có thể lau sạch cán và dùng cho các công việc tiếp theo."
+
+msgid "You wipe down the short tool handle."
+msgstr "Bạn lau sạch cán công cụ ngắn."
+
+msgid "The short tool handle is still soaking."
+msgstr "Cán công cụ ngắn vẫn đang ngâm dầu."
+
+msgid "tourniquet"
+msgid_plural "tourniquets"
+msgstr[0] "garô cầm máu"
+
+msgid "A first aid device used to apply pressure to a limb or extremity in order to limit blood flow.  Should be employed only to manage heavy bleeding, because prolonged use will harm the limb."
+msgstr "Dụng cụ sơ cứu dùng để tạo áp lực lên chi nhằm hạn chế lưu lượng máu.  Chỉ nên dùng để xử lý chảy máu nghiêm trọng vì sử dụng kéo dài sẽ gây tổn thương cho chi."
+
+msgid "TOURNIQUET"
+msgstr "ĐÃ ĐẶT GARÔ"
+
+msgid "Your bleeding at %s is stopped, so you take off your tourniquet."
+msgstr "Chỗ chảy máu ở %s đã ngừng, nên bạn tháo garô."
+
+msgid "Your tourniquet hurts you."
+msgstr "Garô khiến bạn đau."
+
+msgid "<npcname> is hurting from the tourniquet."
+msgstr "<npcname> đang bị đau vì garô."
+
+msgid "polyhedral chestplate"
+msgid_plural "polyhedral chestplates"
+msgstr[0] "giáp ngực đa diện"
+
+msgid "Burnished bronze shaped into a harsh-angled plate over twinkling mail, held together by bone-like chains with tight-fitting clasps.  It lacks the gaps and rivets of hand-made armor, flowing from plate to mail quite suddenly."
+msgstr "Đồng đánh bóng được tạo hình thành tấm giáp góc cạnh phủ lên lớp giáp xích lấp lánh, liên kết bằng những dây xích giống xương với khóa ôm sát.  Không có khe hở và đinh tán như áo giáp làm thủ công; tấm giáp chuyển tiếp đột ngột thành giáp xích."
+
+msgid "polyhedral arm guard"
+msgid_plural "polyhedral arm guards"
+msgstr[0] "giáp bảo vệ tay đa diện"
+
+msgid "Burnished bronze shaped into a harsh-angled armguard over twinkling mail, held together by bone-like chains with tight-fitting clasps.  It lacks the gaps and rivets of hand-made armor, flowing from plate to mail quite suddenly."
+msgstr "Đồng đánh bóng được tạo hình thành giáp tay góc cạnh phủ lên lớp giáp xích lấp lánh, liên kết bằng những dây xích giống xương với khóa ôm sát.  Không có khe hở và đinh tán như áo giáp làm thủ công; tấm giáp chuyển tiếp đột ngột thành giáp xích."
+
+msgid "polyhedral leg guard"
+msgid_plural "polyhedral leg guards"
+msgstr[0] "giáp bảo vệ chân đa diện"
+
+msgid "Burnished bronze shaped into a harsh-angled leg guard over twinkling mail, held together by bone-like chains with tight-fitting clasps.  It lacks the gaps and rivets of hand-made armor, flowing from plate to mail quite suddenly."
+msgstr "Đồng đánh bóng được tạo hình thành giáp chân góc cạnh phủ lên lớp giáp xích lấp lánh, liên kết bằng những dây xích giống xương với khóa ôm sát.  Không có khe hở và đinh tán như áo giáp làm thủ công; tấm giáp chuyển tiếp đột ngột thành giáp xích."
+
+msgid "polyhedral helmet"
+msgid_plural "polyhedral helmets"
+msgstr[0] "mũ giáp đa diện"
+
+msgid "Burnished bronze shaped into a harsh-angled helmet.  The thin eye slit is angled such that neither eye gets a very good view.  It looks study, but cumbersome."
+msgstr "Đồng đánh bóng được tạo hình thành chiếc mũ giáp góc cạnh.  Khe nhìn hẹp được đặt lệch góc khiến cả hai mắt đều khó quan sát.  Trông có vẻ chắc chắn nhưng cồng kềnh."
+
+msgid "armor-clad fleshborg"
+msgid_plural "armor-clad fleshborgs"
+msgstr[0] "sinh vật cơ giới hữu cơ mặc giáp"
+
+msgid "This strange creature is dressed like an ancient warrior, garbed in fine, burnished bronze.  Although it appears to be some sort of humanoid robot, its unarmored head and extremities reveal that it's no ordinary cyborg: its body is made of smooth, segmented, paper-thin metallic plates, with fleshy protrusions and bits of bone jutting from components growing off its base frame.  It moves wildly, but not like a zombie; more like some theme-park animatronic gone haywire."
+msgstr "Sinh vật kỳ lạ này ăn mặc như một chiến binh cổ đại, khoác bộ giáp đồng tinh xảo được đánh bóng.  Tuy trông giống một rô-bốt hình người, phần đầu và các đầu chi không được bọc giáp cho thấy đây không phải sinh vật cơ giới thông thường: cơ thể gồm các tấm kim loại nhẵn, phân đốt, mỏng như giấy, với phần thịt và mẩu xương nhô ra từ các bộ phận mọc trên khung nền.  Nó chuyển động hỗn loạn, không giống xác sống mà như một mô hình rô-bốt ở công viên giải trí bị trục trặc."
+
+msgid "bronze-plated figure"
+msgid_plural "bronze-plated figures"
+msgstr[0] "sinh vật bọc giáp đồng"
+
+msgid "This creature is covered head to toe in armor of an alien design - fine, burnished bronze shaped into a harsh-angled plate over twinkling mail.  Its facial features are masked by an asymmetrical helmet with an angled eye slit.  Only its hands and feet are unarmored - naught but protruding bones fastened together with metal straps, fleshy tendrils, and tangled wires.  It moves wildly, but not like a zombie; more like some theme-park animatronic gone haywire."
+msgstr "Sinh vật này được bọc kín từ đầu đến chân trong bộ giáp có thiết kế xa lạ: đồng tinh xảo đánh bóng tạo thành những tấm giáp góc cạnh phủ lên lớp giáp xích lấp lánh.  Khuôn mặt bị che bởi chiếc mũ giáp bất đối xứng có khe nhìn đặt lệch.  Chỉ bàn tay và bàn chân không có giáp, là những đoạn xương nhô ra được liên kết bằng đai kim loại, tua thịt và dây điện rối.  Nó chuyển động hỗn loạn, không giống xác sống mà như mô hình rô-bốt ở công viên giải trí bị trục trặc."
+
+msgid "Thessalonian Bronze Chain"
+msgstr "giáp xích đồng Thessalonian"
+
+msgid "Compared to the cyborgs you've perhaps seen elsewhere, this one looks almost inverted.  Its body is made of smooth, segmented, paper-thin metallic plates; fleshy protrusions and bits of bone jut from components growing off this base frame.  It doesn't seem to have any legs - in fact, it doesn't even have fingers.  It drags itself along the ground using clunky, metal fists."
+msgstr "So với những sinh vật cơ giới mà bạn có thể từng gặp ở nơi khác, sinh vật này trông gần như bị đảo ngược từ trong ra ngoài.  Cơ thể gồm những tấm kim loại nhẵn, phân đốt, mỏng như giấy; các phần thịt nhô ra và mẩu xương chìa khỏi những bộ phận mọc trên khung nền này.  Nó chuyển động hỗn loạn, không giống xác sống mà như một cỗ máy bị trục trặc."
+
+msgid "a foghorn of increasing pitch."
+msgstr "tiếng còi sương mù cao dần."
+
+msgid "destroyed plating & circuit"
+msgstr "tấm giáp và mạch tích hợp bị phá hủy"
+
+msgid "One of your outer plates, plus the entire integrated circuit it was protecting, is destroyed.  Your system can compensate somewhat, but it slows your reaction time.  It all needs to be replaced - it is beyond simple repair."
+msgstr "Một tấm giáp ngoài và toàn bộ mạch tích hợp được nó bảo vệ đã bị phá hủy.  Hệ thống của bạn có thể bù đắp phần nào, nhưng thời gian phản ứng sẽ chậm hơn.  Cần thay thế toàn bộ vì không thể sửa chữa đơn giản được."
+
+msgid "destroyed plating & actuator"
+msgstr "tấm giáp và bộ chấp hành bị phá hủy"
+
+msgid "One of your outer plates, plus an actuator it was protecting, has been completely broken, negatively affecting control of your limb.  It all needs to be replaced - it is beyond simple repair."
+msgstr "Một tấm giáp ngoài và bộ chấp hành được nó bảo vệ đã hỏng hoàn toàn, làm giảm khả năng điều khiển chi.  Cần thay thế toàn bộ vì không thể sửa chữa đơn giản được."
+
+msgid "destroyed plating & sensor"
+msgstr "tấm giáp và cảm biến bị phá hủy"
+
+msgid "One of your outer plates, and a sensor it was protecting, is destroyed, reducing your proprioceptive abilities.  It all needs replacing - it is beyond simple repair."
+msgstr "Một tấm giáp ngoài và cảm biến được nó bảo vệ đã bị phá hủy, làm giảm khả năng cảm nhận vị trí và chuyển động của cơ thể.  Cần thay thế toàn bộ vì không thể sửa chữa đơn giản được."
+
+msgid "destroyed plating & wires"
+msgstr "tấm giáp và dây điện bị phá hủy"
+
+msgid "One of your outer plates, plus the wiring it housed, is completely destroyed.  It all needs replacing - it is beyond simple repair."
+msgstr "Một tấm giáp ngoài và hệ thống dây điện bên trong đã bị phá hủy hoàn toàn.  Cần thay thế toàn bộ vì không thể sửa chữa đơn giản được."
+
+msgid "destroyed plating & hydraulics"
+msgstr "tấm giáp và hệ thống thủy lực bị phá hủy"
+
+msgid "One of your outer plates, and the hydraulics it protected, has been completely obliterated, severely reducing your ability to move and manipulate objects.  You'll need to replace the entire system and the plating - it is beyond simple repair."
+msgstr "Một tấm giáp ngoài và hệ thống thủy lực được nó bảo vệ đã bị phá hủy hoàn toàn, làm suy giảm nghiêm trọng khả năng di chuyển và thao tác với đồ vật.  Bạn cần thay thế toàn bộ hệ thống cùng tấm giáp vì không thể sửa chữa đơn giản được."
+
+msgid "This part's base frame has been broken, almost completely disabling it.  The repairs required are significant, and you don't think you could do it yourself."
+msgstr "Khung chịu lực của bộ phận này đã gãy, khiến nó gần như không hoạt động được.  Việc sửa chữa rất phức tạp và bạn không nghĩ mình có thể tự làm."
+
+msgid "Select location"
+msgstr "Chọn vị trí"
+
+msgid "Remove Bark from the Wall"
+msgstr "Bóc vỏ cây khỏi tường"
+
+msgid "Regrow Bark on the Wall"
+msgstr "Mọc lại vỏ cây trên tường"
+
+msgid "Turn the Wall into a Door"
+msgstr "Biến tường thành cửa"
+
+msgid "Return the Wall to a Floor"
+msgstr "Biến tường trở lại thành sàn"
+
+msgid "Remove the bark from the wooden wall."
+msgstr "Bóc lớp vỏ cây khỏi tường gỗ."
+
+msgid "Add bark to the bare wooden wall."
+msgstr "Tạo lớp vỏ cây trên tường gỗ trần."
+
+msgid "Turn the wall into a tangled root door."
+msgstr "Biến tường thành cánh cửa bằng rễ cây đan xen."
+
+msgid "Return the wall to a bark-covered floor."
+msgstr "Biến tường trở lại thành sàn phủ vỏ cây."
+
+msgid "Grow Bark Wall"
+msgstr "Tạo tường phủ vỏ cây"
+
+msgid "Grow Roof Above"
+msgstr "Tạo mái phía trên"
+
+msgid "Grow Leafy Branches"
+msgstr "Tạo cành lá"
+
+msgid "Grow Glowbulb"
+msgstr "Tạo cây phát sáng"
+
+msgid "Grow a bark-covered wall of solid wood from the bark floor."
+msgstr "Tạo tường gỗ đặc phủ vỏ cây từ sàn vỏ cây."
+
+msgid "Grow a roof above the bark floor."
+msgstr "Tạo mái phía trên sàn vỏ cây."
+
+msgid "Grow branches and leaves from the bark floor."
+msgstr "Tạo cành và lá từ sàn vỏ cây."
+
+msgid "Grow a a softly-glowing plant from the bark floor."
+msgstr "Tạo một cây phát sáng dịu nhẹ từ sàn vỏ cây."
+
+msgid "Remove Branches and Leaves"
+msgstr "Loại bỏ cành và lá"
+
+msgid "Extend Branches and Leaves"
+msgstr "Mở rộng cành và lá"
+
+msgid "Remove the growth of branches and leaves."
+msgstr "Loại bỏ phần cành lá đã mọc."
+
+msgid "Extend the growth of the branches and leaves."
+msgstr "Cho cành lá mọc lan rộng thêm."
+
+msgid "The roots of the door surge into motion, growing together thicker and more tangled until a bark-covered wall of solid wood is all that remains."
+msgstr "Rễ cây của cánh cửa chuyển động, đan vào nhau ngày càng dày đặc cho đến khi chỉ còn một bức tường gỗ đặc phủ vỏ cây."
+
+msgid "The ground churns as bark-covered roots erupt from it and form into a solid bark-covered floor."
+msgstr "Mặt đất xáo động khi những rễ cây phủ vỏ trồi lên và tạo thành một sàn vỏ cây vững chắc."
+
+msgid "The tree twists like a snake, broadening and flattening into a solid wall of wood."
+msgstr "Cây uốn mình như rắn, nở rộng và dẹt ra thành một bức tường gỗ đặc."
+
+msgid "The branches wither and shrink as the leaves fall, leaving a bark-covered floor behind."
+msgstr "Cành cây héo và co lại khi lá rụng, để lại sàn phủ vỏ cây."
+
+msgid "Select tile for new growth."
+msgstr "Chọn ô để cây mọc thêm."
+
+msgid "The branches writhe like snakes as they grow, putting forth even more leaves"
+msgstr "Các cành cây uốn lượn như rắn khi mọc dài ra và đâm thêm nhiều lá"
+
+msgid "The bark grows upward and forms a wall, twisting and curving like the trunk of a tree."
+msgstr "Lớp vỏ cây mọc lên thành một bức tường, uốn cong như thân cây."
+
+msgid "Branches twine together and form a roof overhead."
+msgstr "Các cành cây đan vào nhau tạo thành mái phía trên."
+
+msgid "The ground shudders as thin branches sprout from it, leaves already growing and unfurling, and soon a thicket of dense leaves covers the area."
+msgstr "Mặt đất rung chuyển khi những cành mảnh đâm chồi, lá mọc và xòe ra, chẳng mấy chốc tán lá dày đặc đã phủ kín khu vực."
+
+msgid "A sprout with a faintly luminous bulb on the end grows from the bark and rises until it stands a meter high, glowing with a soft greenish light."
+msgstr "Một chồi cây mang bầu phát sáng mờ mọc từ lớp vỏ, vươn cao một mét và tỏa ánh sáng xanh dịu."
+
+msgid "The bark on the wall flakes off in sheets, leaving gnarled wood behind."
+msgstr "Vỏ cây trên tường bong ra từng mảng, để lại phần gỗ sần sùi."
+
+msgid "The wood of the wall grows a thick coating of bark."
+msgstr "Gỗ trên tường mọc thêm một lớp vỏ dày."
+
+msgid "The wall trembles and splits apart into a tangle of gnarled roots, waving in the air like monstrous tentacles.  They weave together into a sturdy door before ceasing their motion."
+msgstr "Bức tường rung lên và tách thành đám rễ ngoằn ngoèo, vung vẩy như xúc tu quái vật.  Chúng đan vào nhau thành một cánh cửa chắc chắn rồi ngừng chuyển động."
+
+msgid "The wall trembles and writhes as it slowly sinks back down into a floor of bark."
+msgstr "Bức tường rung động và vặn vẹo khi từ từ hạ xuống thành sàn vỏ cây."
+
+msgid "An automated gas flow control console.  Inoperable due to loss of power."
+msgstr "Bảng điều khiển lưu lượng nhiên liệu tự động.  Không hoạt động do mất điện."
+
+msgid "You cannot hack this."
+msgstr "Bạn không thể hack thiết bị này."
+
+#, c-format
+msgid "You're in the territory of %s, they probably won't appreciate your actions.  Continue anyway?"
+msgstr "Bạn đang ở trong lãnh thổ của %s, họ có thể không hài lòng với hành động của bạn.  Bạn vẫn muốn tiếp tục chứ?"
+
+msgid "Translocator gate inactive."
+msgstr "Cổng dịch chuyển đã tắt."
+
+# Scarlet Sea and Scarlet Storm wounds (upstream #89903).
+msgid "strange mucositis"
+msgid_plural "strange mucositis"
+msgstr[0] "Viêm niêm mạc bất thường"
+
+msgid "Your mucous membranes are slightly swollen and seeping fluid.  Perhaps that red haze had something to do with it?"
+msgstr "Niêm mạc của bạn hơi sưng và rỉ dịch. Có lẽ là do màn sương đỏ kia?"
+
+msgid "strange bronchitis"
+msgid_plural "strange bronchitis"
+msgstr[0] "Viêm phế quản bất thường"
+
+msgid "Everything in your airways feels inflamed.  You're wheezing and your chest is tight."
+msgstr "Toàn bộ đường thở của bạn có vẻ bị viêm. Bạn thở khò khè và cảm thấy tức ngực."
+
+msgid "recovering bronchitis"
+msgid_plural "recovering bronchitis"
+msgstr[0] "Viêm phế quản đang hồi phục"
+
+msgid "Your airways are healing.  You're wheezing softly, and your chest is tight, but you are starting to recover."
+msgstr "Đường thở của bạn đang lành lại. Bạn vẫn thở khò khè nhẹ và tức ngực, nhưng đã bắt đầu hồi phục."
+
+msgid "lingering bronchitis"
+msgid_plural "lingering bronchitis"
+msgstr[0] "Viêm phế quản còn sót lại"
+
+msgid "Your airways are healing.  You're still wheezing softly, but you feel a lot better than you did."
+msgstr "Đường thở của bạn đang lành lại. Bạn vẫn thở khò khè nhẹ, nhưng đã thấy đỡ hơn nhiều."
+
+msgid "strange pneumonitis"
+msgid_plural "strange pneumonitis"
+msgstr[0] "Viêm mô phổi bất thường"
+
+msgid "Your lungs feel inflamed.  It hurts to breathe."
+msgstr "Phổi của bạn có vẻ bị viêm. Mỗi lần thở đều thấy đau."
+
+msgid "recovering pneumonitis"
+msgid_plural "recovering pneumonitis"
+msgstr[0] "Viêm mô phổi đang hồi phục"
+
+msgid "Your lungs are healing.  It still hurts to breathe, but it's getting better every day."
+msgstr "Phổi của bạn đang lành lại. Bạn vẫn thấy đau khi thở, nhưng đang đỡ dần mỗi ngày."
+
+msgid "lingering pneumonitis"
+msgid_plural "lingering pneumonitis"
+msgstr[0] "Viêm mô phổi còn sót lại"
+
+msgid "Your lungs are healing.  It's still difficult to get a full breath, but it's getting better every day."
+msgstr "Phổi của bạn đang lành lại. Bạn vẫn khó hít thở sâu, nhưng đang đỡ dần mỗi ngày."
+
+msgid "Scarlet Lung"
+msgid_plural "Scarlet Lung"
+msgstr[0] "Bệnh phổi đỏ thẫm"
+
+msgid "Something is seriously wrong.  Your chest hurts, and you occasionally cough up blood."
+msgstr "Có điều gì đó rất nghiêm trọng. Ngực bạn đau và thỉnh thoảng bạn ho ra máu."
+
+msgid "You're recovering from that strange illness, but you're not out of the woods yet.  Your head feels foggy and you still cough up faint bits of blood."
+msgstr "Bạn đang hồi phục sau căn bệnh kỳ lạ đó, nhưng vẫn chưa qua khỏi nguy hiểm. Đầu óc bạn mơ màng và bạn vẫn ho ra một ít máu."
+
+msgid "You're recovering from that strange illness, but you're not out of the woods yet.  At least you aren't coughing up blood, anymore."
+msgstr "Bạn đang hồi phục sau căn bệnh kỳ lạ đó, nhưng vẫn chưa qua khỏi nguy hiểm. Ít nhất bạn đã không còn ho ra máu."
+
+msgid "Your eyes and throat are starting to feel severely irritated."
+msgstr "Mắt và cổ họng của bạn bắt đầu bị kích ứng nghiêm trọng."
+
+msgid "Your throat feels swollen and severely irritated."
+msgstr "Cổ họng của bạn có cảm giác sưng tấy và bị kích ứng nghiêm trọng."
+
+msgid "You're having trouble breathing!"
+msgstr "Bạn đang khó thở!"
+
+msgid "You cough up some blood!"
+msgstr "Bạn ho ra máu!"
+
+# Gozu Hell map extras (upstream #89845).
+msgid "floating sand"
+msgstr "Cát lơ lửng"
+
+msgid "fractal sand"
+msgstr "Cát hoa văn phân hình"
+
+msgid "A large area of fine sand, forming whorls and fractal patterns.  The whorls rise thickly in the air and continue repeating in endlessly diminishing patterns as they climb into the gloaming."
+msgstr "Một vùng cát mịn rộng lớn, tạo thành những vòng xoáy và hoa văn phân hình. Các vòng xoáy dày đặc bay lên không trung, lặp lại thành những hoa văn nhỏ dần vô tận trong ánh chạng vạng."
+
+msgid "fractal sandstone half-wall"
+msgstr "Tường sa thạch phân hình thấp"
+
+msgid "A wall of yellowish brown sandstone, scored and pitting in repeating patterns.  The patterns reflect endlessly, smaller and smaller until they all blend together.  The wall has been shattered and is only about waist-high."
+msgstr "Một bức tường sa thạch nâu vàng, có những vết khía và lõm thành hoa văn lặp lại. Các hoa văn phản chiếu vô tận, nhỏ dần đến khi hòa vào nhau. Tường đã vỡ, chỉ còn cao ngang thắt lưng."
+
+msgid "fractal sandstone"
+msgstr "Sa thạch hoa văn phân hình"
+
+msgid "A wall of yellowish brown sandstone, scored and pitting in repeating patterns.  The patterns reflect endlessly, smaller and smaller until they all blend together."
+msgstr "Một bức tường sa thạch nâu vàng, có những vết khía và lõm thành hoa văn lặp lại. Các hoa văn phản chiếu vô tận, nhỏ dần đến khi hòa vào nhau."
+
+msgid "futuristic rifle"
+msgid_plural "futuristic rifles"
+msgstr[0] "Súng trường tương lai"
+
+msgid "What was once, before time and the elements took their toll, some kind of high-tech ranged weapon.  There are a series of cracked displays facing the wielder and no place you can see that would accept a magazine or ammo of any kind, despite a familiar-looking grip and stock.  The barrel is long but fat, as big as a grown man's forearm, and ends in a flat black plate with several reddish discolorations on it.  Whatever battles this was once used in, it'll only serve you now as a club."
+msgstr "Từng là một loại vũ khí tầm xa công nghệ cao trước khi bị thời gian và môi trường tàn phá. Phía người cầm có một loạt màn hình nứt vỡ, không thấy chỗ lắp băng đạn hay đạn dược dù tay cầm và báng súng trông quen thuộc. Nòng dài và to bằng cẳng tay người trưởng thành, kết thúc bằng một tấm đen phẳng có vài vết ố đỏ. Dù từng được dùng trong trận chiến nào, giờ nó chỉ có thể dùng như một cây chùy."
+
+msgid "insignia"
+msgid_plural "insignias"
+msgstr[0] "Huy hiệu"
+
+msgid "Some kind of rank insignia or identifying badge, badly damaged by sand and time."
+msgstr "Một loại phù hiệu cấp bậc hoặc huy hiệu nhận dạng, đã bị cát và thời gian làm hư hại nặng."
+
+msgid "This one has three triangles that touch in the middle, with a wreathe of leaves around them."
+msgstr "Chiếc này có ba hình tam giác chạm nhau ở giữa, bao quanh là một vòng lá."
+
+msgid "This one is blue, with a planet surrounded by olive branches that looks very familiar until you realize that the planet has a single supercontinent."
+msgstr "Chiếc này màu xanh lam, có hình một hành tinh được bao quanh bởi cành ô liu. Trông rất quen thuộc cho đến khi bạn nhận ra hành tinh chỉ có một siêu lục địa."
+
+msgid "This one has a field of stars, in no obvious pattern."
+msgstr "Chiếc này có nhiều ngôi sao không theo hoa văn rõ ràng nào."
+
+msgid "This one has a pair of fangs dripping blood."
+msgstr "Chiếc này có hình một cặp răng nanh đang nhỏ máu."
+
+msgid "This one has letters in a language you've never seen before."
+msgstr "Chiếc này có chữ viết thuộc một ngôn ngữ bạn chưa từng thấy."
+
+msgid "This one has letters that look vaguely Arabic, but much more blocky."
+msgstr "Chiếc này có chữ trông hơi giống chữ Ả Rập, nhưng vuông vức hơn nhiều."
+
+msgid "This one has letters that remind you of Wingdings."
+msgstr "Chữ viết trên chiếc này khiến bạn liên tưởng đến bộ ký hiệu Wingdings."
+
+msgid "This one has a series of dots on it, almost like Braille."
+msgstr "Chiếc này có một loạt dấu chấm, gần giống chữ nổi Braille."
+
+msgid "This one has a flag of some kind, though it's no flag you've ever seen."
+msgstr "Chiếc này có hình một lá cờ mà bạn chưa từng thấy."
+
+msgid "humanoid skull"
+msgid_plural "humanoid skulls"
+msgstr[0] "Hộp sọ dạng người"
+
+msgid "A skull, longer and flatter than a human skull, with a prominent nose ridge, recessed chin, and thickened jaw."
+msgstr "Một hộp sọ dài và dẹt hơn sọ người, có sống mũi nhô rõ, cằm lẹm và hàm dày."
+
+msgid "A skull with extremely thick brow ridges and a flattened cranium."
+msgstr "Một hộp sọ có gờ trên hốc mắt cực dày và phần sọ dẹt."
+
+msgid "A skull with a slightly enlarged cranium and large eye sockets.  The jaw is thinner and narrower, and the teeth flatter, than a human."
+msgstr "Một hộp sọ có phần sọ hơi lớn và hốc mắt rộng. Hàm mỏng, hẹp hơn và răng phẳng hơn so với người."
+
+msgid "inhuman skull"
+msgid_plural "inhuman skulls"
+msgstr[0] "Hộp sọ phi nhân loại"
+
+msgid "A skull that looks almost exactly like a human skull, until you take a closer look and notice the lengthened canines and that it has carnassials instead of molars."
+msgstr "Một hộp sọ gần như giống hệt sọ người, cho đến khi nhìn kỹ bạn nhận thấy răng nanh dài và răng xé thịt thay cho răng hàm."
+
+msgid "A human skull, but with a third eye socket in the center of the forehead."
+msgstr "Một hộp sọ người, nhưng có hốc mắt thứ ba ở giữa trán."
+
+msgid "A human skull, but with a pair of small pointed horns above and offset from each eye."
+msgstr "Một hộp sọ người, nhưng có hai chiếc sừng nhỏ nhọn nằm chếch phía trên hai hốc mắt."
+
+msgid "A human skull, but greatly elongated.  The back part of the skull expands outward into a horizontal fan of bone, like a crest extending 25 cm away from the cranium."
+msgstr "Một hộp sọ người kéo dài bất thường. Phần sau sọ xòe ngang thành một quạt xương, giống chiếc mào nhô ra khoảng 25 cm."
+
+msgid "A human skull, but obsidian black in color."
+msgstr "Một hộp sọ người có màu đen như đá obsidian."
+
+msgid "A human-like skull, but with greatly enlarged eye sockets, a narrow, pointed jaw, and a small nasal cavity below a large cranium.  All of its teeth are flat."
+msgstr "Một hộp sọ giống người, nhưng hốc mắt rất lớn, hàm hẹp và nhọn, khoang mũi nhỏ bên dưới phần sọ lớn. Tất cả răng đều phẳng."
+
+msgid "A dead wanderer."
+msgstr "Thi thể của một người lang thang."
+
+msgid "Patterns of sand float in the air here."
+msgstr "Những hoa văn cát lơ lửng trong không trung tại đây."
+
+msgid "sand fractal"
+msgstr "Vùng cát phân hình"
+
+msgid "Emergency Wound Care"
+msgstr "Chăm sóc vết thương khẩn cấp"
+
+msgid "Emergency Wound Care Expert"
+msgstr "Chuyên gia chăm sóc vết thương khẩn cấp"
+
+msgid "You know how to stop quickly deal with a bleed and use various tools to do it."
+msgstr "Bạn biết cách xử lý nhanh vết thương đang chảy máu và sử dụng nhiều dụng cụ để cầm máu."
+
+msgid "Your extensive field experience in stopping bleeding wounds is on par with that of an EMT."
+msgstr "Kinh nghiệm thực tế dày dặn của bạn trong việc cầm máu vết thương ngang với nhân viên cấp cứu y tế."
+
+msgid "staunching bleeding (beginner)"
+msgstr "Cầm máu (cơ bản)"
+
+msgid "Practice staunching bleeding on imaginary wounds."
+msgstr "Luyện cầm máu trên các vết thương giả định."
+
+msgid "staunching bleeding (advanced)"
+msgstr "Cầm máu (nâng cao)"
+
+msgid "Practice staunching bleeding on different limbs and less accessible parts of your body using both hands and each of your hands alone."
+msgstr "Luyện cầm máu ở các chi và những vị trí khó tiếp cận trên cơ thể bằng cả hai tay hoặc từng tay riêng lẻ."
+
+msgid "tail sleeve"
+msgid_plural "tail sleeves"
+msgstr[0] "Ống bọc đuôi"
+
+msgid "A long cotton sleeve made to fit over a tail, if you have one.  It's tailored to your own particular anatomy, and will provide a modest amount of warmth."
+msgstr "Một ống bọc dài bằng vải cotton dành cho đuôi, nếu bạn có đuôi. Nó được may theo cấu tạo cơ thể riêng của bạn và giữ ấm ở mức vừa phải."
+
+msgid "leather tail sleeve"
+msgid_plural "leather tail sleeves"
+msgstr[0] "Ống bọc đuôi bằng da"
+
+msgid "A long sleeve made out of leather.  Will protect your tail from scrapes, but the stiffness of the material greatly restricts the tail's natural range of motion, more so with thinner tails."
+msgstr "Một ống bọc dài bằng da. Nó bảo vệ đuôi khỏi trầy xước, nhưng độ cứng của da hạn chế đáng kể tầm cử động tự nhiên của đuôi, đặc biệt là đuôi mảnh."
+
+msgid "cut-resistant tail sleeve"
+msgid_plural "cut-resistant tail sleeves"
+msgstr[0] "Ống bọc đuôi chống cắt"
+
+msgid "A long sleeve made out of cut-resistant fabric.  Will protect your tail from scrapes, but restricts its ability to move somewhat, more so if you have a thinner tail."
+msgstr "Một ống bọc dài bằng vải chống cắt. Nó bảo vệ đuôi khỏi trầy xước, nhưng phần nào hạn chế cử động, đặc biệt nếu đuôi của bạn mảnh."
+
+msgid "tail sleeves"
+msgstr "Ống bọc đuôi"
+
+msgid "Recipes related to tailoring tail sleeves, for mutated anatomy"
+msgstr "Các công thức may ống bọc đuôi dành cho cơ thể đã đột biến."
+
+msgid "You shrug off a brief moment of disorientation.  You're somewhere else."
+msgstr "Bạn nhanh chóng vượt qua cảm giác mất phương hướng thoáng qua. Bạn đã đến một nơi khác."
+
+msgid "Something assaults your senses and they prickle.  You feel partially protected from it, but something is still off."
+msgstr "Có thứ gì đó tác động mạnh lên các giác quan, khiến bạn thấy nhức nhối. Bạn được bảo vệ phần nào, nhưng vẫn cảm thấy có điều bất thường."
+
+msgid "All of your senses prickle.  Something is wrong."
+msgstr "Mọi giác quan của bạn đều nhức nhối. Có điều gì đó không ổn."
+
+msgid "You shrug off a brief wave of nausea."
+msgstr "Bạn nhanh chóng vượt qua một cơn buồn nôn thoáng qua."
+
+msgid "You feel nauseated."
+msgstr "Bạn cảm thấy buồn nôn."
+
+msgid "Axe Throwing"
+msgstr "Ném rìu"
+
+msgid "Knife throwing just wasn't a cool enough of a hobby for you.  Landing a stick on a zombie might be a tad harder than plywood targets."
+msgstr "Bạn thấy sở thích ném dao vẫn chưa đủ ngầu. Ném rìu cắm trúng xác sống có lẽ khó hơn ném vào bia gỗ dán."
+
+msgid "Home Canning"
+msgstr "Đóng hộp thực phẩm tại nhà"
+
+msgid "Whether it was something practiced in your family or something you took up to extend the shelf life of your groceries, you know how to preserve produce and meat in cans or mason jars.  With the electricity down and refrigerators dead, saying your skills could come in handy is an understatement."
+msgstr "Dù là truyền thống gia đình hay kỹ năng bạn học để kéo dài thời hạn bảo quản thực phẩm, bạn biết cách bảo quản rau quả và thịt trong hộp hoặc lọ thủy tinh. Khi điện đã mất và tủ lạnh ngừng hoạt động, kỹ năng của bạn sẽ vô cùng hữu ích."
+
+msgid "RA21E active"
+msgstr "RA21E đang có tác dụng"
+
+msgid "The cellular repair compounds are actively healing your wounds."
+msgstr "Các hợp chất phục hồi tế bào đang chữa lành vết thương của bạn."
+
+msgid "RA21E overdose"
+msgstr "Quá liều RA21E"
+
+msgid "Severe RA21E overdose"
+msgstr "Quá liều RA21E nghiêm trọng"
+
+msgid "Severe cardiovascular strain and feverish tremors are sapping your strength."
+msgstr "Tim mạch chịu áp lực nặng nề và những cơn run do sốt đang làm bạn suy yếu."
+
+msgid "Your whole body is screaming in pain from the chemical overload!"
+msgstr "Toàn thân bạn đau đớn dữ dội vì quá tải hóa chất!"
+
+msgid "An injury to a bone"
+msgstr "Tổn thương xương"
+
+msgid "You inject yourself with the jet injector."
+msgstr "Bạn tự tiêm bằng ống tiêm phản lực."
+
+msgid "Your heart skips a few beats, and there's a metallic taste in your mouth.  You've hit the safe daily limit for RA21E."
+msgstr "Tim bạn lỡ vài nhịp và miệng có vị kim loại. Bạn đã đạt giới hạn RA21E an toàn trong ngày."
+
+msgid "Your heart is beating alarmingly fast!!"
+msgstr "Tim bạn đang đập nhanh đến mức đáng báo động!"
+
+msgid "Your chest seizes in agony the second the injector fires!"
+msgstr "Ngực bạn đau thắt dữ dội ngay khi ống tiêm hoạt động!"
+
+msgid "Sculpted tail"
+msgstr "Đuôi được tạo hình"
+
+msgid "A base trait for tail mutations."
+msgstr "Đặc điểm cơ sở cho các đột biến đuôi."
+
+msgid "Stubby Tail"
+msgstr "Đuôi cụt"
+
+msgid "You have a short, stubby tail, like a rabbit's."
+msgstr "Bạn có chiếc đuôi ngắn và cụt như đuôi thỏ."
+
+msgid "Long Tail"
+msgstr "Đuôi dài"
+
+msgid "You have a long, graceful tail, like that of a big cat.  Prevents wearing non-fabric pants."
+msgstr "Bạn có chiếc đuôi dài, uyển chuyển như đuôi mèo lớn. Không thể mặc quần làm từ vật liệu không phải vải."
+
+msgid "Cattle Tail"
+msgstr "Đuôi bò"
+
+msgid "You have a long tail with a tuft on the end.  Prevents wearing non-fabric pants."
+msgstr "Bạn có chiếc đuôi dài với một túm lông ở đầu. Không thể mặc quần làm từ vật liệu không phải vải."
+
+msgid "Rodent Tail"
+msgstr "Đuôi loài gặm nhấm"
+
+msgid "You have a long but hairless tail.  Prevents wearing non-fabric pants."
+msgstr "Bạn có chiếc đuôi dài nhưng không có lông. Không thể mặc quần làm từ vật liệu không phải vải."
+
+msgid "Thick Tail"
+msgstr "Đuôi dày"
+
+msgid "You have a long, thick, lizardlike tail.  Prevents wearing non-fabric pants."
+msgstr "Bạn có chiếc đuôi dài, dày như đuôi thằn lằn. Không thể mặc quần làm từ vật liệu không phải vải."
+
+msgid "Fluffy Tail"
+msgstr "Đuôi xù"
+
+msgid "You have a long, fluffy-furred tail.  Prevents wearing non-fabric pants."
+msgstr "Bạn có chiếc đuôi dài phủ đầy lông xù. Không thể mặc quần làm từ vật liệu không phải vải."
+
+msgid "Tail Spike"
+msgstr "Gai đuôi"
+
+msgid "Your tail ends in a sharp, retractable blade."
+msgstr "Đuôi của bạn có một lưỡi sắc có thể thu vào ở đầu."
+
+msgid "Theriiform"
+msgstr "Dạng thú (Theriiform)"
+
+msgid "You have a peaceful vision of the primordial gardens of Earth."
+msgstr "Bạn thấy một viễn cảnh yên bình về những khu vườn nguyên thủy của Trái Đất."
+
+msgid "Millions of years of Earth based evolution express themselves across your body in all their varied glories."
+msgstr "Hàng triệu năm tiến hóa trên Trái Đất biểu hiện trên cơ thể bạn với muôn hình muôn vẻ."
+
+msgid "You thwap %s with your tail."
+msgstr "Bạn quất đuôi vào %s."
+
+msgid "Tail Slash"
+msgstr "Chém bằng đuôi"
+
+msgid "Tail Stab"
+msgstr "Đâm bằng đuôi"
+
+msgid "You slash %s with your tail"
+msgstr "Bạn chém %s bằng đuôi"
+
+msgid "<npcname> slashes %s with their tail"
+msgstr "<npcname> chém %s bằng đuôi"
+
+msgid "You slash and setup a stab on %s using your tail"
+msgstr "Bạn chém %s và chuẩn bị đâm tiếp bằng đuôi"
+
+msgid "<npcname> slashes and stabs %s with their tail"
+msgstr "<npcname> chém và đâm %s bằng đuôi"
+
+msgid "You drive your tail into %s"
+msgstr "Bạn đâm đuôi vào %s"
+
+msgid "<npcname> stabs %s with their tail"
+msgstr "<npcname> đâm %s bằng đuôi"
+
+msgid "You drive your tail deep into %s"
+msgstr "Bạn đâm đuôi sâu vào %s"
+
+msgid "Venom seeps into the wound"
+msgstr "Nọc độc thấm vào vết thương"
+
+msgid "You inject venom into %s"
+msgstr "Bạn tiêm nọc độc vào %s"
+
+msgid "Stun 2 turns, crit only, min 4 melee"
+msgstr "Làm choáng 2 lượt, chỉ khi chí mạng, cận chiến tối thiểu cấp 4"
+
+msgid "Offhand Strike"
+msgstr "Đòn tay còn lại"
+
+msgid "A quick, basic punch while your weapon is wrapped around the enemy."
+msgstr "Một cú đấm nhanh, cơ bản bằng tay còn lại khi vũ khí của bạn đang quấn quanh kẻ địch."
+
+msgid "You punch %s with your free hand"
+msgstr "Bạn đấm %s bằng tay còn lại"
+
+msgid "<npcname> punches %s with their free hand"
+msgstr "<npcname> đấm %s bằng tay còn lại"

@@ -1,8 +1,11 @@
 #include <cstddef>
 #include <functional>
+#include <memory>
 #include <sstream>
 #include <string>
 
+#include "activity_actor.h"
+#include "activity_actor_definitions.h"
 #include "avatar.h"
 #include "calendar.h"
 #include "cata_catch.h"
@@ -26,6 +29,9 @@
 
 static const activity_id ACT_HARVEST( "ACT_HARVEST" );
 
+static const furn_str_id furn_f_aut_gas_console( "f_aut_gas_console" );
+
+static const ter_str_id ter_t_gas_pump( "t_gas_pump" );
 static const ter_str_id ter_t_tree_apple( "t_tree_apple" );
 static const ter_str_id ter_t_tree_apple_harvested( "t_tree_apple_harvested" );
 
@@ -146,4 +152,27 @@ TEST_CASE( "harvest_finishes_on_its_tree_after_the_map_shifts", "[iexamine][harv
             }
         }
     }
+}
+
+TEST_CASE( "retired_gas_console_and_legacy_hacking_save", "[iexamine][activity][save]" )
+{
+    clear_map_without_vision();
+    clear_avatar();
+    avatar &u = get_avatar();
+    map &here = get_map();
+    const tripoint_bub_ms console = u.pos_bub() + tripoint::east;
+    const tripoint_bub_ms pump = u.pos_bub() + tripoint::west;
+    here.furn_set( console, furn_f_aut_gas_console );
+    here.ter_set( pump, ter_t_gas_pump );
+    CHECK_FALSE( here.furn( console )->can_examine( console ) );
+    CHECK( here.ter( pump )->has_examine( iexamine::gaspump ) );
+
+    JsonValue old_data = json_loader::from_string( "null" );
+    const std::unique_ptr<activity_actor> actor = hacking_activity_actor::deserialize( old_data );
+    REQUIRE( actor );
+    player_activity act( *actor );
+    act.placement = here.get_abs( console );
+    actor->finish( act, u );
+    CHECK_FALSE( act );
+    CHECK( here.furn( console ) == furn_f_aut_gas_console );
 }

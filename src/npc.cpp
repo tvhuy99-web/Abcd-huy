@@ -81,6 +81,7 @@
 #include "text_snippets.h"
 #include "trait_group.h"
 #include "translations.h"
+#include "type_id.h"
 #include "units.h"
 #include "value_ptr.h"
 #include "veh_type.h"
@@ -4366,9 +4367,16 @@ static void pick_random_portrait( npc *guy )
 
 void npc::ensure_portrait_valid()
 {
+    // Keep an explicit ASCII portrait across tileset and display-mode changes.
+    // The dialogue UI still prefers a valid graphical portrait in tiles mode.
+    if( ascii_art_id( portrait_filename.str() ).is_valid() ) {
+        return;
+    }
     if( !portrait_filename.is_valid() ) {
         DebugLog( D_INFO, DC_ALL ) << disp_name() << " invalid portrait " << portrait_filename.c_str();
-        if( idz.is_valid() && idz->unique_portrait_filename.is_valid() ) {
+        if( idz.is_valid() &&
+            ( ascii_art_id( idz->unique_portrait_filename.str() ).is_valid() ||
+              idz->unique_portrait_filename.is_valid() ) ) {
             portrait_filename = idz->unique_portrait_filename;
         } else {
             pick_random_portrait( this );

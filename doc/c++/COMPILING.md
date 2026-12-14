@@ -418,7 +418,7 @@ The Gradle project lives under `android/`. Build it from the command line or ope
 
 Install build dependencies. For a desktop Ubuntu installation:
 
-    sudo apt-get install openjdk-17-jdk-headless gettext ccache
+    sudo apt-get install openjdk-17-jdk-headless gettext ccache python3 glslang-tools
 
 Install the Android SDK and NDK via `sdkmanager`:
 
@@ -435,6 +435,8 @@ export PATH=$PATH:$ANDROID_HOME/platform-tools
 ```
 
 `ccache` is wired through `-DCMAKE_CXX_COMPILER_LAUNCHER=ccache` in `android/app/build.gradle`. Install it and the build picks it up automatically.
+
+The `compileShaders` Gradle task compiles `data/shaders` to SPIR-V so the SDL_GPU renderer and smooth lighting work on device; it needs `python3` and `glslangValidator` on `PATH`. Shaders shipped prebuilt (as the release workflow does) are skipped and need neither.
 
 ### Android device setup
 
@@ -460,7 +462,7 @@ To deploy directly to a connected device:
 ./gradlew installExperimentalDebug
 ```
 
-For an in-place update over an existing on-device install (preserves saves under `/sdcard/Android/data/com.cleverraven.cataclysmdda/files`), use the matching `installStableRelease`/`installExperimentalRelease` task whose keystore signature matches the on-device build.
+For an in-place update over an existing on-device install (preserves player data in its active directory), use the matching `installStableRelease`/`installExperimentalRelease` task whose keystore signature matches the on-device build.
 
 To produce a Play Store-style AAB:
 
@@ -472,7 +474,23 @@ Sign-off with `bundletool build-apks --bundle .../app.aab --output app.apks --co
 
 ### Additional notes
 
-The app stores data files on the device in `/sdcard/Android/data/com.cleverraven.cataclysmdda/files`. Saves are backwards compatible with the desktop version.
+The app keeps data extracted from the APK in `/sdcard/Android/data/<package>/files`.
+On Android 10 and newer, user files live in `/sdcard/Android/media/<package>/files`
+after the first successful migration. The accessibility package is
+`com.cleverraven.cataclysmdda.accessibility`.
+
+The migration copies `config`, `save`, `mods`, `sound`, `font`, `templates`,
+`memorial`, `achievements`, `graveyard`, and custom `gfx` tilesets. It leaves
+the originals intact, recovers a pending backup restore before copying,
+and switches the native user directory, SAF provider and backup/restore
+together only after success. A differing destination file or incompatible
+save/config tree stops migration rather than overwriting either copy.
+Keep both folders backed up and do not edit them during migration.
+If storage is unavailable after migration, the game must not silently use
+the old save. The bundled/optional soundpack under `data/sound` and APK
+assets remain in the install directory. Android 9 and older keep their
+original app-specific directory. Saves are backwards compatible with the
+desktop version.
 
 To override Gradle defaults locally without editing `gradle.properties`, drop a `local.properties` file in `android/`:
 
@@ -547,7 +565,12 @@ For Homebrew:
 
 with sound:
 
-    brew install sdl3_mixer libvorbis libogg
+    brew install sdl3_mixer libvorbis libogg readline
+    export PKG_CONFIG_PATH="$(brew --prefix readline)/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+    pkg-config --cflags --libs sdl3-mixer
+
+Run the export in the shell used for the build. Homebrew's FluidSynth depends on
+keg-only readline, so otherwise pkg-config may omit the SDL3_mixer linker flags.
 
 For MacPorts:
 

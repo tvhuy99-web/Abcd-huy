@@ -98,6 +98,18 @@ class AndroidTutorialLessonTests(unittest.TestCase):
         self.assertIn('msgid "Read latest tutorial lesson in full"',
                       (ROOT / "lang/po/accessibility/vi.po").read_text("utf-8"))
 
+    def test_crafting_food_lesson_matches_pbj_recipe(self):
+        mapgen = json.loads((TRAPS.parent / "mapgen.json").read_text("utf-8"))
+        self.assertIn('"item": "jam_fruit"', json.dumps(mapgen))
+        lesson = next(entry for entry in self.traps
+                      if entry["id"] == "EOC_LESSON_CRAFTING_FOOD")
+        message = next(effect for effect in lesson["effect"] if "u_message" in effect)
+        self.assertIn("PB&J sandwich", message["u_message"])
+        self.assertNotIn("peanut butter sandwich", message["u_message"])
+        text = self.messages[message["android_reader_lesson"]]
+        for token in ("bơ đậu phộng", "mứt trái cây", "bánh quy", "PB&J", "Nhiệm vụ:"):
+            self.assertIn(token, text)
+
 
 if __name__ == "__main__":
     unittest.main()

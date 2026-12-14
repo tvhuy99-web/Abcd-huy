@@ -2276,6 +2276,10 @@ class item
          */
         bool covers( const bodypart_id &bp, bool check_ablative_armor = true ) const;
         /**
+         * Returns true if at least one body part of this type exists and all are covered.
+         */
+        bool covers( const Character &p, const bp_type &part_type, bool check_ablative_armor = true ) const;
+        /**
          * Whether this item (when worn) covers the given sub body part.
          */
         bool covers( const sub_bodypart_id &bp, bool check_ablative_armor = true ) const;
@@ -2377,6 +2381,11 @@ class item
          * is a relative value that affects the items resistance against bash / cutting / bullet damage.
          */
         float get_thickness( const sub_bodypart_id &bp ) const;
+
+        /**
+        * Used by items that do not have actual coverage, but has to cover some location still (like tourniquets)
+        */
+        std::optional<bodypart_str_id> get_pseudo_cover_location() const;
         /**
          * Returns clothing layer for item.
          */

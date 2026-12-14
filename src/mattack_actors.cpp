@@ -1044,6 +1044,7 @@ bool melee_actor::call( monster &z ) const
     damage.mult_damage( 1.0 / bodyparts_hit.size() );
 
     // Block our hit
+    const float pre_block_damage = damage.total_damage();
     if( blockable ) {
         for( bodypart_id &bp_id : bodyparts_hit ) {
             target->block_hit( &z, bp_id, damage );
@@ -1051,6 +1052,10 @@ bool melee_actor::call( monster &z ) const
     }
 
     dealt_damage_instance dealt_damage;
+    // This path blocks directly, without Creature::deal_melee_hit setting the flag.
+    dealt_damage.fully_blocked = blockable &&
+                                 pre_block_damage > std::numeric_limits<float>::epsilon() &&
+                                 damage.total_damage() <= std::numeric_limits<float>::epsilon();
     for( bodypart_id &bp_id : bodyparts_hit ) {
         // Take damage
         dealt_damage += target->deal_damage( &z, bp_id, damage );
@@ -1074,7 +1079,7 @@ bool melee_actor::call( monster &z ) const
     add_msg_debug( debugmode::DF_MATTACK, "%s's melee_attack did %d damage", z.name(), damage_total );
     if( damage_total > 0 ) {
         on_damage( z, *target, dealt_damage );
-    } else {
+    } else if( !dealt_damage.fully_blocked ) {
         sfx::play_variant_sound( "mon_bite", "bite_miss", sfx::get_heard_volume( z.pos_bub() ),
                                  sfx::get_heard_angle( z.pos_bub() ) );
         target->add_msg_player_or_npc( msg_type, no_dmg_msg_u,

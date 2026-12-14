@@ -16,20 +16,25 @@
             "npc_travel_filter": "none"
           },
           {
-            "if": { "not": { "math": [ "has_var(u_safehouse_floor_portal_enclosure)" ] } },
-            "then": {
-              "u_location_variable": { "u_val": "safehouse_floor_portal_enclosure" },
-              "target_params": { "om_terrain": "labyrinth_safehouse", "om_special": "labyrinth_safehouse" },
-              "furniture": "f_exodii_floor_portal_enclosure",
-              "target_max_radius": 250
-            }
-          },
-          { "u_teleport": { "u_val": "safehouse_floor_portal_enclosure" } },
-          {
-            "if": { "not": { "compare_string": [ "yes", { "u_val": "traveled_to_labyrinth_safehouse" } ] } },
-            "then": { "open_dialogue": { "topic": "COMP_labyrinthine_safehouse_computer_meeting" } }
-          },
-          { "if": { "not": { "u_has_trait": "anti_shape" } }, "then": { "u_add_effect": "nausea", "duration": 60 } }
+            "if": { "current_dimension": "netherum_labyrinth_safehouse" },
+            "then": [
+              {
+                "if": { "not": { "math": [ "has_var(u_safehouse_floor_portal_enclosure)" ] } },
+                "then": {
+                  "u_location_variable": { "u_val": "safehouse_floor_portal_enclosure" },
+                  "target_params": { "om_terrain": "labyrinth_safehouse", "om_special": "labyrinth_safehouse" },
+                  "furniture": "f_exodii_floor_portal_enclosure",
+                  "target_max_radius": 250
+                }
+              },
+              { "u_teleport": { "u_val": "safehouse_floor_portal_enclosure" } },
+              {
+                "if": { "not": { "compare_string": [ "yes", { "u_val": "traveled_to_labyrinth_safehouse" } ] } },
+                "then": { "open_dialogue": { "topic": "COMP_labyrinthine_safehouse_computer_meeting" } }
+              },
+              { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+            ]
+          }
         ],
         "else": [
           { "u_message": "Zwoink.", "popup": true },
@@ -43,17 +48,26 @@
             "success_message": "Zwoink."
           },
           {
-            "u_location_variable": { "global_val": "original_labyrinth_portal_loc" },
-            "target_params": { "om_terrain": "labyrinth_entrance", "om_special": "labyrinthine_structure" },
-            "furniture": "f_scrap_antenna",
-            "target_max_radius": 24,
-            "x_adjust": 1
-          },
-          { "math": [ "ls_exit_control_locked = 1" ] },
-          { "run_eocs": "EOC_LS_unlock_terminal", "time_in_future": "24 hours" },
-          { "u_teleport": { "global_val": "original_labyrinth_portal_loc" }, "fail_message": "Nope!", "force": true },
-          { "run_eocs": [ "EOC_LS_ROLL_FOR_STRING_DIMENSION_ENCOUNTER" ] },
-          { "if": { "not": { "u_has_trait": "anti_shape" } }, "then": { "u_add_effect": "nausea", "duration": 60 } }
+            "if": { "current_dimension": "netherum_labyrinth" },
+            "then": [
+              {
+                "u_location_variable": { "global_val": "original_labyrinth_portal_loc" },
+                "target_params": { "om_terrain": "labyrinth_entrance", "om_special": "labyrinthine_structure" },
+                "furniture": "f_scrap_antenna",
+                "target_max_radius": 24,
+                "x_adjust": 1
+              },
+              { "math": [ "ls_exit_control_locked = 1" ] },
+              { "run_eocs": "EOC_LS_unlock_terminal", "time_in_future": "24 hours" },
+              {
+                "u_teleport": { "global_val": "original_labyrinth_portal_loc" },
+                "fail_message": "Nope!",
+                "force": true
+              },
+              { "run_eocs": [ "EOC_LS_ROLL_FOR_STRING_DIMENSION_ENCOUNTER" ] },
+              { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+            ]
+          }
         ]
       }
     ],
@@ -76,21 +90,26 @@
             "npc_travel_filter": "none"
           },
           {
-            "if": { "not": { "math": [ "has_var(u_safehouse_floor_portal_enclosure)" ] } },
-            "then": {
-              "u_location_variable": { "u_val": "safehouse_floor_portal_enclosure" },
-              "target_params": { "om_terrain": "labyrinth_safehouse", "om_special": "labyrinth_safehouse" },
-              "furniture": "f_exodii_floor_portal_enclosure",
-              "target_max_radius": 250
-            }
-          },
-          { "u_teleport": { "u_val": "safehouse_floor_portal_enclosure" } },
-          { "alter_timed_events": "string_dimension_lights_on" },
-          {
-            "if": { "not": { "compare_string": [ "yes", { "u_val": "traveled_to_labyrinth_safehouse" } ] } },
-            "then": { "open_dialogue": { "topic": "COMP_labyrinthine_safehouse_computer_meeting" } }
-          },
-          { "if": { "not": { "u_has_trait": "anti_shape" } }, "then": { "u_add_effect": "nausea", "duration": 60 } }
+            "if": { "current_dimension": "netherum_labyrinth_safehouse" },
+            "then": [
+              {
+                "if": { "not": { "math": [ "has_var(u_safehouse_floor_portal_enclosure)" ] } },
+                "then": {
+                  "u_location_variable": { "u_val": "safehouse_floor_portal_enclosure" },
+                  "target_params": { "om_terrain": "labyrinth_safehouse", "om_special": "labyrinth_safehouse" },
+                  "furniture": "f_exodii_floor_portal_enclosure",
+                  "target_max_radius": 250
+                }
+              },
+              { "u_teleport": { "u_val": "safehouse_floor_portal_enclosure" } },
+              { "alter_timed_events": "string_dimension_lights_on" },
+              {
+                "if": { "not": { "compare_string": [ "yes", { "u_val": "traveled_to_labyrinth_safehouse" } ] } },
+                "then": { "open_dialogue": { "topic": "COMP_labyrinthine_safehouse_computer_meeting" } }
+              },
+              { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+            ]
+          }
         ],
         "else": [
           { "u_message": "Zwoink.", "popup": true },
@@ -103,19 +122,28 @@
             "fail_message": "Nope!",
             "success_message": "Zwoink."
           },
-          { "math": [ "ls_exit_control_locked = 1" ] },
-          { "run_eocs": "EOC_LS_unlock_terminal", "time_in_future": "24 hours" },
           {
-            "u_location_variable": { "global_val": "original_labyrinth_portal_loc" },
-            "target_params": { "om_terrain": "labyrinth_entrance", "om_special": "labyrinthine_structure" },
-            "furniture": "f_scrap_antenna",
-            "target_max_radius": 24,
-            "x_adjust": 1
-          },
-          { "u_teleport": { "global_val": "original_labyrinth_portal_loc" }, "fail_message": "Nope!", "force": true },
-          { "alter_timed_events": "string_dimension_lights_on" },
-          { "run_eocs": [ "EOC_LS_ROLL_FOR_STRING_DIMENSION_ENCOUNTER" ] },
-          { "if": { "not": { "u_has_trait": "anti_shape" } }, "then": { "u_add_effect": "nausea", "duration": 60 } }
+            "if": { "current_dimension": "netherum_labyrinth" },
+            "then": [
+              { "math": [ "ls_exit_control_locked = 1" ] },
+              { "run_eocs": "EOC_LS_unlock_terminal", "time_in_future": "24 hours" },
+              {
+                "u_location_variable": { "global_val": "original_labyrinth_portal_loc" },
+                "target_params": { "om_terrain": "labyrinth_entrance", "om_special": "labyrinthine_structure" },
+                "furniture": "f_scrap_antenna",
+                "target_max_radius": 24,
+                "x_adjust": 1
+              },
+              {
+                "u_teleport": { "global_val": "original_labyrinth_portal_loc" },
+                "fail_message": "Nope!",
+                "force": true
+              },
+              { "alter_timed_events": "string_dimension_lights_on" },
+              { "run_eocs": [ "EOC_LS_ROLL_FOR_STRING_DIMENSION_ENCOUNTER" ] },
+              { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+            ]
+          }
         ]
       }
     ],
@@ -138,26 +166,31 @@
             "npc_travel_filter": "none"
           },
           {
-            "if": { "not": { "math": [ "has_var(u_safehouse_floor_portal_enclosure)" ] } },
-            "then": {
-              "u_location_variable": { "u_val": "safehouse_floor_portal_enclosure" },
-              "target_params": { "om_terrain": "labyrinth_safehouse", "om_special": "labyrinth_safehouse" },
-              "furniture": "f_exodii_floor_portal_enclosure",
-              "target_max_radius": 250
-            }
-          },
-          { "u_teleport": { "u_val": "safehouse_floor_portal_enclosure" } },
-          {
-            "if": { "not": { "compare_string": [ "yes", { "u_val": "traveled_to_labyrinth_safehouse" } ] } },
+            "if": { "current_dimension": "netherum_labyrinth_safehouse" },
             "then": [
               {
-                "if": { "compare_string": [ "yes", { "u_val": "scenario_trapped_in_labyrinth" } ] },
-                "then": { "open_dialogue": { "topic": "COMP_labyrinthine_safehouse_computer_meeting_scenario_trapped_in_labyrinth" } },
-                "else": { "open_dialogue": { "topic": "COMP_labyrinthine_safehouse_computer_meeting" } }
-              }
+                "if": { "not": { "math": [ "has_var(u_safehouse_floor_portal_enclosure)" ] } },
+                "then": {
+                  "u_location_variable": { "u_val": "safehouse_floor_portal_enclosure" },
+                  "target_params": { "om_terrain": "labyrinth_safehouse", "om_special": "labyrinth_safehouse" },
+                  "furniture": "f_exodii_floor_portal_enclosure",
+                  "target_max_radius": 250
+                }
+              },
+              { "u_teleport": { "u_val": "safehouse_floor_portal_enclosure" } },
+              {
+                "if": { "not": { "compare_string": [ "yes", { "u_val": "traveled_to_labyrinth_safehouse" } ] } },
+                "then": [
+                  {
+                    "if": { "compare_string": [ "yes", { "u_val": "scenario_trapped_in_labyrinth" } ] },
+                    "then": { "open_dialogue": { "topic": "COMP_labyrinthine_safehouse_computer_meeting_scenario_trapped_in_labyrinth" } },
+                    "else": { "open_dialogue": { "topic": "COMP_labyrinthine_safehouse_computer_meeting" } }
+                  }
+                ]
+              },
+              { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
             ]
-          },
-          { "if": { "not": { "u_has_trait": "anti_shape" } }, "then": { "u_add_effect": "nausea", "duration": 60 } }
+          }
         ],
         "else": [
           {
@@ -261,19 +294,24 @@
       { "u_add_var": "traveled_home_to_labyrinth", "value": "yes" },
       { "u_travel_to_dimension": "netherum_labyrinth_safehouse", "npc_travel_radius": 0, "npc_travel_filter": "none" },
       {
-        "if": { "not": { "math": [ "has_var(u_safehouse_floor_portal_enclosure)" ] } },
-        "then": {
-          "u_location_variable": { "u_val": "safehouse_floor_portal_enclosure" },
-          "target_params": { "om_terrain": "labyrinth_safehouse", "om_special": "labyrinth_safehouse" },
-          "furniture": "f_exodii_floor_portal_enclosure",
-          "target_max_radius": 250
-        }
-      },
-      { "u_teleport": { "u_val": "safehouse_floor_portal_enclosure" } },
-      { "if": { "not": { "u_has_trait": "anti_shape" } }, "then": { "u_add_effect": "nausea", "duration": 60 } },
-      {
-        "if": { "not": { "compare_string": [ "yes", { "u_val": "traveled_to_labyrinth_safehouse" } ] } },
-        "then": { "open_dialogue": { "topic": "COMP_labyrinthine_safehouse_computer_meeting" } }
+        "if": { "current_dimension": "netherum_labyrinth_safehouse" },
+        "then": [
+          {
+            "if": { "not": { "math": [ "has_var(u_safehouse_floor_portal_enclosure)" ] } },
+            "then": {
+              "u_location_variable": { "u_val": "safehouse_floor_portal_enclosure" },
+              "target_params": { "om_terrain": "labyrinth_safehouse", "om_special": "labyrinth_safehouse" },
+              "furniture": "f_exodii_floor_portal_enclosure",
+              "target_max_radius": 250
+            }
+          },
+          { "u_teleport": { "u_val": "safehouse_floor_portal_enclosure" } },
+          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" },
+          {
+            "if": { "not": { "compare_string": [ "yes", { "u_val": "traveled_to_labyrinth_safehouse" } ] } },
+            "then": { "open_dialogue": { "topic": "COMP_labyrinthine_safehouse_computer_meeting" } }
+          }
+        ]
       }
     ],
     "false_effect": [ { "u_message": "You feel a prickle at the edge of your senses." } ]
@@ -294,16 +332,22 @@
         "success_message": "Zwoink."
       },
       {
-        "u_location_variable": { "global_val": "original_labyrinth_portal_loc" },
-        "target_params": { "om_terrain": "labyrinth_entrance", "om_special": "labyrinthine_structure" },
-        "furniture": "f_scrap_antenna",
-        "target_max_radius": 24,
-        "x_adjust": 1
-      },
-      { "u_teleport": { "global_val": "original_labyrinth_portal_loc" }, "fail_message": "Nope!", "force": true },
-      { "math": [ "ls_exit_control_locked = 1" ] },
-      { "run_eocs": "EOC_LS_unlock_terminal", "time_in_future": "24 hours" },
-      { "run_eocs": [ "EOC_LS_ROLL_FOR_STRING_DIMENSION_ENCOUNTER" ] }
+        "if": { "current_dimension": "netherum_labyrinth" },
+        "then": [
+          {
+            "u_location_variable": { "global_val": "original_labyrinth_portal_loc" },
+            "target_params": { "om_terrain": "labyrinth_entrance", "om_special": "labyrinthine_structure" },
+            "furniture": "f_scrap_antenna",
+            "target_max_radius": 24,
+            "x_adjust": 1
+          },
+          { "u_teleport": { "global_val": "original_labyrinth_portal_loc" }, "fail_message": "Nope!", "force": true },
+          { "math": [ "ls_exit_control_locked = 1" ] },
+          { "run_eocs": "EOC_LS_unlock_terminal", "time_in_future": "24 hours" },
+          { "run_eocs": [ "EOC_LS_ROLL_FOR_STRING_DIMENSION_ENCOUNTER" ] },
+          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+        ]
+      }
     ],
     "false_effect": [ { "u_message": "You feel a prickle at the edge of your senses." } ]
   },
@@ -336,9 +380,11 @@
         }
       },
       {
-        "u_teleport": { "u_val": "player_location_temp_labyrinth_return_loc" },
-        "fail_message": "Nope!",
-        "force": true
+        "if": { "current_dimension": { "u_val": "player_location_temp_labyrinth_return_dimension" } },
+        "then": [
+          { "u_teleport": { "u_val": "player_location_temp_labyrinth_return_loc" }, "fail_message": "Nope!", "force": true },
+          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+        ]
       }
     ],
     "false_effect": [ { "u_message": "You feel a prickle at the edge of your senses." } ]
@@ -356,9 +402,14 @@
         "fail_message": "You feel a prickle at the edge of your senses.",
         "success_message": "Your surroundings warp and fold into the recesses of the world you know."
       },
-      { "u_teleport": { "u_val": "player_location_home_before_labyrinth" }, "force": true },
-      { "clear_dimension": "netherum_labyrinth" },
-      { "if": { "not": { "u_has_trait": "anti_shape" } }, "then": { "u_add_effect": "nausea", "duration": 60 } }
+      {
+        "if": { "current_dimension": "default" },
+        "then": [
+          { "u_teleport": { "u_val": "player_location_home_before_labyrinth" }, "force": true },
+          { "clear_dimension": "netherum_labyrinth" },
+          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+        ]
+      }
     ],
     "false_effect": [ { "u_message": "You feel a prickle at the edge of your senses." } ]
   },
@@ -375,10 +426,15 @@
         "fail_message": "You feel a prickle at the edge of your senses.",
         "success_message": "Your surroundings warp and fold into the recesses of another world."
       },
-      { "u_teleport": { "u_val": "player_location_string_dimension_before_labyrinth" }, "force": true },
-      { "custom_light_level": 125, "length": "9999 days", "key": "string_dimension_lights_on" },
-      { "clear_dimension": "netherum_labyrinth" },
-      { "if": { "not": { "u_has_trait": "anti_shape" } }, "then": { "u_add_effect": "nausea", "duration": 60 } }
+      {
+        "if": { "current_dimension": "string_dimension" },
+        "then": [
+          { "u_teleport": { "u_val": "player_location_string_dimension_before_labyrinth" }, "force": true },
+          { "custom_light_level": 125, "length": "9999 days", "key": "string_dimension_lights_on" },
+          { "clear_dimension": "netherum_labyrinth" },
+          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+        ]
+      }
     ],
     "false_effect": [ { "u_message": "You feel a prickle at the edge of your senses." } ]
   },
@@ -395,9 +451,14 @@
         "fail_message": "You feel a prickle at the edge of your senses.",
         "success_message": "Your surroundings warp and fold into the recesses of another world."
       },
-      { "u_teleport": { "u_val": "player_location_scarlet_before_labyrinth" }, "force": true },
-      { "clear_dimension": "netherum_labyrinth" },
-      { "if": { "not": { "u_has_trait": "anti_shape" } }, "then": { "u_add_effect": "nausea", "duration": 60 } }
+      {
+        "if": { "current_dimension": "scarlet" },
+        "then": [
+          { "u_teleport": { "u_val": "player_location_scarlet_before_labyrinth" }, "force": true },
+          { "clear_dimension": "netherum_labyrinth" },
+          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+        ]
+      }
     ],
     "false_effect": [ { "u_message": "You feel a prickle at the edge of your senses." } ]
   },
@@ -417,29 +478,39 @@
             "fail_message": "You feel a prickle at the edge of your senses.",
             "success_message": "Your surroundings warp and fold into a familiar place."
           },
-          { "u_teleport": { "u_val": "player_location_safehouse_before_labyrinth" }, "force": true },
-          { "clear_dimension": "netherum_labyrinth" },
-          { "clear_dimension": "netherum_labyrinth2" },
-          { "if": { "not": { "u_has_trait": "anti_shape" } }, "then": { "u_add_effect": "nausea", "duration": 60 } }
+          {
+            "if": { "current_dimension": "netherum_labyrinth_safehouse" },
+            "then": [
+              { "u_teleport": { "u_val": "player_location_safehouse_before_labyrinth" }, "force": true },
+              { "clear_dimension": "netherum_labyrinth" },
+              { "clear_dimension": "netherum_labyrinth2" },
+              { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+            ]
+          }
         ],
         "else": [
           { "u_travel_to_dimension": "netherum_labyrinth_safehouse", "npc_travel_radius": 0, "npc_travel_filter": "none" },
           {
-            "if": { "not": { "math": [ "has_var(u_safehouse_floor_portal_enclosure)" ] } },
-            "then": {
-              "u_location_variable": { "u_val": "safehouse_floor_portal_enclosure" },
-              "target_params": { "om_terrain": "labyrinth_safehouse", "om_special": "labyrinth_safehouse" },
-              "furniture": "f_exodii_floor_portal_enclosure",
-              "target_max_radius": 250
-            }
-          },
-          { "u_teleport": { "u_val": "safehouse_floor_portal_enclosure" } },
-          {
-            "u_message": "The world around you folds in on itself - zwoink.  Then, you hear three soft chimes, and find yourself standing in a metal ring.  A tall, bulbous computer screen looms before you, slightly too tall to comfortably look at without craning your neck.  Text starts to populate the screen.",
-            "popup": true
-          },
-          { "open_dialogue": { "topic": "COMP_labyrinthine_safehouse_computer_meeting" } },
-          { "if": { "not": { "u_has_trait": "anti_shape" } }, "then": { "u_add_effect": "nausea", "duration": 60 } }
+            "if": { "current_dimension": "netherum_labyrinth_safehouse" },
+            "then": [
+              {
+                "if": { "not": { "math": [ "has_var(u_safehouse_floor_portal_enclosure)" ] } },
+                "then": {
+                  "u_location_variable": { "u_val": "safehouse_floor_portal_enclosure" },
+                  "target_params": { "om_terrain": "labyrinth_safehouse", "om_special": "labyrinth_safehouse" },
+                  "furniture": "f_exodii_floor_portal_enclosure",
+                  "target_max_radius": 250
+                }
+              },
+              { "u_teleport": { "u_val": "safehouse_floor_portal_enclosure" } },
+              {
+                "u_message": "The world around you folds in on itself - zwoink.  Then, you hear three soft chimes, and find yourself standing in a metal ring.  A tall, bulbous computer screen looms before you, slightly too tall to comfortably look at without craning your neck.  Text starts to populate the screen.",
+                "popup": true
+              },
+              { "open_dialogue": { "topic": "COMP_labyrinthine_safehouse_computer_meeting" } },
+              { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+            ]
+          }
         ]
       }
     ],
@@ -463,27 +534,37 @@
             "fail_message": "You feel a prickle at the edge of your senses.",
             "success_message": "Your surroundings warp and fold into a familiar place."
           },
-          { "u_teleport": { "u_val": "player_location_safehouse_before_labyrinth" }, "force": true },
-          { "if": { "not": { "u_has_trait": "anti_shape" } }, "then": { "u_add_effect": "nausea", "duration": 60 } }
+          {
+            "if": { "current_dimension": "netherum_labyrinth_safehouse" },
+            "then": [
+              { "u_teleport": { "u_val": "player_location_safehouse_before_labyrinth" }, "force": true },
+              { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+            ]
+          }
         ],
         "else": [
           { "u_travel_to_dimension": "netherum_labyrinth_safehouse", "npc_travel_radius": 0, "npc_travel_filter": "none" },
           {
-            "if": { "not": { "math": [ "has_var(u_safehouse_floor_portal_enclosure)" ] } },
-            "then": {
-              "u_location_variable": { "u_val": "safehouse_floor_portal_enclosure" },
-              "target_params": { "om_terrain": "labyrinth_safehouse", "om_special": "labyrinth_safehouse" },
-              "furniture": "f_exodii_floor_portal_enclosure",
-              "target_max_radius": 250
-            }
-          },
-          { "u_teleport": { "u_val": "safehouse_floor_portal_enclosure" } },
-          {
-            "u_message": "The world around you folds in on itself - zwoink.  Then, you hear three soft chimes, and find yourself standing in a metal ring.  A tall, bulbous computer screen looms before you, slightly too tall to comfortably look at without craning your neck.  Text starts to populate the screen.",
-            "popup": true
-          },
-          { "open_dialogue": { "topic": "COMP_labyrinthine_safehouse_computer_meeting" } },
-          { "if": { "not": { "u_has_trait": "anti_shape" } }, "then": { "u_add_effect": "nausea", "duration": 60 } }
+            "if": { "current_dimension": "netherum_labyrinth_safehouse" },
+            "then": [
+              {
+                "if": { "not": { "math": [ "has_var(u_safehouse_floor_portal_enclosure)" ] } },
+                "then": {
+                  "u_location_variable": { "u_val": "safehouse_floor_portal_enclosure" },
+                  "target_params": { "om_terrain": "labyrinth_safehouse", "om_special": "labyrinth_safehouse" },
+                  "furniture": "f_exodii_floor_portal_enclosure",
+                  "target_max_radius": 250
+                }
+              },
+              { "u_teleport": { "u_val": "safehouse_floor_portal_enclosure" } },
+              {
+                "u_message": "The world around you folds in on itself - zwoink.  Then, you hear three soft chimes, and find yourself standing in a metal ring.  A tall, bulbous computer screen looms before you, slightly too tall to comfortably look at without craning your neck.  Text starts to populate the screen.",
+                "popup": true
+              },
+              { "open_dialogue": { "topic": "COMP_labyrinthine_safehouse_computer_meeting" } },
+              { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+            ]
+          }
         ]
       }
     ],
@@ -687,18 +768,24 @@
         "success_message": "Zwoink."
       },
       {
-        "u_location_variable": { "global_val": "labyrinth_nl_boiler_loc" },
-        "target_params": { "om_terrain": "labyrinth_hall", "om_special": "labyrinthine_structure_boiler" }
-      },
-      { "mapgen_update": "labyrinth_nl_entry_boiler", "target_var": { "global_val": "labyrinth_nl_boiler_loc" } },
-      {
-        "u_location_variable": { "global_val": "labyrinth_nl_boiler_loc" },
-        "target_params": { "om_terrain": "labyrinth_hall", "om_special": "labyrinthine_structure_boiler" },
-        "terrain": "t_nl_obelisk_mission_boiler",
-        "target_max_radius": 500,
-        "x_adjust": 1
-      },
-      { "u_teleport": { "global_val": "labyrinth_nl_boiler_loc" }, "fail_message": "Nope!", "force": true }
+        "if": { "current_dimension": "netherum_labyrinth" },
+        "then": [
+          {
+            "u_location_variable": { "global_val": "labyrinth_nl_boiler_loc" },
+            "target_params": { "om_terrain": "labyrinth_hall", "om_special": "labyrinthine_structure_boiler" }
+          },
+          { "mapgen_update": "labyrinth_nl_entry_boiler", "target_var": { "global_val": "labyrinth_nl_boiler_loc" } },
+          {
+            "u_location_variable": { "global_val": "labyrinth_nl_boiler_loc" },
+            "target_params": { "om_terrain": "labyrinth_hall", "om_special": "labyrinthine_structure_boiler" },
+            "terrain": "t_nl_obelisk_mission_boiler",
+            "target_max_radius": 500,
+            "x_adjust": 1
+          },
+          { "u_teleport": { "global_val": "labyrinth_nl_boiler_loc" }, "fail_message": "Nope!", "force": true },
+          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+        ]
+      }
     ],
     "false_effect": [ { "u_message": "You feel a prickle at the edge of your senses." } ]
   },
@@ -721,26 +808,32 @@
         "success_message": "Zwoink."
       },
       {
-        "u_location_variable": { "global_val": "original_labyrinth_portal_loc" },
-        "target_params": { "om_terrain": "labyrinth_flooded_entrance", "om_special": "labyrinthine_structure_flooded" },
-        "furniture": "f_scrap_antenna",
-        "target_max_radius": 24,
-        "x_adjust": 1
-      },
-      { "u_teleport": { "global_val": "original_labyrinth_portal_loc" }, "fail_message": "Nope!", "force": true },
-      {
-        "u_location_variable": { "global_val": "LS_WATER_COOLER_LOC" },
-        "target_params": {
-          "om_terrain": "labyrinth_flooded_hall",
-          "om_special": "labyrinthine_structure_flooded",
-          "min_distance": 5,
-          "search_range": 20,
-          "random": true
-        }
-      },
-      {
-        "mapgen_update": "labyrinth_nl_flooded_water_cooler_location",
-        "target_var": { "global_val": "LS_WATER_COOLER_LOC" }
+        "if": { "current_dimension": "netherum_labyrinth" },
+        "then": [
+          {
+            "u_location_variable": { "global_val": "original_labyrinth_portal_loc" },
+            "target_params": { "om_terrain": "labyrinth_flooded_entrance", "om_special": "labyrinthine_structure_flooded" },
+            "furniture": "f_scrap_antenna",
+            "target_max_radius": 24,
+            "x_adjust": 1
+          },
+          { "u_teleport": { "global_val": "original_labyrinth_portal_loc" }, "fail_message": "Nope!", "force": true },
+          {
+            "u_location_variable": { "global_val": "LS_WATER_COOLER_LOC" },
+            "target_params": {
+              "om_terrain": "labyrinth_flooded_hall",
+              "om_special": "labyrinthine_structure_flooded",
+              "min_distance": 5,
+              "search_range": 20,
+              "random": true
+            }
+          },
+          {
+            "mapgen_update": "labyrinth_nl_flooded_water_cooler_location",
+            "target_var": { "global_val": "LS_WATER_COOLER_LOC" }
+          },
+          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+        ]
       }
     ],
     "false_effect": [ { "u_message": "You feel a prickle at the edge of your senses." } ]
@@ -930,15 +1023,20 @@
         "success_message": "Your surroundings warp and fold into the recesses of another world."
       },
       {
-        "u_location_variable": { "context_val": "string_dimension_floor_portal_enclosure" },
-        "target_params": { "om_terrain": "string_dimension_dome_x1y1z-2", "om_special": "string_dimension_dome" },
-        "furniture": "f_exodii_floor_portal_enclosure",
-        "target_max_radius": 100
-      },
-      { "u_teleport": { "context_val": "string_dimension_floor_portal_enclosure" } },
-      { "custom_light_level": 125, "length": "9999 days", "key": "string_dimension_lights_on" },
-      { "clear_dimension": "netherum_labyrinth" },
-      { "if": { "not": { "u_has_trait": "anti_shape" } }, "then": { "u_add_effect": "nausea", "duration": 60 } }
+        "if": { "current_dimension": "string_dimension" },
+        "then": [
+          {
+            "u_location_variable": { "context_val": "string_dimension_floor_portal_enclosure" },
+            "target_params": { "om_terrain": "string_dimension_dome_x1y1z-2", "om_special": "string_dimension_dome" },
+            "furniture": "f_exodii_floor_portal_enclosure",
+            "target_max_radius": 100
+          },
+          { "u_teleport": { "context_val": "string_dimension_floor_portal_enclosure" } },
+          { "custom_light_level": 125, "length": "9999 days", "key": "string_dimension_lights_on" },
+          { "clear_dimension": "netherum_labyrinth" },
+          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+        ]
+      }
     ],
     "false_effect": [ { "u_message": "You feel a prickle at the edge of your senses." } ]
   },
@@ -958,13 +1056,18 @@
         "success_message": "Zwoink."
       },
       {
-        "u_location_variable": { "context_val": "string_dimension_tunnel" },
-        "target_params": { "om_terrain": "labyrinth_string_dimension_tunnel_start", "om_special": "labyrinth_string_dimension_tunnel" },
-        "furniture": "f_exodii_lamp_string_warped",
-        "target_max_radius": 24
-      },
-      { "u_teleport": { "context_val": "string_dimension_tunnel" } },
-      { "if": { "not": { "u_has_trait": "anti_shape" } }, "then": { "u_add_effect": "nausea", "duration": 60 } }
+        "if": { "current_dimension": "netherum_labyrinth" },
+        "then": [
+          {
+            "u_location_variable": { "context_val": "string_dimension_tunnel" },
+            "target_params": { "om_terrain": "labyrinth_string_dimension_tunnel_start", "om_special": "labyrinth_string_dimension_tunnel" },
+            "furniture": "f_exodii_lamp_string_warped",
+            "target_max_radius": 24
+          },
+          { "u_teleport": { "context_val": "string_dimension_tunnel" } },
+          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+        ]
+      }
     ]
   },
   {
@@ -1527,21 +1630,27 @@
         "success_message": "The labyrinth spins around you.  The mist before you fades away."
       },
       {
-        "u_location_variable": { "global_val": "labyrinth_nl_new_loc" },
-        "target_params": { "om_terrain": "labyrinth2" },
-        "terrain": "t_nl_scrap_floor",
-        "target_max_radius": 50
-      },
-      {
-        "u_location_variable": { "global_val": "labyrinth_nl_new_loc" },
-        "target_params": { "om_terrain": "labyrinth2_stairs", "om_special": "labyrinth2_stairs" },
-        "terrain": "t_nl_archway",
-        "target_max_radius": 24
-      },
-      { "u_teleport": { "global_val": "labyrinth_nl_new_loc" }, "fail_message": "Nope!", "force": true },
-      { "math": [ "ls_exit_control_locked = 0" ] },
-      { "clear_dimension": "netherum_labyrinth" },
-      { "remove_active_mission": "MISSION_nl_boiler" }
+        "if": { "current_dimension": "netherum_labyrinth2" },
+        "then": [
+          {
+            "u_location_variable": { "global_val": "labyrinth_nl_new_loc" },
+            "target_params": { "om_terrain": "labyrinth2" },
+            "terrain": "t_nl_scrap_floor",
+            "target_max_radius": 50
+          },
+          {
+            "u_location_variable": { "global_val": "labyrinth_nl_new_loc" },
+            "target_params": { "om_terrain": "labyrinth2_stairs", "om_special": "labyrinth2_stairs" },
+            "terrain": "t_nl_archway",
+            "target_max_radius": 24
+          },
+          { "u_teleport": { "global_val": "labyrinth_nl_new_loc" }, "fail_message": "Nope!", "force": true },
+          { "math": [ "ls_exit_control_locked = 0" ] },
+          { "clear_dimension": "netherum_labyrinth" },
+          { "remove_active_mission": "MISSION_nl_boiler" },
+          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+        ]
+      }
     ]
   },
   {
@@ -1556,18 +1665,24 @@
         "success_message": "The labyrinth spins around you.  The mist before you fades away."
       },
       {
-        "u_location_variable": { "global_val": "labyrinth_nl_new_loc" },
-        "target_params": { "om_terrain": "labyrinth_hall", "om_special": "labyrinthine_structure", "z": 0 }
-      },
-      { "mapgen_update": "labyrinth_stairs_1_to_2", "target_var": { "global_val": "labyrinth_nl_new_loc" } },
-      {
-        "u_location_variable": { "context_val": "player_teleport_loc" },
-        "target_params": { "om_terrain": "labyrinth_hall", "om_special": "labyrinthine_structure" },
-        "terrain": "t_nl_archway",
-        "target_max_radius": 1000
-      },
-      { "u_teleport": { "context_val": "player_teleport_loc" }, "fail_message": "Nope!", "force": true },
-      { "clear_dimension": "netherum_labyrinth2" }
+        "if": { "current_dimension": "netherum_labyrinth" },
+        "then": [
+          {
+            "u_location_variable": { "global_val": "labyrinth_nl_new_loc" },
+            "target_params": { "om_terrain": "labyrinth_hall", "om_special": "labyrinthine_structure", "z": 0 }
+          },
+          { "mapgen_update": "labyrinth_stairs_1_to_2", "target_var": { "global_val": "labyrinth_nl_new_loc" } },
+          {
+            "u_location_variable": { "context_val": "player_teleport_loc" },
+            "target_params": { "om_terrain": "labyrinth_hall", "om_special": "labyrinthine_structure" },
+            "terrain": "t_nl_archway",
+            "target_max_radius": 1000
+          },
+          { "u_teleport": { "context_val": "player_teleport_loc" }, "fail_message": "Nope!", "force": true },
+          { "clear_dimension": "netherum_labyrinth2" },
+          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+        ]
+      }
     ]
   },
   {
@@ -1585,13 +1700,19 @@
         "success_message": "You experience brief vertigo."
       },
       {
-        "u_location_variable": { "context_val": "scarlet_archway" },
-        "target_params": { "om_terrain": "scarlet_scrap_metal_spire", "om_special": "scarlet_scrap_metal_spire" },
-        "terrain": "t_nl_archway",
-        "target_max_radius": 100
-      },
-      { "u_teleport": { "context_val": "scarlet_archway" } },
-      { "clear_dimension": "netherum_labyrinth2" }
+        "if": { "current_dimension": "scarlet" },
+        "then": [
+          {
+            "u_location_variable": { "context_val": "scarlet_archway" },
+            "target_params": { "om_terrain": "scarlet_scrap_metal_spire", "om_special": "scarlet_scrap_metal_spire" },
+            "terrain": "t_nl_archway",
+            "target_max_radius": 100
+          },
+          { "u_teleport": { "context_val": "scarlet_archway" } },
+          { "clear_dimension": "netherum_labyrinth2" },
+          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+        ]
+      }
     ],
     "false_effect": [ { "u_message": "You feel a prickle at the edge of your senses." } ]
   },
@@ -1609,12 +1730,18 @@
         "success_message": "Your surroundings warp and fold into the recesses of the world you know.  For now."
       },
       {
-        "u_location_variable": { "u_val": "earth_jaunt_loc" },
-        "target_params": { "om_terrain": "field", "min_distance": 0, "search_range": 1000, "random": true }
-      },
-      { "u_teleport": { "u_val": "earth_jaunt_loc" }, "force": true },
-      { "u_add_trait": "NL_MUTE" },
-      { "run_eocs": "EOC_LS_earth_jaunt_extraction", "time_in_future": "4 hours" }
+        "if": { "current_dimension": "default" },
+        "then": [
+          {
+            "u_location_variable": { "u_val": "earth_jaunt_loc" },
+            "target_params": { "om_terrain": "field", "min_distance": 0, "search_range": 1000, "random": true }
+          },
+          { "u_teleport": { "u_val": "earth_jaunt_loc" }, "force": true },
+          { "u_add_trait": "NL_MUTE" },
+          { "run_eocs": "EOC_LS_earth_jaunt_extraction", "time_in_future": "4 hours" },
+          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+        ]
+      }
     ],
     "false_effect": [ { "u_message": "You feel a prickle at the edge of your senses." } ]
   },
@@ -1642,9 +1769,15 @@
             "npc_travel_radius": 0,
             "npc_travel_filter": "none"
           },
-          { "u_teleport": { "u_val": "safehouse_floor_portal_enclosure" } },
-          { "u_lose_trait": "NL_MUTE" },
-          { "math": [ "scenario_trapped_in_labyrinth_anchor_counter = 0" ] }
+          {
+            "if": { "current_dimension": "netherum_labyrinth_safehouse" },
+            "then": [
+              { "u_teleport": { "u_val": "safehouse_floor_portal_enclosure" } },
+              { "u_lose_trait": "NL_MUTE" },
+              { "math": [ "scenario_trapped_in_labyrinth_anchor_counter = 0" ] },
+              { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+            ]
+          }
         ],
         "else": [
           { "u_lose_trait": "NL_MUTE" },
@@ -1733,27 +1866,37 @@
             "fail_message": "You feel a prickle at the edge of your senses.",
             "success_message": "Your surroundings warp and fold into a familiar place."
           },
-          { "u_teleport": { "u_val": "player_location_safehouse_before_labyrinth" }, "force": true },
-          { "if": { "not": { "u_has_trait": "anti_shape" } }, "then": { "u_add_effect": "nausea", "duration": 60 } }
+          {
+            "if": { "current_dimension": "netherum_labyrinth_safehouse" },
+            "then": [
+              { "u_teleport": { "u_val": "player_location_safehouse_before_labyrinth" }, "force": true },
+              { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+            ]
+          }
         ],
         "else": [
           { "u_travel_to_dimension": "netherum_labyrinth_safehouse", "npc_travel_radius": 0, "npc_travel_filter": "none" },
           {
-            "if": { "not": { "math": [ "has_var(u_safehouse_floor_portal_enclosure)" ] } },
-            "then": {
-              "u_location_variable": { "u_val": "safehouse_floor_portal_enclosure" },
-              "target_params": { "om_terrain": "labyrinth_safehouse", "om_special": "labyrinth_safehouse" },
-              "furniture": "f_exodii_floor_portal_enclosure",
-              "target_max_radius": 250
-            }
-          },
-          { "u_teleport": { "u_val": "safehouse_floor_portal_enclosure" } },
-          {
-            "u_message": "The maze around you folds in on itself - zwoink.  Then, you hear three soft chimes, and find yourself standing in a metal ring.  A tall, bulbous computer screen looms before you, slightly too tall to comfortably look at without craning your neck.  Text starts to populate the screen.",
-            "popup": true
-          },
-          { "open_dialogue": { "topic": "COMP_labyrinthine_safehouse_computer_meeting" } },
-          { "if": { "not": { "u_has_trait": "anti_shape" } }, "then": { "u_add_effect": "nausea", "duration": 60 } }
+            "if": { "current_dimension": "netherum_labyrinth_safehouse" },
+            "then": [
+              {
+                "if": { "not": { "math": [ "has_var(u_safehouse_floor_portal_enclosure)" ] } },
+                "then": {
+                  "u_location_variable": { "u_val": "safehouse_floor_portal_enclosure" },
+                  "target_params": { "om_terrain": "labyrinth_safehouse", "om_special": "labyrinth_safehouse" },
+                  "furniture": "f_exodii_floor_portal_enclosure",
+                  "target_max_radius": 250
+                }
+              },
+              { "u_teleport": { "u_val": "safehouse_floor_portal_enclosure" } },
+              {
+                "u_message": "The maze around you folds in on itself - zwoink.  Then, you hear three soft chimes, and find yourself standing in a metal ring.  A tall, bulbous computer screen looms before you, slightly too tall to comfortably look at without craning your neck.  Text starts to populate the screen.",
+                "popup": true
+              },
+              { "open_dialogue": { "topic": "COMP_labyrinthine_safehouse_computer_meeting" } },
+              { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+            ]
+          }
         ]
       },
       { "clear_dimension": "netherum_labyrinth" },
@@ -1764,6 +1907,7 @@
   {
     "type": "effect_on_condition",
     "id": "EOC_portal_dungeon_to_labyrinth_teleporter_n",
+    "//": "no tele sickness, as you're not really teleporting.  How confusing!",
     "effect": [
       {
         "u_travel_to_dimension": "netherum_labyrinth2",
@@ -1788,6 +1932,7 @@
   {
     "type": "effect_on_condition",
     "id": "EOC_portal_dungeon_to_labyrinth_teleporter_s",
+    "//": "no tele sickness, as you're not really teleporting.  How confusing!",
     "effect": [
       {
         "u_travel_to_dimension": "netherum_labyrinth2",
@@ -1837,18 +1982,24 @@
         "success_message": "Where are you?"
       },
       {
-        "u_location_variable": { "context_val": "player_teleport_loc" },
-        "target_params": { "om_terrain": "labyrinth_overgrown_hall", "om_special": "labyrinthine_structure_overgrown" },
-        "terrain": "t_nl_metal_floor_overgrown",
-        "target_max_radius": 250
-      },
-      { "u_teleport": { "context_val": "player_teleport_loc" }, "fail_message": "Nope!", "force": true },
-      {
-        "u_message": "As you step onto the slope you lose your footing - literally, it vanishes into thin air.  The world around you spin, but before you can scramble for purchase you land on your feet, unharmed.",
-        "popup": true
-      },
-      { "clear_dimension": "netherum_labyrinth" },
-      { "remove_active_mission": "MISSION_nl_boiler" }
+        "if": { "current_dimension": "netherum_labyrinth2" },
+        "then": [
+          {
+            "u_location_variable": { "context_val": "player_teleport_loc" },
+            "target_params": { "om_terrain": "labyrinth_overgrown_hall", "om_special": "labyrinthine_structure_overgrown" },
+            "terrain": "t_nl_metal_floor_overgrown",
+            "target_max_radius": 250
+          },
+          { "u_teleport": { "context_val": "player_teleport_loc" }, "fail_message": "Nope!", "force": true },
+          {
+            "u_message": "As you step onto the slope you lose your footing - literally, it vanishes into thin air.  The world around you spin, but before you can scramble for purchase you land on your feet, unharmed.",
+            "popup": true
+          },
+          { "clear_dimension": "netherum_labyrinth" },
+          { "remove_active_mission": "MISSION_nl_boiler" },
+          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+        ]
+      }
     ]
   },
   {
@@ -1885,18 +2036,27 @@
         "success_message": "Green pinpoints of light materialize beyond the fog."
       },
       {
-        "u_location_variable": { "context_val": "player_teleport_loc" },
-        "target_params": { "om_terrain": "labyrinth2_utility_tunnel_four_way", "om_special": "labyrinth2_utility_tunnels" },
-        "furniture": "f_scrap_antenna",
-        "target_max_radius": 24,
-        "x_adjust": 1,
-        "y_adjust": -1
-      },
-      { "mapgen_update": "teleport_labyrinth1_to_bridges", "target_var": { "context_val": "player_teleport_loc" } },
-      { "u_teleport": { "context_val": "player_teleport_loc" }, "fail_message": "Nope!", "force": true },
-      { "math": [ "ls_exit_control_locked = 0" ] },
-      { "clear_dimension": "netherum_labyrinth" },
-      { "remove_active_mission": "MISSION_nl_boiler" }
+        "if": { "current_dimension": "netherum_labyrinth2" },
+        "then": [
+          {
+            "u_location_variable": { "context_val": "player_teleport_loc" },
+            "target_params": { "om_terrain": "labyrinth2_utility_tunnel_four_way", "om_special": "labyrinth2_utility_tunnels" },
+            "furniture": "f_scrap_antenna",
+            "target_max_radius": 24,
+            "x_adjust": 1,
+            "y_adjust": -1
+          },
+          {
+            "mapgen_update": "teleport_labyrinth1_to_bridges",
+            "target_var": { "context_val": "player_teleport_loc" }
+          },
+          { "u_teleport": { "context_val": "player_teleport_loc" }, "fail_message": "Nope!", "force": true },
+          { "math": [ "ls_exit_control_locked = 0" ] },
+          { "clear_dimension": "netherum_labyrinth" },
+          { "remove_active_mission": "MISSION_nl_boiler" },
+          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+        ]
+      }
     ]
   },
   {
@@ -1916,22 +2076,28 @@
         "success_message": "The fog is illuminated by a soft, green glow."
       },
       {
-        "u_location_variable": { "global_val": "labyrinth_nl_new_loc" },
-        "target_params": { "om_terrain": "labyrinth_hall", "om_special": "labyrinthine_structure", "z": 0 }
-      },
-      {
-        "mapgen_update": "labyrinth_bridges_to_labyrinth1_landing",
-        "target_var": { "global_val": "labyrinth_nl_new_loc" }
-      },
-      {
-        "u_location_variable": { "context_val": "player_teleport_loc" },
-        "target_params": { "om_terrain": "labyrinth_hall", "om_special": "labyrinthine_structure" },
-        "furniture": "f_scrap_antenna",
-        "target_max_radius": 24
-      },
-      { "u_teleport": { "context_val": "player_teleport_loc" }, "fail_message": "Nope!", "force": true },
-      { "math": [ "ls_exit_control_locked = 0" ] },
-      { "clear_dimension": "netherum_labyrinth2" }
+        "if": { "current_dimension": "netherum_labyrinth" },
+        "then": [
+          {
+            "u_location_variable": { "global_val": "labyrinth_nl_new_loc" },
+            "target_params": { "om_terrain": "labyrinth_hall", "om_special": "labyrinthine_structure", "z": 0 }
+          },
+          {
+            "mapgen_update": "labyrinth_bridges_to_labyrinth1_landing",
+            "target_var": { "global_val": "labyrinth_nl_new_loc" }
+          },
+          {
+            "u_location_variable": { "context_val": "player_teleport_loc" },
+            "target_params": { "om_terrain": "labyrinth_hall", "om_special": "labyrinthine_structure" },
+            "furniture": "f_scrap_antenna",
+            "target_max_radius": 24
+          },
+          { "u_teleport": { "context_val": "player_teleport_loc" }, "fail_message": "Nope!", "force": true },
+          { "math": [ "ls_exit_control_locked = 0" ] },
+          { "clear_dimension": "netherum_labyrinth2" },
+          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
+        ]
+      }
     ]
   }
 ]

@@ -49,8 +49,14 @@
 #include "weather.h"
 #include "weather_gen.h"
 
+static const ascii_art_id ascii_art_test_dialogue_npc_portrait( "test_dialogue_npc_portrait" );
+static const ascii_art_id ascii_art_test_dialogue_topic_portrait( "test_dialogue_topic_portrait" );
+
 static const bionic_id bio_ads( "bio_ads" );
 static const bionic_id bio_power_storage( "bio_power_storage" );
+
+static const character_portrait_id character_portrait_test_dialogue_npc_portrait(
+    "test_dialogue_npc_portrait" );
 
 static const efftype_id effect_currently_busy( "currently_busy" );
 static const efftype_id effect_gave_quest_item( "gave_quest_item" );
@@ -175,6 +181,29 @@ TEST_CASE( "npc_talk_start", "[npc_talk]" )
     d.add_topic( "TALK_TEST_START" );
     gen_response_lines( d, 1 );
     CHECK( d.responses[0].text == "This is a basic test response." );
+}
+
+TEST_CASE( "dialogue_ascii_portrait_selection", "[npc_talk]" )
+{
+    dialogue d;
+    npc &beta = prep_test( d );
+    REQUIRE( ascii_art_test_dialogue_npc_portrait.is_valid() );
+    REQUIRE( ascii_art_test_dialogue_topic_portrait.is_valid() );
+
+    beta.portrait_filename = character_portrait_test_dialogue_npc_portrait;
+    beta.ensure_portrait_valid();
+    CHECK( beta.portrait_filename == character_portrait_test_dialogue_npc_portrait );
+    CHECK( d.ascii_portrait_id() == ascii_art_test_dialogue_npc_portrait );
+
+    d.add_topic( "TALK_TEST_ASCII_PORTRAIT_OVERRIDE" );
+    CHECK( d.ascii_portrait_id() == ascii_art_test_dialogue_topic_portrait );
+
+    d.add_topic( "TALK_TEST_ASCII_PORTRAIT_MISSING" );
+    CHECK( d.ascii_portrait_id() == ascii_art_test_dialogue_npc_portrait );
+
+    d.topic_stack.clear();
+    beta.portrait_filename = character_portrait_id();
+    CHECK_FALSE( d.ascii_portrait_id().is_valid() );
 }
 
 TEST_CASE( "npc_talk_failures", "[npc_talk]" )

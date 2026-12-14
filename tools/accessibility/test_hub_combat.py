@@ -68,11 +68,11 @@ class CombatHubTest(unittest.TestCase):
         monster_attacks = (SRC / "mattack_actors.cpp").read_text("utf-8")
 
         self.assertIn("float Character::block_roll(", melee)
-        self.assertIn("const float block_share = last_block / ( last_block + last_dodge );", melee)
+        self.assertIn("const float block_share = block / ( block + std::max( 0.0f, last_dodge ) );", melee)
         self.assertIn("t.last_dodge + t.last_block", melee)
         self.assertIn("last_dodge = dodge;", creature)
         self.assertIn("last_block = block;", creature)
-        self.assertIn("last_hit_spread = hit_spread;", creature)
+        self.assertIn("last_hit_spread = post_dodge_hit_spread;", creature)
         self.assertIn("melee_hit_range( acc ), blockable", monster_attacks)
         self.assertIn("float monster::block_roll(", monster)
         # Keep existing native narration and distinguish blocked/dodged hits.
@@ -84,6 +84,9 @@ class CombatHubTest(unittest.TestCase):
     def test_upstream_combined_defense_feedback_is_localized(self):
         import re
 
+        def placeholders(text):
+            return sorted(re.findall(r"%(?:\d+\$)?[sdif]", text))
+
         catalog = (SRC.parent / "lang/po/accessibility/vi.po").read_text(
             encoding="utf-8")
         melee = (SRC / "melee.cpp").read_text("utf-8")
@@ -93,6 +96,9 @@ class CombatHubTest(unittest.TestCase):
             "<npcname> blocks %1$s of the attack with their %2$s!",
             "You parry %1$s of the attack with your %2$s!",
             "<npcname> parries %1$s of the attack with their %2$s!",
+            "You steer %1$s of the attack away with your %2$s!",
+            "<npcname> steers %1$s of the attack away with their %2$s!",
+            "Your melee attack against %s was fully blocked.",
             "The %s blocks the attack!",
             "The %s parries the attack!",
             "You block %s.",
@@ -109,8 +115,7 @@ class CombatHubTest(unittest.TestCase):
                 self.assertIn(entry, catalog)
                 translated = catalog.split(entry, 1)[1].split('"', 1)[0]
                 self.assertTrue(translated.strip())
-                placeholders = lambda text: sorted(
-                    re.findall(r"%(?:\d+\$)?[sdif]", text))
+
                 self.assertEqual(placeholders(message), placeholders(translated))
 
     def test_throw_wielded_never_gets_an_extra_confirmation(self):

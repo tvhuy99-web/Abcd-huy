@@ -10,9 +10,8 @@
 #include <string>
 #include <tuple>
 
-#include "action.h"
 #include "a11y_runtime.h"
-#include "a11y_semantics.h"
+#include "action.h"
 #include "activity_actor_definitions.h"
 #include "activity_handlers.h"
 #include "avatar.h"
@@ -1650,7 +1649,7 @@ void vehicle::use_nl_boiler( map &here, int p )
         charge_battery( here, total_weight / 10_gram, false );
 
         add_msg( m_good,
-                 _( "You turn the crank and the combustion chamber flashes, leaving behind not but an acrid smell." ) );
+                 _( "You turn the crank and the combustion chamber flashes, leaving behind naught but an acrid smell." ) );
     } else {
         add_msg( m_bad,
                  _( "You turn the crank and nothing happens." ) );
@@ -3073,15 +3072,18 @@ void vehicle::build_interact_menu( veh_menu &menu, map *here, const tripoint_bub
         .on_submit( [this] {
             uilist guide;
             guide.title = is_autodriving ? _( "Gesture guide: autonomous driving" ) :
-                          _( "Gesture guide: driving" );
+            _( "Gesture guide: driving" );
             int index = 0;
-            if( is_autodriving ) {
+            if( is_autodriving )
+            {
                 // Autonomous pathfinding owns all four straight one-finger
                 // swipes. Never instruct a blind driver to use them here.
-                guide.addentry( index++, true, 0, _( "Autonomous driving: four straight one-finger swipes are disabled." ) );
-            } else {
+                guide.addentry( index++, true, 0,
+                                _( "Autonomous driving: four straight one-finger swipes are disabled." ) );
+            } else
+            {
                 for( const std::string &line : std::initializer_list<std::string> {
-                    _( "Swipe one finger up: Drive forward." ),
+                _( "Swipe one finger up: Drive forward." ),
                     _( "Swipe one finger down: Drive reverse." ),
                     _( "Swipe one finger left: Steer left." ),
                     _( "Swipe one finger right: Steer right." )
@@ -3090,7 +3092,7 @@ void vehicle::build_interact_menu( veh_menu &menu, map *here, const tripoint_bub
                 }
             }
             for( const std::string &line : std::initializer_list<std::string> {
-                is_autodriving ? _( "Swipe one finger up then down: Read vehicle speed." ) :
+            is_autodriving ? _( "Swipe one finger up then down: Read vehicle speed." ) :
                 _( "Swipe one finger up then down: Increase target speed." ),
                 is_autodriving ? _( "Swipe one finger down then up: Read vehicle speed." ) :
                 _( "Swipe one finger down then up: Decrease target speed." ),
@@ -3121,7 +3123,8 @@ void vehicle::build_interact_menu( veh_menu &menu, map *here, const tripoint_bub
                 _( "Double tap three fingers: Read player information." ),
                 _( "Swipe two fingers up in a menu: Confirm the selected action." ),
                 _( "Swipe two fingers down in a menu: Go back." )
-            } ) {
+            } )
+            {
                 guide.addentry( index++, true, 0, line );
             }
             guide.query();

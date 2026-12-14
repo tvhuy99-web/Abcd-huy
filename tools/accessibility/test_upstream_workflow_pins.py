@@ -11,9 +11,18 @@ class UpstreamWorkflowActionPins(unittest.TestCase):
     def test_upstream_actions_and_fork_concurrency(self):
         expected = {
             "cmake-format.yml": ("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",),
-            "linter.yml": ("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"),
-            "post-suggestions.yml": ("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "dawidd6/action-download-artifact@a92c7ae74cf1df8810783758581e485ac3aaa309"),
-            "text-changes-analyzer.yml": ("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"),
+            "linter.yml": (
+                "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            ),
+            "post-suggestions.yml": (
+                "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "dawidd6/action-download-artifact@a92c7ae74cf1df8810783758581e485ac3aaa309",
+            ),
+            "text-changes-analyzer.yml": (
+                "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            ),
         }
         for name, actions in expected.items():
             with self.subTest(workflow=name):

@@ -677,7 +677,7 @@ class crafting_ui_impl : public cataimgui::window
         void draw_recipe_info_panel();
         bool nav_clickable( const char *label, nc_color col );
         void draw_modifier_table( const recipe &recp, const availability &avail,
-                                  int batch_size );
+                                  int batch_size, int expected_turns, float success );
         void draw_requirement_tools( const requirement_data &req, const temp_crafting_inventory &inv,
                                      int batch_size, int group_offset );
         void draw_components( const requirement_data &req,
@@ -932,7 +932,7 @@ void crafting_ui_impl::draw_category_tabs()
         if( a11y::enabled() ) {
             const std::string all_label = std::string( _( "All categories" ) ) + "###cat_reader_all";
             if( cataimgui::BeginTabItem( all_label.c_str(),
-                                        force_select_tab && reader_all_categories ) ) {
+                                         force_select_tab && reader_all_categories ) ) {
                 // BeginTabItem reports the selected tab even when nobody
                 // touched it. Do not let a stale ImGui selection undo a
                 // category chosen by a two-finger reader gesture.
@@ -1204,6 +1204,10 @@ void crafting_ui_impl::draw_recipe_info_panel()
         // Batch size for all subsequent calculations
         const int batch_size = get_batch_size();
         float region_w = ImGui::GetContentRegionAvail().x;
+        const int expected_turns = !recp.is_nested() ? crafter->expected_time_to_craft( recp,
+                                   batch_size ) / to_moves<int>( 1_turns ) : 0;
+        const float success_chance = !recp.is_nested() ? crafter->recipe_success_chance( recp ) : 0.f;
+        const float success = 100.f * success_chance;
 
         {
             // Line 2: centered source attribution
@@ -1223,11 +1227,9 @@ void crafting_ui_impl::draw_recipe_info_panel()
                     }
                 }
                 if( source_text.empty() && !recp.is_nested() ) {
-                    const float success = recp.is_nested() ? 1.f :
-                                          crafter->recipe_success_chance( recp );
                     // Confident phrases for >=60% success, uncertain for <60%
                     size_t idx = std::hash<std::string> {}( recp.ident().str() );
-                    if( success >= 0.6f ) {
+                    if( success_chance >= 0.6f ) {
                         static const std::array<std::string, 2> confident = {{
                                 translate_marker( "(\u2026as you remember it)" ),
                                 translate_marker( "(\u2026as you recall it)" ),
@@ -1296,9 +1298,6 @@ void crafting_ui_impl::draw_recipe_info_panel()
 
             // Line 3: centered natural-language stats
             if( !recp.is_nested() ) {
-                const int expected_turns = crafter->expected_time_to_craft( recp, batch_size )
-                                           / to_moves<int>( 1_turns );
-                const float success = 100.f * crafter->recipe_success_chance( recp );
                 const nc_color success_col = success < 25.f ? c_red :
                                              success < 50.f ? c_yellow :
                                              success < 75.f ? c_light_gray : c_green;
@@ -1429,7 +1428,7 @@ void crafting_ui_impl::draw_recipe_info_panel()
                 }
             }
             if( show_details ) {
-                draw_modifier_table( recp, avail, batch_size );
+                draw_modifier_table( recp, avail, batch_size, expected_turns, success );
 
                 // Practice-specific info after the modifier table
                 if( recp.is_practice() && recp.practice_data ) {
@@ -1699,7 +1698,8 @@ void crafting_ui_impl::draw_recipe_info_panel()
 // --- draw_modifier_table ---
 
 void crafting_ui_impl::draw_modifier_table( const recipe &recp,
-        const availability &avail, int batch_size )
+        const availability &avail, int batch_size,
+        int expected_turns, float success )
 {
     // Helper: time impact as percentage. Input is a time multiplier
     // (>1 = slower, <1 = faster). Shows "+50%" (red) or "-20%" (green).
@@ -2015,8 +2015,6 @@ void crafting_ui_impl::draw_modifier_table( const recipe &recp,
 
         // Total time
         {
-            const int expected_turns = crafter->expected_time_to_craft( recp, batch_size )
-                                       / to_moves<int>( 1_turns );
             ImGui::TableNextColumn();
             ImGui::TextColored( cataimgui::imvec4_from_color( c_cyan ), "%s",
                                 to_string( time_duration::from_turns( expected_turns ) ).c_str() );
@@ -2024,7 +2022,6 @@ void crafting_ui_impl::draw_modifier_table( const recipe &recp,
 
         // Total success + catastrophic failure stacked in Eff. skill cell
         {
-            float success = 100.f * crafter->recipe_success_chance( recp );
             nc_color success_col = success < 25.f ? c_red :
                                    success < 50.f ? c_yellow :
                                    success < 75.f ? c_light_gray : c_green;
@@ -2734,7 +2731,7 @@ static void append_reader_requirement_nodes( std::vector<a11y::semantic_node> &n
         const temp_crafting_inventory &inventory,
         const std::function<bool( const item & )> &filter, int batch )
 {
-    const auto add_node = [&]( const std::string &id, const std::string &label ) {
+    const auto add_node = [&]( const std::string & id, const std::string & label ) {
         a11y::semantic_node node;
         node.id = id;
         node.role = "button";
@@ -2805,7 +2802,7 @@ static bool reader_requirement_detail( const requirement_data &requirements,
                                        const std::string &kind, std::size_t group_want,
                                        std::size_t alt_want, std::string &label, itype_id &type )
 {
-    const auto pick = [&]( const auto &groups, const auto &type_of ) {
+    const auto pick = [&]( const auto & groups, const auto & type_of ) {
         std::size_t group_index = 0;
         for( const auto &group : groups ) {
             if( group_index == group_want ) {
@@ -2830,12 +2827,12 @@ static bool reader_requirement_detail( const requirement_data &requirements,
         } );
     }
     if( kind == "tool" ) {
-        return pick( requirements.get_tools(), []( const tool_comp &alternative ) {
+        return pick( requirements.get_tools(), []( const tool_comp & alternative ) {
             return alternative.type;
         } );
     }
     if( kind == "component" ) {
-        return pick( requirements.get_components(), []( const item_comp &alternative ) {
+        return pick( requirements.get_components(), []( const item_comp & alternative ) {
             return alternative.type;
         } );
     }
@@ -3100,7 +3097,7 @@ a11y::semantic_snapshot crafting_ui_impl::reader_snapshot( const input_context &
                     const int expected_turns = crafter->expected_time_to_craft(
                                                    rec, reader_detail_quantity ) / to_moves<int>( 1_turns );
                     name.value += ". " + string_format( _( "Estimated time: %s" ),
-                                                         approx_craft_time( expected_turns ) );
+                                                        approx_craft_time( expected_turns ) );
                 }
                 name.actions = { "focus", "read_detail" };
                 detail.push_back( std::move( name ) );
@@ -3111,8 +3108,8 @@ a11y::semantic_snapshot crafting_ui_impl::reader_snapshot( const input_context &
                 // not a button named "Description" or "Read details".
                 // Its text is already available for ordinary swipe focus.
                 const std::string expected_detail_key = rec.ident().str() + ":" +
-                        std::to_string( reader_detail_quantity ) + ":" +
-                        std::to_string( detail::get_current_language_version() );
+                                                        std::to_string( reader_detail_quantity ) + ":" +
+                                                        std::to_string( detail::get_current_language_version() );
                 if( reader_detail_key == expected_detail_key && reader_detail_crafter == crafter ) {
                     intro.label = full_recipe_detail_text( rec, reader_detail_quantity );
                 }
@@ -3200,7 +3197,7 @@ a11y::semantic_snapshot crafting_ui_impl::reader_snapshot( const input_context &
                 const auto requirement = rec.get_character_requirements().find( stat );
                 if( requirement != rec.get_character_requirements().end() ) {
                     stats += character_requirement_text( stat, requirement->second,
-                                                        crafter->get_primary_stat_value( stat ) ) + "\n";
+                                                         crafter->get_primary_stat_value( stat ) ) + "\n";
                 }
             }
             a11y::append_document( documents, "craft:stats", _( "Character requirements:" ), stats );
@@ -3243,18 +3240,19 @@ a11y::semantic_snapshot crafting_ui_impl::reader_snapshot( const input_context &
                                                      per_batch * manual_batch );
                 }
                 if( rec.has_byproduct_group() ) {
-                    byproduct_text += _( "Also produces items from a byproduct group; the exact items are generated when the craft finishes." );
+                    byproduct_text +=
+                        _( "Also produces items from a byproduct group; the exact items are generated when the craft finishes." );
                 }
                 a11y::append_document( documents, "craft:byproducts", _( "Byproducts" ), byproduct_text );
             }
             if( rec.has_steps() ) {
                 const crafting_cost_context cost{ crafter->book_bonuses_nearby(),
-                                                   compute_tool_speeds( rec, *crafter ) };
+                                                  compute_tool_speeds( rec, *crafter ) };
                 for( std::size_t i = 0; i < rec.steps().size(); ++i ) {
                     const recipe_step &step = rec.steps()[i];
                     const std::string prefix = "craft:step:" + std::to_string( i );
                     const time_duration time = time_duration::from_moves( static_cast<int64_t>(
-                                          rec.step_budget_moves( *crafter, i, manual_batch, cost ) ) );
+                                                   rec.step_budget_moves( *crafter, i, manual_batch, cost ) ) );
                     a11y::append_document( documents, prefix, step.name.translated(),
                                            step.name.translated() + "\n" + to_string( time ) + "\n" +
                                            display::activity_level_str( step.exertion ) );
@@ -3264,7 +3262,7 @@ a11y::semantic_snapshot crafting_ui_impl::reader_snapshot( const input_context &
             }
             const character_resource_costs &resources = rec.get_character_resources();
             std::string resource_text;
-            const auto add_resource = [&]( int amount, int have, const std::string &name ) {
+            const auto add_resource = [&]( int amount, int have, const std::string & name ) {
                 if( amount != 0 ) {
                     resource_text += string_format( _( "%1$s: need %2$d; available %3$d." ),
                                                     name, amount * manual_batch, have ) + "\n";
@@ -3330,7 +3328,7 @@ std::optional<std::string> crafting_ui_impl::reader_intent( const a11y::semantic
                 // closes the editor once the value is applied.
                 int quantity = 0;
                 const std::from_chars_result parsed = std::from_chars( intent.value.data(),
-                        intent.value.data() + intent.value.size(), quantity );
+                                                      intent.value.data() + intent.value.size(), quantity );
                 if( parsed.ec != std::errc() || parsed.ptr != intent.value.data() + intent.value.size() ||
                     quantity < 1 || quantity > 50 ) {
                     a11y::android::status( "invalid_value", &intent );
@@ -3347,7 +3345,7 @@ std::optional<std::string> crafting_ui_impl::reader_intent( const a11y::semantic
                 const std::string suffix = intent.node.substr(
                                                std::string( "craft:detail:qty:" ).size() );
                 const std::from_chars_result parsed = std::from_chars( suffix.data(),
-                        suffix.data() + suffix.size(), quantity );
+                                                      suffix.data() + suffix.size(), quantity );
                 if( parsed.ec == std::errc() && parsed.ptr == suffix.data() + suffix.size() &&
                     quantity >= 1 && quantity <= 10 ) {
                     reader_detail_quantity = quantity;
@@ -3388,9 +3386,9 @@ std::optional<std::string> crafting_ui_impl::reader_intent( const a11y::semantic
                 std::size_t group = 0;
                 std::size_t alt = 0;
                 const std::from_chars_result parsed_group = std::from_chars(
-                        rest.data() + first + 1, rest.data() + second, group );
+                            rest.data() + first + 1, rest.data() + second, group );
                 const std::from_chars_result parsed_alt = std::from_chars(
-                        rest.data() + second + 1, rest.data() + rest.size(), alt );
+                            rest.data() + second + 1, rest.data() + rest.size(), alt );
                 if( parsed_group.ec != std::errc() || parsed_alt.ec != std::errc() ) {
                     return "TIMEOUT";
                 }
@@ -3473,8 +3471,9 @@ std::optional<std::string> crafting_ui_impl::reader_intent( const a11y::semantic
     }
     if( intent.node == "craft:batch" && intent.action == "set_text" ) {
         int quantity = 0;
-        const std::from_chars_result parsed = std::from_chars( intent.value.data(), intent.value.data() + intent.value.size(),
-                                            quantity );
+        const std::from_chars_result parsed = std::from_chars( intent.value.data(),
+                                              intent.value.data() + intent.value.size(),
+                                              quantity );
         if( parsed.ec != std::errc() || parsed.ptr != intent.value.data() + intent.value.size() ||
             quantity < 1 || quantity > 50 || line < 0 ||
             static_cast<std::size_t>( line ) >= current.size() || current[line]->is_nested() ) {
@@ -4049,7 +4048,7 @@ std::pair<Character *, const recipe *> select_crafter_and_crafting_recipe( int &
     ctxt.set_timeout( 10 );
     impl.set_input_context( &ctxt );
     a11y::screen_scope reader( &ctxt, "crafting",
-    [&]( const a11y::semantic_intent &intent ) {
+    [&]( const a11y::semantic_intent & intent ) {
         return impl.reader_intent( intent, ctxt );
     } );
 

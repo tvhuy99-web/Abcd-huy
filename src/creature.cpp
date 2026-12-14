@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <functional>
+#include <limits>
 #include <map>
 #include <memory>
 #include <optional>
@@ -32,6 +33,7 @@
 #include "damage.h"
 #include "debug.h"
 #include "effect.h"
+#include "enum_conversions.h"
 #include "enum_traits.h"
 #include "enums.h"
 #include "event.h"
@@ -1105,40 +1107,35 @@ int Creature::deal_melee_attack( Creature *source, int hitroll, bool allow_block
 {
 
     const float dodge = dodge_roll();
-    float block = 0.0f;
-    if( allow_block ) {
-        block = block_roll( source );
-    }
     on_try_dodge();
 
-    int hit_spread = hitroll - dodge - block - size_melee_penalty();
-
-    add_msg_debug( debugmode::DF_CREATURE, "Base hitroll %d",
-                   hitroll );
-    add_msg_debug( debugmode::DF_CREATURE, "Dodge roll %.1f",
-                   dodge );
-    add_msg_debug( debugmode::DF_CREATURE, "Block roll %.1f",
-                   block );
+    int post_dodge_hit_spread = hitroll - dodge - size_melee_penalty();
+    float block = 0.0f;
 
     if( has_flag( mon_flag_IMMOBILE ) || has_flag( json_flag_CANNOT_MOVE ) ) {
         // Under normal circumstances, even a clumsy person would
         // not miss a turret.  It should, however, be possible to
         // miss a smaller target, especially when wielding a
         // clumsy weapon or when severely encumbered.
-        hit_spread += 40;
+        post_dodge_hit_spread += 40;
+    }
+
+    if( allow_block && source != nullptr && melee_attack_hit( post_dodge_hit_spread ) ) {
+        block = block_roll( source );
     }
 
     last_dodge = dodge;
     last_block = block;
-    last_hit_spread = hit_spread;
+    last_hit_spread = post_dodge_hit_spread;
 
     // If attacker missed call targets on_dodge event
-    if( dodge > 0.0 && hit_spread <= 0 && source != nullptr && !source->is_hallucination() ) {
+    if( dodge > 0.0 && post_dodge_hit_spread <= 0 && source != nullptr &&
+        !source->is_hallucination() ) {
         on_dodge( source, source->get_melee() );
     }
     add_msg_debug( debugmode::DF_CREATURE, "Final hitspread %d",
-                   hit_spread );
-    return hit_spread;
+                   post_dodge_hit_spread );
+    return post_dodge_hit_spread;
 }
 
 // max chance to deflect a head/torso hit
@@ -1254,7 +1251,14 @@ void Creature::deal_melee_hit( Creature *source, int hit_spread, bool critical_h
     d.mult_damage( melee_damage_mult( hit_spread ), true ); // partial dodge
     bodypart_id bp_hit = bp == nullptr ? select_body_part( -1, -1, source->can_attack_high(),
                          hit_spread ) : *bp;
+    const float pre_block_dmg = d.total_damage();
     const bool blocked = block_hit( source, bp_hit, d );
+    if( pre_block_dmg > std::numeric_limits<float>::epsilon() &&
+        d.total_damage() <= std::numeric_limits<float>::epsilon() ) {
+        dealt_dam.bp_hit = bp_hit;
+        dealt_dam.fully_blocked = true;
+        return;
+    }
     if( !blocked ) {
         const bodypart_id initial_bp = bp_hit;
         bp_hit = deflect_hit_part( bp_hit, source->can_attack_high() );
@@ -1472,7 +1476,7 @@ projectile_attack_results Creature::select_body_part_projectile_attack(
         ret.bp_hit = get_anatomy()->select_body_part_projectile_attack( -0.5, 1.5, hit_value );
         crit_mod = get_crit_factor( ret.bp_hit );
         fatal_hit = ret.max_damage * crit_multiplier > get_hp_max( ret.bp_hit );
-        ret.is_headshot = ret.bp_hit.id() == body_part_head;
+        ret.is_headshot = ret.bp_hit.id()->has_type( bp_type::head );
     }
 
     if( magic ) {
@@ -1742,9 +1746,9 @@ void Creature::deal_projectile_attack( map *here, Creature *source, dealt_projec
         // low-damage ammunition and armor without changing ballistics.
         a11y::android::diagnostic_event( "COMBAT_BALLISTIC",
                                          string_format( "target_monster=%d aim=%.3f hit_multiplier=%.3f raw=%.1f after_accuracy=%.1f post_armor=%d hp_after=%d",
-                                                        is_monster() ? 1 : 0, goodhit, hit_selection.damage_mult,
-                                                        static_cast<double>( proj.impact.total_damage() ),
-                                                        impact_after_accuracy, total_dam, get_hp() ) );
+                                                 is_monster() ? 1 : 0, goodhit, hit_selection.damage_mult,
+                                                 static_cast<double>( proj.impact.total_damage() ),
+                                                 impact_after_accuracy, total_dam, get_hp() ) );
     }
 
     if( print_messages ) {
@@ -1944,7 +1948,8 @@ bool Creature::stumble_invis( const Creature &player, const bool stumblemsg )
     }
     if( stumblemsg ) {
         const bool player_sees = player.sees( here, *this );
-        add_msg( m_bad, _( "%s stumbles into you!" ), player_sees ? this->disp_name( true ) : _( "Something" ) );
+        add_msg( m_bad, _( "%s stumbles into you!" ),
+                 player_sees ? this->disp_name( true ) : _( "Something" ) );
     }
     add_effect( effect_stumbled_into_invisible, 6_seconds );
     // Mark last known location, or extend duration if exists
@@ -3252,6 +3257,19 @@ std::vector<bodypart_id> Creature::get_all_body_parts_of_type(
     }
 
     return bodyparts;
+}
+
+bodypart_id Creature::get_only_body_part_of_type( bp_type part_type ) const
+{
+    const std::vector<bodypart_id> all_parts = get_all_body_parts_of_type( part_type );
+
+    if( all_parts.size() != 1 ) {
+        debugmsg( "get_only_body_part_of_type( %s ) was called, but '%s' has %d bodyparts of this type",
+                  io::enum_to_string( part_type ), get_name(), all_parts.size() );
+        return bodypart_str_id::NULL_ID();
+    }
+
+    return all_parts.front();
 }
 
 bodypart_id Creature::get_random_body_part_of_type( bp_type part_type ) const

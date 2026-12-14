@@ -608,9 +608,13 @@ struct vehicle_part {
         int fake_protrusion_on = -1; // NOLINT(cata-serialize)
         bool has_fake = false; // NOLINT(cata-serialize)
         int fake_part_at = -1; // NOLINT(cata-serialize)
+        bool is_active_fake_next = false; // NOLINT(cata-serialize)
 
         bool is_real_or_active_fake() const {
             return !is_fake || is_active_fake;
+        }
+        bool is_real_or_projected_active_fake() const {
+            return !is_fake || is_active_fake_next;
         }
 };
 
@@ -1104,7 +1108,7 @@ class vehicle
         bool handle_potential_theft( Character const &you, bool check_only = false, bool prompt = true );
         // project a tileray forward to predict obstacles
         std::set<point_abs_ms> immediate_path( map *here, const units::angle &rotate = 0_degrees,
-                                                int requested_distance = 0, bool reverse = false );
+                                               int requested_distance = 0, bool reverse = false );
         std::set<point_abs_ms> collision_check_points; // NOLINT(cata-serialize)
         // A spoken warning is emitted once for a continuing braking event,
         // not on every physics update while a vehicle is still moving.
@@ -2442,6 +2446,9 @@ class vehicle
         // Updates active state on all fake_mounts based on whether they can fill a gap
         // map.cpp calls this in displace_vehicle
         void update_active_fakes();
+        //Evaluates which fake parts will be active after the pending move/turn
+        // (using precalc[1]) without mutating the current precalc[0] is_active_fake state.
+        void update_projected_active_fakes();
 
         /**
         * Generate the corresponding item from this vehicle part. It includes
