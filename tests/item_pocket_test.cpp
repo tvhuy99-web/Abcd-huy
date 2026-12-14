@@ -3085,3 +3085,36 @@ TEST_CASE( "unload_from_spillable_container", "[item][pocket]" )
     }
 }
 
+TEST_CASE( "pocket_automatic_settings_are_independent", "[pocket][favorite]" )
+{
+    item_pocket::favorite_settings first;
+    item_pocket::favorite_settings second;
+
+    CHECK_FALSE( first.is_disabled() );
+    CHECK( first.is_unloadable() );
+    first.set_disabled( !first.is_disabled() );
+    CHECK( first.is_disabled() );
+    CHECK( first.is_unloadable() );
+    first.set_unloadable( !first.is_unloadable() );
+    CHECK( first.is_disabled() );
+    CHECK_FALSE( first.is_unloadable() );
+    CHECK_FALSE( second.is_disabled() );
+    CHECK( second.is_unloadable() );
+
+    // Clearing filters does not silently reset these two settings.
+    first.set_priority( 8 );
+    first.clear();
+    CHECK( first.priority() == 0 );
+    CHECK( first.is_disabled() );
+    CHECK_FALSE( first.is_unloadable() );
+
+    second = first;
+    CHECK( second.is_disabled() );
+    CHECK_FALSE( second.is_unloadable() );
+    first.set_disabled( !first.is_disabled() );
+    first.set_unloadable( !first.is_unloadable() );
+    CHECK_FALSE( first.is_disabled() );
+    CHECK( first.is_unloadable() );
+    CHECK( second.is_disabled() );
+    CHECK_FALSE( second.is_unloadable() );
+}
