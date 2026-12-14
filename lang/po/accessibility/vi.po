@@ -9355,3 +9355,15 @@ msgstr "Bạn nhanh chóng vượt qua một cơn buồn nôn thoáng qua."
 
 msgid "You feel nauseated."
 msgstr "Bạn cảm thấy buồn nôn."
+
+msgid "Axe Throwing"
+msgstr "Ném rìu"
+
+msgid "Knife throwing just wasn't a cool enough of a hobby for you.  Landing a stick on a zombie might be a tad harder than plywood targets."
+msgstr "Bạn thấy sở thích ném dao vẫn chưa đủ ngầu. Ném rìu cắm trúng xác sống có lẽ khó hơn ném vào bia gỗ dán."
+
+msgid "Home Canning"
+msgstr "Đóng hộp thực phẩm tại nhà"
+
+msgid "Whether it was something practiced in your family or something you took up to extend the shelf life of your groceries, you know how to preserve produce and meat in cans or mason jars.  With the electricity down and refrigerators dead, saying your skills could come in handy is an understatement."
+msgstr "Dù là truyền thống gia đình hay kỹ năng bạn học để kéo dài thời hạn bảo quản thực phẩm, bạn biết cách bảo quản rau quả và thịt trong hộp hoặc lọ thủy tinh. Khi điện đã mất và tủ lạnh ngừng hoạt động, kỹ năng của bạn sẽ vô cùng hữu ích."
