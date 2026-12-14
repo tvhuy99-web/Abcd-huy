@@ -59,7 +59,11 @@
               },
               { "math": [ "ls_exit_control_locked = 1" ] },
               { "run_eocs": "EOC_LS_unlock_terminal", "time_in_future": "24 hours" },
-              { "u_teleport": { "global_val": "original_labyrinth_portal_loc" }, "fail_message": "Nope!", "force": true },
+              {
+                "u_teleport": { "global_val": "original_labyrinth_portal_loc" },
+                "fail_message": "Nope!",
+                "force": true
+              },
               { "run_eocs": [ "EOC_LS_ROLL_FOR_STRING_DIMENSION_ENCOUNTER" ] },
               { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
             ]
@@ -130,7 +134,11 @@
                 "target_max_radius": 24,
                 "x_adjust": 1
               },
-              { "u_teleport": { "global_val": "original_labyrinth_portal_loc" }, "fail_message": "Nope!", "force": true },
+              {
+                "u_teleport": { "global_val": "original_labyrinth_portal_loc" },
+                "fail_message": "Nope!",
+                "force": true
+              },
               { "alter_timed_events": "string_dimension_lights_on" },
               { "run_eocs": [ "EOC_LS_ROLL_FOR_STRING_DIMENSION_ENCOUNTER" ] },
               { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
@@ -374,11 +382,7 @@
       {
         "if": { "current_dimension": { "u_val": "player_location_temp_labyrinth_return_dimension" } },
         "then": [
-          {
-            "u_teleport": { "u_val": "player_location_temp_labyrinth_return_loc" },
-            "fail_message": "Nope!",
-            "force": true
-          },
+          { "u_teleport": { "u_val": "player_location_temp_labyrinth_return_loc" }, "fail_message": "Nope!", "force": true },
           { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS_WEAK" }
         ]
       }
@@ -2042,7 +2046,10 @@
             "x_adjust": 1,
             "y_adjust": -1
           },
-          { "mapgen_update": "teleport_labyrinth1_to_bridges", "target_var": { "context_val": "player_teleport_loc" } },
+          {
+            "mapgen_update": "teleport_labyrinth1_to_bridges",
+            "target_var": { "context_val": "player_teleport_loc" }
+          },
           { "u_teleport": { "context_val": "player_teleport_loc" }, "fail_message": "Nope!", "force": true },
           { "math": [ "ls_exit_control_locked = 0" ] },
           { "clear_dimension": "netherum_labyrinth" },

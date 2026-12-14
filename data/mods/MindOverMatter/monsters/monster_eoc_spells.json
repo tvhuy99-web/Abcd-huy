@@ -700,12 +700,7 @@
         "fail_message": "Nothing seems to change.",
         "success_message": "Your surroundings warp and fold into the recesses of the world you know."
       },
-      {
-        "if": { "current_dimension": "default" },
-        "then": [
-          { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS" }
-        ]
-      }
+      { "if": { "current_dimension": "default" }, "then": [ { "run_eocs": "EOC_DIMENSION_TELE_SICKNESS" } ] }
     ]
   },
   {
