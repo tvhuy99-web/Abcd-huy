@@ -13,6 +13,9 @@
 #include <tuple>
 #include <type_traits>
 
+#include "a11y_android.h"
+#include "a11y_runtime.h"
+#include "a11y_semantics.h"
 #include "avatar.h"
 #include "cata_imgui.h"
 #include "character.h"
@@ -49,6 +52,38 @@ static const flag_id json_flag_MAG_EJECT( "MAG_EJECT" );
 
 namespace
 {
+// The stored pickup flag is inverted; the stored unload flag is not.
+// Keep every spoken value and outcome derived from the actual pocket.
+static std::string pocket_toggle_value( bool enabled )
+{
+    return enabled ? _( "Currently on" ) : _( "Currently off" );
+}
+
+static std::string pocket_pickup_feedback( const item_pocket::favorite_settings &settings )
+{
+    return string_format( _( "Pocket auto pickup: %s." ),
+                          pocket_toggle_value( !settings.is_disabled() ) );
+}
+
+static std::string pocket_unload_feedback( const item_pocket::favorite_settings &settings )
+{
+    return string_format( _( "Pocket auto unload: %s." ),
+                          pocket_toggle_value( settings.is_unloadable() ) );
+}
+
+static std::string pocket_state_summary( const item_pocket::favorite_settings &settings )
+{
+    return pocket_pickup_feedback( settings ) + " " + pocket_unload_feedback( settings ) +
+           " " + string_format( _( "Pocket priority: %d." ), settings.priority() );
+}
+
+static void speak_pocket_change( const std::string &message )
+{
+    if( a11y::enabled() ) {
+        a11y::android::announce( message, 1 );
+    }
+}
+
 class pocket_favorite_callback : public uilist_callback
 {
     private:
@@ -67,6 +102,11 @@ class pocket_favorite_callback : public uilist_callback
         void move_item( uilist *menu, item_pocket *selected_pocket );
 
         void refresh_columns( uilist *menu );
+        item_pocket *pocket_at( int index ) const;
+        void refresh_reader_values( uilist *menu ) const;
+        bool handle_action( const input_context &ctxt, const std::string &action, uilist *menu );
+        std::string action_value( const std::string &action,
+                                  const item_pocket::favorite_settings &settings ) const;
 
         void add_pockets( item_location il, uilist &pocket_selector, const std::string &depth );
     public:
@@ -79,8 +119,78 @@ class pocket_favorite_callback : public uilist_callback
                              ImGui::GetMainViewport()->Size.x - ( 50 * ImGui::CalcTextSize( "X" ).x ) );
         }
         bool key( const input_context &, const input_event &event, int entnum, uilist *menu ) override;
+        void describe_accessibility_action( const std::string &action, int selected,
+                                            a11y::semantic_node &node ) const override;
 };
 } // namespace
+
+item_pocket *pocket_favorite_callback::pocket_at( int index ) const
+{
+    if( index < 0 || static_cast<size_t>( index ) >= saved_pockets.size() ) {
+        return nullptr;
+    }
+    item_pocket *pocket = std::get<0>( saved_pockets[index] );
+    if( pocket == nullptr || ( pocket->get_pocket_data() &&
+                               !pocket->is_type( pocket_type::CONTAINER ) ) ) {
+        return nullptr;
+    }
+    return pocket;
+}
+
+std::string pocket_favorite_callback::action_value( const std::string &action,
+        const item_pocket::favorite_settings &settings ) const
+{
+    if( action == "FAV_AUTO_PICKUP" ) {
+        return pocket_toggle_value( !settings.is_disabled() );
+    }
+    if( action == "FAV_AUTO_UNLOAD" ) {
+        return pocket_toggle_value( settings.is_unloadable() );
+    }
+    if( action == "FAV_WHITELIST" || action == "FAV_BLACKLIST" ) {
+        return ( action == "FAV_WHITELIST" ) == whitelist ?
+               _( "Active pocket filter list" ) : _( "Inactive pocket filter list" );
+    }
+    if( action == "FAV_ITEM" || action == "FAV_CATEGORY" ) {
+        return whitelist ? _( "Editing pocket allow list" ) : _( "Editing pocket block list" );
+    }
+    if( action == "FAV_PRIORITY" ) {
+        return string_format( _( "Pocket priority: %d." ), settings.priority() );
+    }
+    if( action == "FAV_SAVE_PRESET" || action == "FAV_APPLY_PRESET" ||
+        action == "FAV_DEL_PRESET" ) {
+        return settings.get_preset_name().has_value() ?
+               string_format( _( "Current pocket preset: %s." ), settings.get_preset_name().value() ) :
+               _( "No current pocket preset." );
+    }
+    return {};
+}
+
+void pocket_favorite_callback::describe_accessibility_action( const std::string &action,
+        int selected, a11y::semantic_node &node ) const
+{
+    if( action.rfind( "FAV_", 0 ) != 0 ) {
+        return;
+    }
+    const item_pocket *pocket = pocket_at( selected );
+    if( pocket == nullptr ) {
+        node.enabled = false;
+        node.actions = { "focus" };
+        node.disabled_reason = _( "Select a pocket first." );
+        return;
+    }
+    node.value = action_value( action, pocket->settings );
+}
+
+void pocket_favorite_callback::refresh_reader_values( uilist *menu ) const
+{
+    for( size_t i = 0; i < menu->entries.size() && i < saved_pockets.size(); ++i ) {
+        const item_pocket *pocket = pocket_at( static_cast<int>( i ) );
+        if( pocket != nullptr ) {
+            // A preset, reset, or move may change several published values.
+            menu->entries[i].a11y_value = pocket_state_summary( pocket->settings );
+        }
+    }
+}
 
 void pocket_favorite_callback::refresh( uilist *menu )
 {
@@ -170,6 +280,7 @@ void pocket_favorite_callback::add_pockets( item_location il,
                                   vol_to_info( "", "", it_pocket->volume_capacity() ).sValue ) );
         // pocket number is displayed from 1 stored from 0
         saved_pockets.emplace_back( it_pocket, pocket_num - 1, item_entry, il );
+        pocket_selector.entries.back().a11y_value = pocket_state_summary( it_pocket->settings );
         pocket_num++;
 
         // display the items
@@ -301,38 +412,33 @@ void pocket_favorite_callback::move_item( uilist *menu, item_pocket *selected_po
 }
 
 bool pocket_favorite_callback::key( const input_context &ctxt, const input_event &event, int,
-                                    uilist *menu )
+                                     uilist *menu )
 {
-    item_pocket *selected_pocket = nullptr;
-    int i = 0;
-    int pocket_num = 0;
-    for( std::tuple<item_pocket *, int, uilist_entry *, item_location> &pocket_val : saved_pockets ) {
-        item_pocket *pocket = std::get<0>( pocket_val );
-        if( pocket == nullptr || ( pocket->get_pocket_data()  &&
-                                   !pocket->is_type( pocket_type::CONTAINER ) ) ) {
-            ++i;
-            continue;
-        }
-
-        if( i == menu->selected ) {
-            selected_pocket = pocket;
-            pocket_num = std::get<1>( pocket_val ) + 1;
-            break;
-        }
-        ++i;
+    const bool handled = handle_action( ctxt, ctxt.input_to_action( event ), menu );
+    if( handled ) {
+        refresh_reader_values( menu );
     }
+    return handled;
+}
+
+bool pocket_favorite_callback::handle_action( const input_context &ctxt, const std::string &action,
+        uilist *menu )
+{
+    item_pocket *selected_pocket = pocket_at( menu->selected );
     if( selected_pocket == nullptr ) {
         return false;
     }
+    const int pocket_num = std::get<1>( saved_pockets[menu->selected] ) + 1;
 
     const std::string remove_prefix = "<color_light_red>-</color> ";
     const std::string add_prefix = "<color_green>+</color> ";
-    const std::string &action = ctxt.input_to_action( event );
     if( action == "FAV_WHITELIST" ) {
         whitelist = true;
+        speak_pocket_change( _( "Editing pocket allow list" ) );
         return true;
     } else if( action == "FAV_BLACKLIST" ) {
         whitelist = false;
+        speak_pocket_change( _( "Editing pocket block list" ) );
         return true;
     } else if( action == "FAV_PRIORITY" ) {
         number_input_popup<int> popup( 34, selected_pocket->settings.priority(), _( "Enter Priority" ) );
@@ -340,15 +446,18 @@ bool pocket_favorite_callback::key( const input_context &ctxt, const input_event
         if( !popup.cancelled() ) {
             selected_pocket->settings.set_priority( ret );
             selected_pocket->settings.set_was_edited();
+            speak_pocket_change( action_value( action, selected_pocket->settings ) );
         }
         return true;
     } else if( action == "FAV_AUTO_PICKUP" ) {
         selected_pocket->settings.set_disabled( !selected_pocket->settings.is_disabled() );
         selected_pocket->settings.set_was_edited();
+        speak_pocket_change( pocket_pickup_feedback( selected_pocket->settings ) );
         return true;
     } else if( action == "FAV_AUTO_UNLOAD" ) {
         selected_pocket->settings.set_unloadable( !selected_pocket->settings.is_unloadable() );
         selected_pocket->settings.set_was_edited();
+        speak_pocket_change( pocket_unload_feedback( selected_pocket->settings ) );
         return true;
     } else if( action == "FAV_MOVE_ITEM" ) {
         move_item( menu, selected_pocket );
@@ -389,9 +498,11 @@ bool pocket_favorite_callback::key( const input_context &ctxt, const input_event
 
         for( const std::pair<itype_id, std::string> &it : listed_names ) {
             selector_menu.addentry( remove_prefix + it.second );
+            selector_menu.entries.back().a11y_value = _( "Remove from the active pocket list" );
         }
         for( const std::pair<itype_id, std::string> &it : nearby_names ) {
             selector_menu.addentry( add_prefix + it.second );
+            selector_menu.entries.back().a11y_value = _( "Add to the active pocket list" );
         }
         if( selector_menu.entries.empty() ) {
             popup( std::string( _( "No nearby items would fit here." ) ), PF_GET_KEY );
@@ -424,6 +535,10 @@ bool pocket_favorite_callback::key( const input_context &ctxt, const input_event
                 selected_pocket->settings.blacklist_item( selected_id );
             }
             selected_pocket->settings.set_was_edited();
+            const bool listed = listed_itypes.count( selected_id ) != 0;
+            speak_pocket_change( string_format( listed ? _( "%s added to the active pocket list." ) :
+                                                _( "%s removed from the active pocket list." ),
+                                                selected_id->nname( 1 ) ) );
         }
 
         return true;
@@ -450,6 +565,8 @@ bool pocket_favorite_callback::key( const input_context &ctxt, const input_event
             const bool in_list = listed_cat.count( cat.get_id() );
             const std::string &prefix = in_list ? remove_prefix : add_prefix;
             selector_menu.addentry( prefix + cat.name_header() );
+            selector_menu.entries.back().a11y_value = in_list ?
+                    _( "Remove from the active pocket list" ) : _( "Add to the active pocket list" );
         }
         selector_menu.query();
 
@@ -461,6 +578,10 @@ bool pocket_favorite_callback::key( const input_context &ctxt, const input_event
                 selected_pocket->settings.blacklist_category( id );
             }
             selected_pocket->settings.set_was_edited();
+            const bool listed = listed_cat.count( id ) != 0;
+            speak_pocket_change( string_format( listed ? _( "%s added to the active pocket list." ) :
+                                                _( "%s removed from the active pocket list." ),
+                                                all_cat.at( selector_menu.ret ).name_header() ) );
         }
         return true;
     } else if( action == "FAV_SAVE_PRESET" ) {
@@ -493,6 +614,8 @@ bool pocket_favorite_callback::key( const input_context &ctxt, const input_event
 
         if( selector_menu.ret >= 0 ) {
             selected_pocket->settings = item_pocket::pocket_presets[selector_menu.ret];
+            speak_pocket_change( _( "Pocket preset applied." ) + std::string( " " ) +
+                                 pocket_state_summary( selected_pocket->settings ) );
         }
         return true;
     } else if( action == "FAV_DEL_PRESET" ) {
@@ -522,92 +645,39 @@ bool pocket_favorite_callback::key( const input_context &ctxt, const input_event
         if( modified ) {
             selected_pocket->settings.set_was_edited();
         }
+        speak_pocket_change( modified ? _( "Pocket contents added to the allow list." ) :
+                             _( "No new pocket contents to add to the allow list." ) );
         return true;
     } else if( action == "FAV_CLEAR" ) {
         if( query_yn( _( "Are you sure you want to clear settings for pocket %d?" ), pocket_num ) ) {
             selected_pocket->settings.clear();
             selected_pocket->settings.set_was_edited();
+            // clear() resets filters, preset name and priority, not the toggles.
+            speak_pocket_change( _( "Pocket filters and priority cleared." ) + std::string( " " ) +
+                                 pocket_state_summary( selected_pocket->settings ) );
         }
         return true;
     } else if( action == "FAV_CONTEXT_MENU" ) {
         uilist cmenu( _( "Action to take on this pocket" ), {} );
-        cmenu.addentry( 0, true, inp_mngr.get_first_char_for_action( "FAV_MOVE_ITEM", "INVENTORY" ),
-                        ctxt.get_action_name( "FAV_MOVE_ITEM" ) );
-        cmenu.addentry( 1, true, inp_mngr.get_first_char_for_action( "FAV_ITEM", "INVENTORY" ),
-                        ctxt.get_action_name( "FAV_ITEM" ) );
-        cmenu.addentry( 2, true, inp_mngr.get_first_char_for_action( "FAV_CATEGORY", "INVENTORY" ),
-                        ctxt.get_action_name( "FAV_CATEGORY" ) );
-        cmenu.addentry( 3, true, inp_mngr.get_first_char_for_action( "FAV_WHITELIST", "INVENTORY" ),
-                        ctxt.get_action_name( "FAV_WHITELIST" ) );
-        cmenu.addentry( 4, true, inp_mngr.get_first_char_for_action( "FAV_BLACKLIST", "INVENTORY" ),
-                        ctxt.get_action_name( "FAV_BLACKLIST" ) );
-        cmenu.addentry( 5, true, inp_mngr.get_first_char_for_action( "FAV_PRIORITY", "INVENTORY" ),
-                        ctxt.get_action_name( "FAV_PRIORITY" ) );
-        cmenu.addentry( 6, true, inp_mngr.get_first_char_for_action( "FAV_AUTO_PICKUP", "INVENTORY" ),
-                        ctxt.get_action_name( "FAV_AUTO_PICKUP" ) );
-        cmenu.addentry( 7, true, inp_mngr.get_first_char_for_action( "FAV_AUTO_UNLOAD", "INVENTORY" ),
-                        ctxt.get_action_name( "FAV_AUTO_UNLOAD" ) );
-        cmenu.addentry( 8, true, inp_mngr.get_first_char_for_action( "FAV_SAVE_PRESET", "INVENTORY" ),
-                        ctxt.get_action_name( "FAV_SAVE_PRESET" ) );
-        cmenu.addentry( 9, true, inp_mngr.get_first_char_for_action( "FAV_APPLY_PRESET", "INVENTORY" ),
-                        ctxt.get_action_name( "FAV_APPLY_PRESET" ) );
-        cmenu.addentry( 10, true, inp_mngr.get_first_char_for_action( "FAV_DEL_PRESET", "INVENTORY" ),
-                        ctxt.get_action_name( "FAV_DEL_PRESET" ) );
-        cmenu.addentry( 11, true, inp_mngr.get_first_char_for_action( "FAV_WHITELIST_CONTENTS",
-                        "INVENTORY" ),
-                        ctxt.get_action_name( "FAV_WHITELIST_CONTENTS" ) );
-        cmenu.addentry( 12, true, inp_mngr.get_first_char_for_action( "FAV_CLEAR", "INVENTORY" ),
-                        ctxt.get_action_name( "FAV_CLEAR" ) );
+        const std::vector<std::string> actions = {
+            "FAV_MOVE_ITEM", "FAV_ITEM", "FAV_CATEGORY", "FAV_WHITELIST",
+            "FAV_BLACKLIST", "FAV_PRIORITY", "FAV_AUTO_PICKUP", "FAV_AUTO_UNLOAD",
+            "FAV_SAVE_PRESET", "FAV_APPLY_PRESET", "FAV_DEL_PRESET",
+            "FAV_WHITELIST_CONTENTS", "FAV_CLEAR"
+        };
+        for( size_t i = 0; i < actions.size(); ++i ) {
+            const std::string &entry_action = actions[i];
+            cmenu.addentry( static_cast<int>( i ), true,
+                            inp_mngr.get_first_char_for_action( entry_action, "INVENTORY" ),
+                            ctxt.get_action_name( entry_action ) );
+            cmenu.entries.back().a11y_value = action_value( entry_action, selected_pocket->settings );
+        }
         cmenu.query();
 
-        std::string ev;
-        switch( cmenu.ret ) {
-            case 0:
-                ev = "FAV_MOVE_ITEM";
-                break;
-            case 1:
-                ev = "FAV_ITEM";
-                break;
-            case 2:
-                ev = "FAV_CATEGORY";
-                break;
-            case 3:
-                ev = "FAV_WHITELIST";
-                break;
-            case 4:
-                ev = "FAV_BLACKLIST";
-                break;
-            case 5:
-                ev = "FAV_PRIORITY";
-                break;
-            case 6:
-                ev = "FAV_AUTO_PICKUP";
-                break;
-            case 7:
-                ev = "FAV_AUTO_UNLOAD";
-                break;
-            case 8:
-                ev = "FAV_SAVE_PRESET";
-                break;
-            case 9:
-                ev = "FAV_APPLY_PRESET";
-                break;
-            case 10:
-                ev = "FAV_DEL_PRESET";
-                break;
-            case 11:
-                ev = "FAV_WHITELIST_CONTENTS";
-                break;
-            case 12:
-                ev = "FAV_CLEAR";
-                break;
-            default:
-                break;
-
-        }
-        const std::vector<input_event> evlist = inp_mngr.get_input_for_action( ev, "INVENTORY" );
-        if( cmenu.ret >= 0 && cmenu.ret <= 12 && !evlist.empty() ) {
-            return key( ctxt, evlist.front(), -1, menu );
+        // The semantic menu choice is already an action. Do not depend on a
+        // physical key binding being present (or synthesize a raw key).
+        if( cmenu.ret >= 0 && static_cast<size_t>( cmenu.ret ) < actions.size() ) {
+            return handle_action( ctxt, actions[cmenu.ret], menu );
         }
         return true;
     }

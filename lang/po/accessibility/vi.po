@@ -9508,3 +9508,63 @@ msgstr "Bạn đấm %s bằng tay còn lại"
 
 msgid "<npcname> punches %s with their free hand"
 msgstr "<npcname> đấm %s bằng tay còn lại"
+
+#, c-format
+msgid "Pocket auto pickup: %s."
+msgstr "Tự động nhặt đồ vào túi này: %s."
+
+#, c-format
+msgid "Pocket auto unload: %s."
+msgstr "Tự động dỡ đồ khỏi túi này: %s."
+
+#, c-format
+msgid "Pocket priority: %d."
+msgstr "Độ ưu tiên của túi: %d."
+
+msgid "Active pocket filter list"
+msgstr "Danh sách lọc đang được chỉnh sửa"
+
+msgid "Inactive pocket filter list"
+msgstr "Danh sách lọc không được chỉnh sửa"
+
+msgid "Editing pocket allow list"
+msgstr "Đang chỉnh sửa danh sách cho phép của túi"
+
+msgid "Editing pocket block list"
+msgstr "Đang chỉnh sửa danh sách chặn của túi"
+
+#, c-format
+msgid "Current pocket preset: %s."
+msgstr "Mẫu cài đặt hiện tại của túi: %s."
+
+msgid "No current pocket preset."
+msgstr "Túi chưa có mẫu cài đặt."
+
+msgid "Select a pocket first."
+msgstr "Hãy chọn một túi trước."
+
+msgid "Remove from the active pocket list"
+msgstr "Xóa khỏi danh sách lọc đang chỉnh sửa"
+
+msgid "Add to the active pocket list"
+msgstr "Thêm vào danh sách lọc đang chỉnh sửa"
+
+#, c-format
+msgid "%s added to the active pocket list."
+msgstr "Đã thêm %s vào danh sách lọc đang chỉnh sửa."
+
+#, c-format
+msgid "%s removed from the active pocket list."
+msgstr "Đã xóa %s khỏi danh sách lọc đang chỉnh sửa."
+
+msgid "Pocket preset applied."
+msgstr "Đã áp dụng mẫu cài đặt cho túi."
+
+msgid "Pocket contents added to the allow list."
+msgstr "Đã thêm đồ trong túi vào danh sách cho phép."
+
+msgid "No new pocket contents to add to the allow list."
+msgstr "Không có đồ mới trong túi để thêm vào danh sách cho phép."
+
+msgid "Pocket filters and priority cleared."
+msgstr "Đã xóa bộ lọc và đặt lại độ ưu tiên của túi."
